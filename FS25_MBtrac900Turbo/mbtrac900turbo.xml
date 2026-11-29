@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<vehicle type="tractor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>MB trac 900 turbo Forst - Eigenbau, generiert mit build_mbtrac.py</annotation>
+
+    <storeData>
+        <name>MB trac 900 turbo Forst</name>
+        <specs>
+            <power>90</power>
+            <maxSpeed>40</maxSpeed>
+            <combination xmlFilename="$data/vehicles/claas/frontLoader140/frontLoader140.xml"/>
+        </specs>
+        <functions>
+            <function>$l10n_function_tractor</function>
+            <function>$l10n_function_tractorFrontloader</function>
+        </functions>
+        <image>store_mbtrac900turbo.dds</image>
+        <price>68000</price>
+        <lifetime>600</lifetime>
+        <rotation>0</rotation>
+        <category>tractorsS</category>
+        <shopTranslationOffset>0 0 0</shopTranslationOffset>
+        <shopRotationOffset>0 0 0</shopRotationOffset>
+    </storeData>
+
+    <base>
+        <typeDesc>$l10n_typeDesc_tractor</typeDesc>
+        <filename>mbtrac900turbo.i3d</filename>
+        <sounds filename="$data/vehicles/claas/arion400/sounds/arion400.xml" volumeFactor="0.9"/>
+        <size width="2.6" length="5.4" height="3.2" lengthOffset="-0.1"/>
+        <components>
+            <component centerOfMass="0 0.95 -0.25" solverIterationCount="30" mass="6400"/>
+        </components>
+        <schemaOverlay attacherJointPosition="0 0" name="VEHICLE"/>
+        <mapHotspot type="TRACTOR"/>
+    </base>
+
+    <wheels>
+        <wheelConfigurations>
+            <wheelConfiguration name="$l10n_configuration_valueDefault" price="0" saveId="DEFAULT">
+                <wheels autoRotateBackSpeed="2.2" ackermannSteeringIndex="1">
+                    <wheel isLeft="true" hasTireTracks="true" hasParticles="true">
+                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontLeft" driveNode="wheelFrontLeftVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                    </wheel>
+                    <wheel isLeft="false" hasTireTracks="true" hasParticles="true">
+                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontRight" driveNode="wheelFrontRightVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                    </wheel>
+                    <wheel isLeft="true" hasTireTracks="true" hasParticles="true">
+                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackLeft" driveNode="wheelBackLeftVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                    </wheel>
+                    <wheel isLeft="false" hasTireTracks="true" hasParticles="true">
+                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackRight" driveNode="wheelBackRightVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                    </wheel>
+                </wheels>
+            </wheelConfiguration>
+        </wheelConfigurations>
+        <ackermannSteeringConfigurations>
+            <ackermannSteering rotSpeed="45" rotMax="38" rotCenterWheel1="3" rotCenterWheel2="4"/>
+        </ackermannSteeringConfigurations>
+    </wheels>
+
+    <frontloaderConfigurations isYesNoOption="true">
+        <frontloaderConfiguration name="$l10n_configuration_valueNo" price="0"/>
+        <frontloaderConfiguration name="$l10n_configuration_valueYes" price="1500" isDefault="true">
+            <attacherJoint node="attacherJointFrontloader" jointType="attachableFrontloader" lowerTransLimit="0 0 0" lowerRotLimit="0 0 0" moveTime="2">
+                <schema position="0.8 0" rotation="0" invertX="true"/>
+            </attacherJoint>
+        </frontloaderConfiguration>
+    </frontloaderConfigurations>
+
+    <enterable isTabbable="true">
+        <enterReferenceNode node="mbtrac900_main_component1"/>
+        <exitPoint node="exitPoint"/>
+        <cameras>
+            <camera node="outdoorCamera" rotatable="true" rotateNode="outdoorCameraTarget" limit="true" useWorldXZRotation="true" rotMinX="-1.4" rotMaxX="1" transMin="4" transMax="35" translation="0 0 9" rotation="-19 180 0">
+                <raycastNode node="cameraRaycastNode1"/>
+                <raycastNode node="cameraRaycastNode2"/>
+                <raycastNode node="cameraRaycastNode3"/>
+            </camera>
+            <camera node="indoorCamera" rotatable="true" limit="true" rotMinX="-1.1" rotMaxX="0.4" transMin="0" transMax="0" isInside="true"/>
+        </cameras>
+        <characterNode node="playerSkin" cameraMinDistance="0.5"/>
+    </enterable>
+
+    <lights>
+        <states>
+            <state lightTypes="0"/>
+            <state lightTypes="0 1"/>
+            <state lightTypes="0 1 2"/>
+        </states>
+        <sharedLight linkNode="frontLight_left"  filename="$data/shared/assets/lights/lizard/frontLight14_left.xml"/>
+        <sharedLight linkNode="frontLight_right" filename="$data/shared/assets/lights/lizard/frontLight14_right.xml"/>
+        <sharedLight linkNode="rearLight_left"   filename="$data/shared/assets/lights/lizard/rearLight70_left.xml"/>
+        <sharedLight linkNode="rearLight_right"  filename="$data/shared/assets/lights/lizard/rearLight70_right.xml"/>
+        <sharedLight linkNode="workLightFront_left"  lightTypes="2" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightFront_right" lightTypes="2" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightBack_left"   lightTypes="1" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightBack_right"  lightTypes="1" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <beaconLights>
+            <beaconLight node="beaconLight" filename="$data/shared/assets/beaconLights/lizard/beaconLight09.xml"/>
+        </beaconLights>
+    </lights>
+
+    <drivable>
+        <steeringWheel node="steeringWheel" indoorRotation="540" outdoorRotation="90"/>
+    </drivable>
+
+    <motorized>
+        <consumerConfigurations>
+            <consumerConfiguration>
+                <consumer fillUnitIndex="1" usage="22" fillType="diesel"/>
+            </consumerConfiguration>
+        </consumerConfigurations>
+        <differentialConfigurations>
+            <differentialConfiguration>
+                <differentials>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.3" wheelIndex1="1" wheelIndex2="2"/>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.3" wheelIndex1="3" wheelIndex2="4"/>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.2" differentialIndex1="1" differentialIndex2="2"/>
+                </differentials>
+            </differentialConfiguration>
+        </differentialConfigurations>
+        <motorConfigurations>
+            <motorConfiguration name="OM 352 A turbo" hp="90" price="0">
+                <motor torqueScale="0.95" minRpm="850" maxRpm="2600" maxForwardSpeed="40" maxBackwardSpeed="20" brakeForce="6" lowBrakeForceScale="0.3">
+                    <torque normRpm="0.33" torque="0.80"/>
+                    <torque normRpm="0.50" torque="0.95"/>
+                    <torque normRpm="0.62" torque="1.00"/>
+                    <torque normRpm="0.80" torque="0.95"/>
+                    <torque normRpm="1.00" torque="0.80"/>
+                </motor>
+                <transmission autoGearChangeTime="0.8" gearChangeTime="0.4" name="Synchron 6/2" axleRatio="1" startGearThreshold="2">
+                    <forwardGear maxSpeed="5.5"/>
+                    <forwardGear maxSpeed="8.5"/>
+                    <forwardGear maxSpeed="13"/>
+                    <forwardGear maxSpeed="19"/>
+                    <forwardGear maxSpeed="27"/>
+                    <forwardGear maxSpeed="40"/>
+                    <backwardGear maxSpeed="7"/>
+                    <backwardGear maxSpeed="20"/>
+                </transmission>
+            </motorConfiguration>
+        </motorConfigurations>
+        <exhaustEffects>
+            <exhaustEffect node="exhaustParticle" filename="$data/effects/exhaust/exhaust.i3d" minRpmColor="0.2 0.2 0.2 0.3" maxRpmColor="0.05 0.05 0.05 0.9" minRpmScale="0.1" maxRpmScale="0.7"/>
+        </exhaustEffects>
+        <motorStartDuration>1800</motorStartDuration>
+    </motorized>
+
+    <attacherJoints comboDuration="2">
+        <attacherJoint node="attacherJointBack" lowerRotationOffset="0" upperRotationOffset="0" moveTime="2.5" comboTime="1">
+            <rotationNode node="attacherJointBackRot" upperRotation="25 0 0" lowerRotation="-8 0 0"/>
+            <schema position="1 0" rotation="0" invertX="false"/>
+        </attacherJoint>
+        <attacherJoint node="trailerAttacherJointBack" jointType="trailer" lowerRotLimit="25 52 50" allowsJointLimitMovement="false" comboTime="1">
+            <schema position="1 0" rotation="0" invertX="false"/>
+        </attacherJoint>
+    </attacherJoints>
+
+    <powerTakeOffs>
+        <output outputNode="ptoBack" attacherJointIndices="1"/>
+    </powerTakeOffs>
+
+    <cylindered>
+        <movingTools>
+            <!-- Forstkran -->
+            <movingTool node="craneRotY" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM" invertAxis="true" mouseSpeedFactor="0.6" iconName="CRANE_ARM1_ROTATE_Y"/>
+                <rotation rotSpeed="25" rotAcceleration="50" rotMin="-170" rotMax="170" rotationAxis="2" startRot="0"/>
+            </movingTool>
+            <movingTool node="craneArm1" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM2" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                <rotation rotSpeed="18" rotAcceleration="60" rotMin="-15" rotMax="75" rotationAxis="1" startRot="40"/>
+            </movingTool>
+            <movingTool node="craneArm2" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-160" rotMax="0" rotationAxis="1" startRot="-130"/>
+            </movingTool>
+            <movingTool node="craneRotator" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_TOOL2" invertAxis="true" mouseSpeedFactor="0.3" iconName="GRABBER_ROTATE_Y"/>
+                <rotation rotSpeed="60" rotAcceleration="160" rotationAxis="3" startRot="0"/>
+            </movingTool>
+            <movingTool node="craneClawLeft" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="GRABBER_OPEN_CLOSE"/>
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-5" rotMax="45" rotationAxis="1" startRot="0"/>
+                <dependentMovingTool node="craneClawRight" speedScale="-1"/>
+            </movingTool>
+            <movingTool node="craneClawRight">
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-45" rotMax="5" rotationAxis="1" startRot="0"/>
+            </movingTool>
+            <!-- Rueckeschild -->
+            <movingTool node="rearBlade" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
+            </movingTool>
+        </movingTools>
+    </cylindered>
+
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" showOnHud="false" showInShop="false" fillTypes="diesel" capacity="120">
+                        <exactFillRootNode node="exactFillRootNodeFuel"/>
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+
+    <ai>
+        <agent frontWheelNodes="wheelFrontLeft wheelFrontRight"/>
+        <collisionTrigger useSize="true"/>
+    </ai>
+
+    <i3dMappings>
+        <i3dMapping id="mbtrac900_main_component1" node="0>"/>
+        <i3dMapping id="mbtrac900_vis" node="0>0"/>
+        <i3dMapping id="collisionCab" node="0>1"/>
+        <i3dMapping id="collisionDeck" node="0>2"/>
+        <i3dMapping id="collisionCage" node="0>3"/>
+        <i3dMapping id="exactFillRootNodeFuel" node="0>4"/>
+        <i3dMapping id="wheelFrontLeft" node="0>5"/>
+        <i3dMapping id="wheelFrontLeftVis" node="0>5|0"/>
+        <i3dMapping id="wheelFrontRight" node="0>6"/>
+        <i3dMapping id="wheelFrontRightVis" node="0>6|0"/>
+        <i3dMapping id="wheelBackLeft" node="0>7"/>
+        <i3dMapping id="wheelBackLeftVis" node="0>7|0"/>
+        <i3dMapping id="wheelBackRight" node="0>8"/>
+        <i3dMapping id="wheelBackRightVis" node="0>8|0"/>
+        <i3dMapping id="steeringBase" node="0>9"/>
+        <i3dMapping id="steeringWheel" node="0>9|0"/>
+        <i3dMapping id="playerSkin" node="0>10"/>
+        <i3dMapping id="exitPoint" node="0>11"/>
+        <i3dMapping id="indoorCamera" node="0>12"/>
+        <i3dMapping id="outdoorCameraTarget" node="0>13"/>
+        <i3dMapping id="outdoorCamera" node="0>13|0"/>
+        <i3dMapping id="cameraRaycastNode1" node="0>14"/>
+        <i3dMapping id="cameraRaycastNode2" node="0>15"/>
+        <i3dMapping id="cameraRaycastNode3" node="0>16"/>
+        <i3dMapping id="frontLight_left" node="0>17"/>
+        <i3dMapping id="rearLight_left" node="0>18"/>
+        <i3dMapping id="workLightFront_left" node="0>19"/>
+        <i3dMapping id="workLightBack_left" node="0>20"/>
+        <i3dMapping id="frontLight_right" node="0>21"/>
+        <i3dMapping id="rearLight_right" node="0>22"/>
+        <i3dMapping id="workLightFront_right" node="0>23"/>
+        <i3dMapping id="workLightBack_right" node="0>24"/>
+        <i3dMapping id="beaconLight" node="0>25"/>
+        <i3dMapping id="exhaustParticle" node="0>26"/>
+        <i3dMapping id="attacherJointFrontloader" node="0>27"/>
+        <i3dMapping id="attacherJointBackRot" node="0>28"/>
+        <i3dMapping id="attacherJointBack" node="0>28|0"/>
+        <i3dMapping id="trailerAttacherJointBack" node="0>29"/>
+        <i3dMapping id="ptoBack" node="0>30"/>
+        <i3dMapping id="rearBlade" node="0>31"/>
+        <i3dMapping id="rearBladeVis" node="0>31|0"/>
+        <i3dMapping id="collisionRearBlade" node="0>31|1"/>
+        <i3dMapping id="craneRotY" node="0>32"/>
+        <i3dMapping id="craneColumnVis" node="0>32|0"/>
+        <i3dMapping id="craneArm1" node="0>32|1"/>
+        <i3dMapping id="craneArm1Vis" node="0>32|1|0"/>
+        <i3dMapping id="craneArm2" node="0>32|1|1"/>
+        <i3dMapping id="craneArm2Vis" node="0>32|1|1|0"/>
+        <i3dMapping id="craneRotator" node="0>32|1|1|1"/>
+        <i3dMapping id="craneRotatorVis" node="0>32|1|1|1|0"/>
+        <i3dMapping id="craneClawLeft" node="0>32|1|1|1|1"/>
+        <i3dMapping id="craneClawLeftVis" node="0>32|1|1|1|1|0"/>
+        <i3dMapping id="craneClawRight" node="0>32|1|1|1|2"/>
+        <i3dMapping id="craneClawRightVis" node="0>32|1|1|1|2|0"/>
+    </i3dMappings>
+</vehicle>

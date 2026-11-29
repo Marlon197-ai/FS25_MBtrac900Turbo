@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="92">
+    <author>Eigenbau</author>
+    <version>1.0.0.0</version>
+    <title>
+        <en>MB trac 900 turbo Forestry</en>
+        <de>MB trac 900 turbo Forst</de>
+    </title>
+    <description>
+        <en><![CDATA[MB trac 900 turbo with rear forestry crane, rear skidding blade and front loader console.
+
+Crane: rotate, main boom, knuckle boom, rotator, grapple open/close.
+Blade: raise/lower.
+Attachments: front loader, rear three-point hitch, rear trailer hitch.
+
+Version 1.0: simplified model built from basic shapes.]]></en>
+        <de><![CDATA[MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Konsole.
+
+Kran: Drehen, Hauptarm, Knickarm, Rotator, Greifer auf/zu.
+Rückeschild: heben/senken.
+Anbaupunkte: Frontlader, Dreipunkt hinten, Anhängekupplung hinten.
+
+Version 1.0: vereinfachtes Modell aus Grundformen.]]></de>
+    </description>
+    <iconFilename>icon_mbtrac900turbo.dds</iconFilename>
+    <multiplayer supported="true"/>
+    <storeItems>
+        <storeItem xmlFilename="mbtrac900turbo.xml"/>
+    </storeItems>
+</modDesc>

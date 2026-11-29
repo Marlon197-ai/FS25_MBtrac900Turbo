@@ -1,0 +1,821 @@
+"""
+Generator fuer den LS25-Mod "MB trac 900 turbo Forst".
+
+Erzeugt aus einfachen Grundformen:
+  - mbtrac900turbo.i3d      (Modell, Geometrie inline)
+  - mbtrac900turbo.xml      (Fahrzeug-XML)
+  - modDesc.xml
+  - preview_mesh.json       (fuer das Blender-Render-Skript -> Shop-Bild)
+
+Koordinaten (GIANTS): Y oben, Z nach vorne, X nach links. Einheit Meter.
+Ursprung: Boden, Mitte zwischen den Achsen.
+"""
+import json
+import math
+import os
+import sys
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "FS25_MBtrac900Turbo")
+OUT = os.path.abspath(OUT)
+os.makedirs(OUT, exist_ok=True)
+
+BASENAME = "mbtrac900turbo"
+
+# ---------------------------------------------------------------- Materialien
+# name: (diffuse rgb, specularColor)  specularColor = "Glanz Metall 0"
+MATERIALS = {
+    "yellow":   ((0.80, 0.82, 0.14), (0.45, 0.0, 0.0)),
+    "olive":    ((0.27, 0.31, 0.18), (0.35, 0.0, 0.0)),
+    "oliveDark": ((0.16, 0.19, 0.11), (0.25, 0.0, 0.0)),
+    "red":      ((0.62, 0.06, 0.05), (0.45, 0.0, 0.0)),
+    "black":    ((0.05, 0.05, 0.05), (0.30, 0.0, 0.0)),
+    "tire":     ((0.025, 0.025, 0.025), (0.15, 0.0, 0.0)),
+    "galv":     ((0.56, 0.58, 0.59), (0.55, 0.8, 0.0)),
+    "glass":    ((0.06, 0.08, 0.10), (0.85, 0.0, 0.0)),
+    "roof":     ((0.86, 0.86, 0.72), (0.40, 0.0, 0.0)),
+    "lightRed": ((0.75, 0.05, 0.03), (0.70, 0.0, 0.0)),
+    "lightOrange": ((0.95, 0.45, 0.05), (0.70, 0.0, 0.0)),
+    "hose":     ((0.85, 0.72, 0.30), (0.30, 0.0, 0.0)),
+    "collision": ((1.0, 0.0, 1.0), (0.0, 0.0, 0.0)),
+}
+MAT_IDS = {name: i + 1 for i, name in enumerate(MATERIALS)}
+
+
+# ---------------------------------------------------------------- Mathe
+def rot_matrix(rx, ry, rz):
+    """Rotation in Grad, Reihenfolge X dann Y dann Z (nur fuer Mesh-Aufbau)."""
+    rx, ry, rz = (math.radians(a) for a in (rx, ry, rz))
+    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    mx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    my = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    mz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+
+    def mul(a, b):
+        return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mul(mz, mul(my, mx))
+
+
+def apply(m, v):
+    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
+
+
+def add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def scale(a, s):
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def norm(a):
+    l = math.sqrt(sum(c * c for c in a)) or 1.0
+    return (a[0] / l, a[1] / l, a[2] / l)
+
+
+# ---------------------------------------------------------------- Mesh
+class Mesh:
+    """Sammelt Dreiecke pro Material. Vorderseite = gegen den Uhrzeigersinn."""
+
+    def __init__(self):
+        self.parts = {}  # mat -> {"v": [(p,n,uv)], "t": [(a,b,c)]}
+
+    def _part(self, mat):
+        return self.parts.setdefault(mat, {"v": [], "t": []})
+
+    def quad(self, mat, p0, p1, p2, p3):
+        n = norm(cross(sub(p1, p0), sub(p3, p0)))
+        part = self._part(mat)
+        base = len(part["v"])
+        for p, uv in zip((p0, p1, p2, p3), ((0, 0), (1, 0), (1, 1), (0, 1))):
+            part["v"].append((p, n, uv))
+        part["t"].append((base, base + 1, base + 2))
+        part["t"].append((base, base + 2, base + 3))
+
+    def box(self, mat, center, size, rot=(0, 0, 0)):
+        hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+        m = rot_matrix(*rot)
+
+        def P(x, y, z):
+            return add(center, apply(m, (x * hx, y * hy, z * hz)))
+        # jede Flaeche CCW von aussen gesehen (wird geprueft und notfalls gedreht)
+        faces = [((-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1), (0, 0, 1)),
+                 ((1, -1, -1), (-1, -1, -1), (-1, 1, -1), (1, 1, -1), (0, 0, -1)),
+                 ((1, -1, 1), (1, -1, -1), (1, 1, -1), (1, 1, 1), (1, 0, 0)),
+                 ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1), (-1, 0, 0)),
+                 ((-1, 1, 1), (1, 1, 1), (1, 1, -1), (-1, 1, -1), (0, 1, 0)),
+                 ((-1, -1, -1), (1, -1, -1), (1, -1, 1), (-1, -1, 1), (0, -1, 0))]
+        for a, b, c, d, out in faces:
+            pts = [P(*a), P(*b), P(*c), P(*d)]
+            n = cross(sub(pts[1], pts[0]), sub(pts[3], pts[0]))
+            o = apply(m, out)
+            if sum(n[i] * o[i] for i in range(3)) < 0:
+                pts = [pts[0], pts[3], pts[2], pts[1]]
+            self.quad(mat, *pts)
+
+    def cyl(self, mat, p0, p1, r, seg=16, caps=True):
+        axis = sub(p1, p0)
+        a = norm(axis)
+        helper = (0, 1, 0) if abs(a[1]) < 0.9 else (1, 0, 0)
+        u = norm(cross(a, helper))
+        v = cross(a, u)
+        ring = []
+        for i in range(seg):
+            ang = 2 * math.pi * i / seg
+            ring.append(add(scale(u, math.cos(ang) * r), scale(v, math.sin(ang) * r)))
+        part = self._part(mat)
+        # Mantel mit weichen Normalen
+        for i in range(seg):
+            j = (i + 1) % seg
+            b = len(part["v"])
+            for off, base_p, uvx in ((ring[i], p0, i / seg), (ring[j], p0, (i + 1) / seg),
+                                     (ring[j], p1, (i + 1) / seg), (ring[i], p1, i / seg)):
+                part["v"].append((add(base_p, off), norm(off), (uvx, 0 if base_p is p0 else 1)))
+            # Reihenfolge so, dass die Normale nach aussen zeigt
+            part["t"].append((b, b + 2, b + 1))
+            part["t"].append((b, b + 3, b + 2))
+        if caps:
+            for base_p, sign in ((p0, -1), (p1, 1)):
+                n = scale(a, sign)
+                b = len(part["v"])
+                part["v"].append((base_p, n, (0.5, 0.5)))
+                for i in range(seg):
+                    part["v"].append((add(base_p, ring[i]), n, (0.5 + 0.5 * math.cos(2 * math.pi * i / seg),
+                                                              0.5 + 0.5 * math.sin(2 * math.pi * i / seg))))
+                for i in range(seg):
+                    i1, i2 = b + 1 + i, b + 1 + (i + 1) % seg
+                    if sign > 0:
+                        part["t"].append((b, i1, i2))
+                    else:
+                        part["t"].append((b, i2, i1))
+
+    def fix_winding(self):
+        """Dreht Dreiecke um, deren Flaechennormale gegen die Vertexnormale zeigt."""
+        for part in self.parts.values():
+            fixed = []
+            for (a, b, c) in part["t"]:
+                pa, pb, pc = part["v"][a][0], part["v"][b][0], part["v"][c][0]
+                fn = cross(sub(pb, pa), sub(pc, pa))
+                vn = add(add(part["v"][a][1], part["v"][b][1]), part["v"][c][1])
+                if sum(fn[i] * vn[i] for i in range(3)) < 0:
+                    fixed.append((a, c, b))
+                else:
+                    fixed.append((a, b, c))
+            part["t"] = fixed
+
+    def empty(self):
+        return not self.parts
+
+
+# ---------------------------------------------------------------- Szenegraph
+class Node:
+    def __init__(self, name, kind="TG", t=(0, 0, 0), r=(0, 0, 0), mesh=None, attrs=None, mapping=True):
+        self.name = name
+        self.kind = kind          # TG | Shape | Camera
+        self.t = t
+        self.r = r
+        self.mesh = mesh
+        self.attrs = attrs or {}
+        self.children = []
+        self.mapping = mapping
+
+    def add(self, child):
+        self.children.append(child)
+        return child
+
+
+def fmt(v):
+    return " ".join(f"{x:.4f}".rstrip("0").rstrip(".") if abs(x) > 1e-9 else "0" for x in v)
+
+
+COLLISION_VEHICLE = {"collisionFilterGroup": "0x10004", "collisionFilterMask": "0xfe3ffb83"}
+
+
+def collision_node(name, center, size, root=False, t=(0, 0, 0)):
+    m = Mesh()
+    m.box("collision", center, size)
+    attrs = {"collision": "true", "nonRenderable": "true", "castsShadows": "false", "receiveShadows": "false",
+             "density": "1"}
+    attrs.update(COLLISION_VEHICLE)
+    if root:
+        attrs.update({"dynamic": "true", "compound": "true", "solverIterationCount": "20"})
+    else:
+        attrs["compoundChild"] = "true"
+    return Node(name, "Shape", t=t, mesh=m, attrs=attrs)
+
+
+# ================================================================ MODELL
+# Masse (an MB trac 900 angelehnt)
+WHEEL_R = 0.76
+WHEEL_W = 0.45
+TRACK_X = 0.92
+AXLE_F = 1.30
+AXLE_R = -1.30
+
+root = collision_node("mbtrac900_main_component1", (0, 1.15, 0.55), (1.2, 1.1, 3.6), root=True)
+
+# ---------------- Sichtbarer Rahmen + Haube + Kabine (statisch)
+body = Mesh()
+# Rahmen / Fahrgestell
+body.box("black", (0, 0.85, 0.10), (0.90, 0.50, 4.20))
+body.box("black", (0, 0.78, 2.32), (0.95, 0.36, 0.28))                 # Front-Stossfaenger
+# Motorhaube oliv
+body.box("olive", (0, 1.43, 1.45), (1.10, 0.66, 1.70))
+body.box("oliveDark", (0, 1.43, 2.31), (0.98, 0.56, 0.03))             # Kuehlergrill
+for i in range(6):                                                     # Grill-Streben
+    body.box("olive", (0, 1.20 + i * 0.09, 2.325), (0.98, 0.025, 0.02))
+body.box("olive", (0, 1.77, 1.45), (1.02, 0.03, 1.66))                 # Haubendeckel
+# Frontlader-Konsolen gelb an der Haube
+for s in (1, -1):
+    body.box("yellow", (s * 0.60, 1.22, 1.10), (0.10, 0.50, 1.10))
+    body.box("black", (s * 0.66, 1.30, 0.80), (0.08, 0.30, 0.30))
+# Kabine unten (gelb)
+body.box("yellow", (0, 1.55, -0.20), (1.70, 1.00, 1.40))
+# Tuerfuge + Griff
+for s in (1, -1):
+    body.box("black", (s * 0.852, 1.95, -0.20), (0.01, 0.02, 1.10))
+    body.box("black", (s * 0.86, 1.70, 0.25), (0.02, 0.10, 0.04))
+# Kabine oben: Pfosten, Dach, Scheiben
+for s in (1, -1):
+    for z in (0.45, -0.85):
+        body.box("yellow", (s * 0.80, 2.42, z), (0.10, 0.74, 0.10))
+body.box("yellow", (0, 2.08, -0.20), (1.70, 0.06, 1.40))
+body.box("roof", (0, 2.83, -0.18), (1.78, 0.10, 1.52))
+body.box("yellow", (0, 2.76, -0.18), (1.72, 0.06, 1.46))
+body.box("glass", (0, 2.42, 0.47), (1.50, 0.68, 0.02))
+body.box("glass", (0, 2.42, -0.87), (1.50, 0.68, 0.02))
+for s in (1, -1):
+    body.box("glass", (s * 0.84, 2.42, -0.20), (0.02, 0.68, 1.20))
+    body.box("glass", (s * 0.853, 1.60, -0.05), (0.01, 0.55, 0.55))     # Tuer-Unterfenster
+# Ueberrollbuegel verzinkt
+for s in (1, -1):
+    body.cyl("galv", (s * 0.97, 1.60, 0.68), (s * 0.97, 3.02, 0.68), 0.05, 12)
+    body.cyl("galv", (s * 0.97, 1.45, -1.08), (s * 0.97, 3.02, -1.08), 0.05, 12)
+    body.cyl("galv", (s * 0.97, 3.02, 0.68), (s * 0.97, 3.02, -1.08), 0.05, 12)
+body.cyl("galv", (0.97, 3.02, 0.68), (-0.97, 3.02, 0.68), 0.05, 12)
+body.cyl("galv", (0.97, 3.02, -1.08), (-0.97, 3.02, -1.08), 0.05, 12)
+# Schutzgitter hinten an der Kabine (als Platte mit Streben)
+body.box("galv", (0, 2.40, -1.06), (1.85, 1.15, 0.015))
+for i in range(9):
+    body.box("black", (-0.8 + i * 0.2, 2.40, -1.07), (0.012, 1.10, 0.01))
+# Kotfluegel oliv
+for s in (1, -1):
+    body.box("olive", (s * 0.98, 1.64, AXLE_F), (0.62, 0.04, 1.35))
+    body.box("olive", (s * 1.28, 1.48, AXLE_F), (0.04, 0.34, 1.35))
+    body.box("olive", (s * 0.98, 1.56, AXLE_R), (0.62, 0.04, 1.45))
+    body.box("olive", (s * 1.28, 1.42, AXLE_R), (0.04, 0.30, 1.45))
+    # Tank-/Batteriekasten + Trittstufe
+    body.box("black", (s * 0.70, 0.78, -0.20), (0.42, 0.50, 1.00))
+    body.box("galv", (s * 0.93, 0.56, -0.05), (0.26, 0.03, 0.50))
+    # Spiegel
+    body.cyl("black", (s * 0.86, 2.30, 0.50), (s * 1.10, 2.45, 0.55), 0.015, 8)
+    body.box("black", (s * 1.12, 2.45, 0.55), (0.04, 0.26, 0.16))
+# Auspuff
+body.cyl("galv", (-0.38, 1.76, 0.62), (-0.38, 2.98, 0.62), 0.065, 12)
+body.cyl("black", (-0.38, 2.98, 0.62), (-0.38, 3.05, 0.62), 0.07, 12)
+# Heckplattform verzinkt + Kranbock
+body.box("galv", (0, 1.18, -1.55), (1.90, 0.10, 1.10))
+body.box("red", (0, 1.47, -1.55), (0.70, 0.48, 0.62))
+body.cyl("red", (0.85, 1.42, -1.15), (0.10, 1.42, -1.15), 0.18, 16)    # Hydrauliktank
+body.box("black", (0, 0.72, -2.12), (0.30, 0.20, 0.25))                 # Zugmaul-Bock
+# Rueckleuchten
+for s in (1, -1):
+    body.box("lightRed", (s * 0.95, 1.66, -2.02), (0.18, 0.10, 0.04))
+    body.box("lightOrange", (s * 1.10, 1.66, -2.02), (0.08, 0.10, 0.04))
+# Sitz, Armaturenbrett
+body.box("black", (0, 1.38, -0.45), (0.50, 0.12, 0.48))
+body.box("black", (0, 1.72, -0.68), (0.48, 0.60, 0.10))
+body.box("black", (0, 1.80, 0.38), (1.40, 0.30, 0.16))
+body.cyl("black", (0, 1.62, 0.36), (0, 1.95, 0.22), 0.03, 8)            # Lenksaeule
+body.fix_winding()
+
+visual = root.add(Node("mbtrac900_vis", "Shape", mesh=body, attrs={"castsShadows": "true", "receiveShadows": "true",
+                                                                    "clipDistance": "300"}))
+
+# ---------------- Kollisionen (Compound-Kinder)
+root.add(collision_node("collisionCab", (0, 1.95, -0.20), (1.75, 1.85, 1.50)))
+root.add(collision_node("collisionDeck", (0, 1.20, -1.55), (1.90, 0.40, 1.10)))
+root.add(collision_node("collisionCage", (0, 3.02, -0.20), (2.0, 0.10, 1.80)))
+
+# ---------------- Tankpunkt (exactFillRootNode)
+fm = Mesh()
+fm.box("collision", (0, 0, 0), (0.4, 0.4, 0.6))
+root.add(Node("exactFillRootNodeFuel", "Shape", t=(0.70, 0.80, -0.20), mesh=fm, attrs={
+    "collision": "true", "compoundChild": "true", "nonRenderable": "true", "castsShadows": "false",
+    "receiveShadows": "false", "collisionFilterGroup": "0x40000000", "collisionFilterMask": "0x20000000",
+    "density": "0.0001"}))
+
+
+# ---------------- Raeder
+def wheel_mesh(is_left):
+    m = Mesh()
+    hw = WHEEL_W / 2
+    m.cyl("tire", (hw, 0, 0), (-hw, 0, 0), WHEEL_R - 0.03, 28)
+    # Stollen (Forstreifen)
+    n = 22
+    for i in range(n):
+        ang = 360.0 * i / n
+        rad = math.radians(ang)
+        c = (0, math.sin(rad) * (WHEEL_R - 0.015), math.cos(rad) * (WHEEL_R - 0.015))
+        off = hw * 0.45 * (1 if i % 2 else -1)
+        m.box("tire", (off, c[1], c[2]), (WHEEL_W * 0.5, 0.05, 0.11), rot=(-ang, 0, 25 if i % 2 else -25))
+    # Felge rot (beidseitig sichtbar), Nabe schwarz
+    out = 1 if is_left else -1
+    m.cyl("red", (out * (hw + 0.005), 0, 0), (-out * (hw - 0.05), 0, 0), 0.50, 24)
+    m.cyl("black", (out * (hw + 0.02), 0, 0), (out * (hw - 0.05), 0, 0), 0.20, 16)
+    m.cyl("black", (-out * (hw + 0.005), 0, 0), (-out * (hw - 0.05), 0, 0), 0.30, 16)
+    m.fix_winding()
+    return m
+
+
+WHEELS = [("wheelFrontLeft", TRACK_X, AXLE_F, True), ("wheelFrontRight", -TRACK_X, AXLE_F, False),
+          ("wheelBackLeft", TRACK_X, AXLE_R, True), ("wheelBackRight", -TRACK_X, AXLE_R, False)]
+for name, x, z, left in WHEELS:
+    repr_node = root.add(Node(name, t=(x, WHEEL_R, z)))
+    repr_node.add(Node(name + "Vis", "Shape", mesh=wheel_mesh(left), attrs={"castsShadows": "true",
+                                                                              "receiveShadows": "true"}))
+
+# ---------------- Lenkrad
+sw = Mesh()
+sw.cyl("black", (0, -0.015, 0), (0, 0.015, 0), 0.20, 20)
+sw.fix_winding()
+steer_base = root.add(Node("steeringBase", t=(0, 1.95, 0.22), r=(-35, 0, 0)))
+steer_base.add(Node("steeringWheel", "Shape", mesh=sw))
+
+# ---------------- Fahrer, Kameras, Ausstieg
+root.add(Node("playerSkin", t=(0, 1.42, -0.45)))
+root.add(Node("exitPoint", t=(1.70, 0.10, -0.20)))
+root.add(Node("indoorCamera", "Camera", t=(0, 2.22, -0.30), r=(0, 180, 0),
+              attrs={"fov": "60", "nearClip": "0.1", "farClip": "5000"}))
+oct_ = root.add(Node("outdoorCameraTarget", t=(0, 1.9, -0.2)))
+oct_.add(Node("outdoorCamera", "Camera", t=(0, 0, 9.0), r=(-19, 180, 0),
+              attrs={"fov": "60", "nearClip": "0.3", "farClip": "5000"}))
+for i, p in enumerate([(0, 3.1, -0.2), (0, 2.0, 2.2), (0, 2.0, -2.2)]):
+    root.add(Node(f"cameraRaycastNode{i + 1}", t=p))
+
+# ---------------- Licht-Anbaupunkte (Basisspiel-Leuchten)
+for s, side in ((1, "left"), (-1, "right")):
+    root.add(Node(f"frontLight_{side}", t=(s * 0.70, 1.98, 0.52)))
+    root.add(Node(f"rearLight_{side}", t=(s * 0.95, 1.66, -2.05), r=(0, 180, 0)))
+    root.add(Node(f"workLightFront_{side}", t=(s * 0.80, 3.08, 0.70)))
+    root.add(Node(f"workLightBack_{side}", t=(s * 0.80, 3.08, -1.10), r=(0, 180, 0)))
+root.add(Node("beaconLight", t=(0.6, 2.90, -0.6)))
+
+# ---------------- Abgas
+root.add(Node("exhaustParticle", t=(-0.38, 3.06, 0.62), r=(-90, 0, 0)))
+
+# ---------------- Anbaupunkte
+root.add(Node("attacherJointFrontloader", t=(0, 1.30, 0.80)))
+ajb_rot = root.add(Node("attacherJointBackRot", t=(0, 0.78, -2.10)))
+ajb_rot.add(Node("attacherJointBack", t=(0, -0.12, -0.45), r=(0, 180, 0)))
+root.add(Node("trailerAttacherJointBack", t=(0, 0.72, -2.26), r=(0, 180, 0)))
+root.add(Node("ptoBack", t=(0, 0.62, -2.15), r=(0, 180, 0)))
+
+# ---------------- Rueckeschild hinten (beweglich)
+blade_m = Mesh()
+for s in (1, -1):
+    blade_m.box("galv", (s * 0.45, -0.22, -0.32), (0.10, 0.12, 0.72), rot=(-35, 0, 0))
+blade_m.box("galv", (0, -0.50, -0.62), (2.10, 0.82, 0.07))
+blade_m.box("galv", (0, -0.88, -0.78), (2.10, 0.05, 0.30), rot=(-25, 0, 0))   # Schneide
+blade_m.box("black", (0, -0.15, -0.66), (2.10, 0.06, 0.03))
+blade_m.fix_winding()
+blade = root.add(Node("rearBlade", t=(0, 0.95, -1.95)))
+blade.add(Node("rearBladeVis", "Shape", mesh=blade_m, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+blade.add(collision_node("collisionRearBlade", (0, -0.50, -0.62), (2.10, 0.82, 0.10)))
+
+# ---------------- Forstkran hinten (beweglich)
+crane_rot = root.add(Node("craneRotY", t=(0, 1.71, -1.55)))
+cm = Mesh()
+cm.cyl("black", (0, 0.0, 0), (0, 0.08, 0), 0.30, 20)
+cm.box("red", (0, 0.36, 0), (0.42, 0.62, 0.42))
+cm.box("red", (0, 0.66, 0.0), (0.50, 0.14, 0.30))
+cm.cyl("red", (0.18, 0.12, 0.30), (0.10, 0.60, 0.10), 0.06, 10)        # Hubzylinder
+cm.fix_winding()
+crane_rot.add(Node("craneColumnVis", "Shape", mesh=cm, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+
+arm1 = crane_rot.add(Node("craneArm1", t=(0, 0.68, 0)))
+a1 = Mesh()
+a1.box("red", (0, 0, -1.10), (0.22, 0.28, 2.35))
+a1.cyl("red", (0, 0.24, -0.20), (0, 0.24, -1.60), 0.06, 10)            # Zylinder Knickarm
+a1.cyl("galv", (0, 0.24, -1.60), (0, 0.24, -2.10), 0.035, 8)
+a1.cyl("black", (0.13, 0, 0.05), (-0.13, 0, 0.05), 0.08, 12)            # Bolzen
+a1.fix_winding()
+arm1.add(Node("craneArm1Vis", "Shape", mesh=a1, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+
+arm2 = arm1.add(Node("craneArm2", t=(0, 0, -2.22)))
+a2 = Mesh()
+a2.box("red", (0, 0, -0.98), (0.18, 0.24, 2.05))
+a2.cyl("black", (0.12, 0, 0), (-0.12, 0, 0), 0.075, 12)
+a2.cyl("hose", (0.10, 0.10, -0.2), (0.10, 0.10, -1.9), 0.03, 8)        # Schlauchschutz gelb
+a2.fix_winding()
+arm2.add(Node("craneArm2Vis", "Shape", mesh=a2, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+
+rotator = arm2.add(Node("craneRotator", t=(0, 0, -2.05)))
+rm = Mesh()
+rm.cyl("black", (0, 0, 0), (0, 0, -0.25), 0.10, 14)
+rm.box("red", (0, 0, -0.36), (0.20, 0.34, 0.20))
+rm.fix_winding()
+rotator.add(Node("craneRotatorVis", "Shape", mesh=rm, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+
+
+def claw_mesh(sign):
+    m = Mesh()
+    m.box("red", (0, sign * 0.10, -0.22), (0.30, 0.06, 0.45), rot=(sign * -12, 0, 0))
+    m.box("red", (0, sign * 0.05, -0.55), (0.30, 0.06, 0.32), rot=(sign * 25, 0, 0))
+    m.fix_winding()
+    return m
+
+
+claw_l = rotator.add(Node("craneClawLeft", t=(0, 0.06, -0.46)))
+claw_l.add(Node("craneClawLeftVis", "Shape", mesh=claw_mesh(1), attrs={"castsShadows": "true"}))
+claw_r = rotator.add(Node("craneClawRight", t=(0, -0.06, -0.46)))
+claw_r.add(Node("craneClawRightVis", "Shape", mesh=claw_mesh(-1), attrs={"castsShadows": "true"}))
+
+
+# ================================================================ i3d schreiben
+def collect(node, path, out):
+    out.append((node, path))
+    for i, c in enumerate(node.children):
+        child_path = f"{path}{i}" if path.endswith(">") else f"{path}|{i}"
+        collect(c, child_path, out)
+
+
+nodes = []
+collect(root, "0>", nodes)
+
+# Startstellung der beweglichen Teile (= startRot in der XML), nur fuer das Shop-Bild
+PREVIEW_POSE = {"craneArm1": (40, 0, 0), "craneArm2": (-130, 0, 0), "rearBlade": (30, 0, 0)}
+
+shapes_xml = []
+scene_lines = []
+shape_counter = [0]
+node_counter = [0]
+preview = []  # fuer Blender
+
+
+def write_node(node, indent, world_t, world_m):
+    node_counter[0] += 1
+    nid = node_counter[0]
+    pad = "  " * indent
+    attrs = f'name="{node.name}" nodeId="{nid}"'
+    if any(abs(c) > 1e-9 for c in node.t):
+        attrs += f' translation="{fmt(node.t)}"'
+    if any(abs(c) > 1e-9 for c in node.r):
+        attrs += f' rotation="{fmt(node.r)}"'
+    # Weltmatrix fuer Vorschau (i3d: Rotation X, dann Y, dann Z)
+    lm = rot_matrix(*add(node.r, PREVIEW_POSE.get(node.name, (0, 0, 0))))
+    wt = add(world_t, apply(world_m, node.t))
+    wm = [[sum(world_m[i][k] * lm[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    if node.kind == "Shape":
+        shape_counter[0] += 1
+        sid = shape_counter[0]
+        mats = list(node.mesh.parts.keys())
+        verts, tris, subsets = [], [], []
+        for mat in mats:
+            part = node.mesh.parts[mat]
+            fv, fi = len(verts), len(tris) * 3
+            verts.extend(part["v"])
+            tris.extend((a + fv, b + fv, c + fv) for a, b, c in part["t"])
+            subsets.append((fv, len(part["v"]), fi, len(part["t"]) * 3))
+        lines = [f'    <IndexedTriangleSet name="{node.name}" shapeId="{sid}">',
+                 f'      <Vertices count="{len(verts)}" normal="true" uv0="true">']
+        for p, n, uv in verts:
+            lines.append(f'        <v p="{fmt(p)}" n="{fmt(n)}" t0="{fmt(uv)}"/>')
+        lines.append("      </Vertices>")
+        lines.append(f'      <Triangles count="{len(tris)}">')
+        for t in tris:
+            lines.append(f'        <t vi="{t[0]} {t[1]} {t[2]}"/>')
+        lines.append("      </Triangles>")
+        lines.append(f'      <Subsets count="{len(subsets)}">')
+        for s in subsets:
+            lines.append(f'        <Subset firstVertex="{s[0]}" numVertices="{s[1]}" firstIndex="{s[2]}" numIndices="{s[3]}"/>')
+        lines.append("      </Subsets>")
+        lines.append("    </IndexedTriangleSet>")
+        shapes_xml.extend(lines)
+        mat_ids = " ".join(str(MAT_IDS[m]) for m in mats)
+        attrs += f' shapeId="{sid}" materialIds="{mat_ids}"'
+        for k, v in node.attrs.items():
+            attrs += f' {k}="{v}"'
+        tag = "Shape"
+        if node.attrs.get("nonRenderable") != "true":
+            for mat in mats:
+                part = node.mesh.parts[mat]
+                pv = [add(wt, apply(wm, p)) for p, _, _ in part["v"]]
+                preview.append({"name": f"{node.name}_{mat}", "mat": mat,
+                                "v": [[round(c, 4) for c in p] for p in pv], "t": part["t"]})
+    elif node.kind == "Camera":
+        tag = "Camera"
+        for k, v in node.attrs.items():
+            attrs += f' {k}="{v}"'
+    else:
+        tag = "TransformGroup"
+        for k, v in node.attrs.items():
+            attrs += f' {k}="{v}"'
+
+    if node.children:
+        scene_lines.append(f"{pad}<{tag} {attrs}>")
+        for c in node.children:
+            write_node(c, indent + 1, wt, wm)
+        scene_lines.append(f"{pad}</{tag}>")
+    else:
+        scene_lines.append(f"{pad}<{tag} {attrs}/>")
+
+
+write_node(root, 2, (0, 0, 0), rot_matrix(0, 0, 0))
+
+mat_lines = []
+for name, (col, spec) in MATERIALS.items():
+    mat_lines.append(f'    <Material name="{name}_mat" materialId="{MAT_IDS[name]}" diffuseColor="{fmt(col)} 1" '
+                     f'specularColor="{fmt(spec)}"/>')
+
+i3d = f"""<?xml version="1.0" encoding="iso-8859-1"?>
+<i3D name="{BASENAME}" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="build_mbtrac.py" version="1.0"/>
+  </Asset>
+  <Files/>
+  <Materials>
+{chr(10).join(mat_lines)}
+  </Materials>
+  <Shapes>
+{chr(10).join(shapes_xml)}
+  </Shapes>
+  <Dynamics/>
+  <Scene>
+{chr(10).join(scene_lines)}
+  </Scene>
+</i3D>
+"""
+with open(os.path.join(OUT, BASENAME + ".i3d"), "w", encoding="iso-8859-1", newline="\n") as f:
+    f.write(i3d)
+
+mappings = "\n".join(f'        <i3dMapping id="{n.name}" node="{p}"/>' for n, p in nodes if n.mapping)
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_mappings.json"), "w", encoding="utf-8") as f:
+    json.dump([[n.name, p] for n, p in nodes], f)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview_mesh.json"), "w", encoding="utf-8") as f:
+    json.dump({"materials": {k: v[0] for k, v in MATERIALS.items()}, "objects": preview}, f)
+
+# ================================================================ vehicle.xml
+wheel_xml = []
+for i, (name, x, z, left) in enumerate(WHEELS):
+    front = z > 0
+    wheel_xml.append(f"""                    <wheel isLeft="{'true' if left else 'false'}" hasTireTracks="true" hasParticles="true">
+                        <physics rotSpeed="{1 if front else 0}" restLoad="1.6" repr="{name}" driveNode="{name}Vis" radius="{WHEEL_R}" width="{WHEEL_W}" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                    </wheel>""")
+
+vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<vehicle type="tractor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>MB trac 900 turbo Forst - Eigenbau, generiert mit build_mbtrac.py</annotation>
+
+    <storeData>
+        <name>MB trac 900 turbo Forst</name>
+        <specs>
+            <power>90</power>
+            <maxSpeed>40</maxSpeed>
+            <combination xmlFilename="$data/vehicles/claas/frontLoader140/frontLoader140.xml"/>
+        </specs>
+        <functions>
+            <function>$l10n_function_tractor</function>
+            <function>$l10n_function_tractorFrontloader</function>
+        </functions>
+        <image>store_mbtrac900turbo.dds</image>
+        <price>68000</price>
+        <lifetime>600</lifetime>
+        <rotation>0</rotation>
+        <category>tractorsS</category>
+        <shopTranslationOffset>0 0 0</shopTranslationOffset>
+        <shopRotationOffset>0 0 0</shopRotationOffset>
+    </storeData>
+
+    <base>
+        <typeDesc>$l10n_typeDesc_tractor</typeDesc>
+        <filename>{BASENAME}.i3d</filename>
+        <sounds filename="$data/vehicles/claas/arion400/sounds/arion400.xml" volumeFactor="0.9"/>
+        <size width="2.6" length="5.4" height="3.2" lengthOffset="-0.1"/>
+        <components>
+            <component centerOfMass="0 0.95 -0.25" solverIterationCount="30" mass="6400"/>
+        </components>
+        <schemaOverlay attacherJointPosition="0 0" name="VEHICLE"/>
+        <mapHotspot type="TRACTOR"/>
+    </base>
+
+    <wheels>
+        <wheelConfigurations>
+            <wheelConfiguration name="$l10n_configuration_valueDefault" price="0" saveId="DEFAULT">
+                <wheels autoRotateBackSpeed="2.2" ackermannSteeringIndex="1">
+{chr(10).join(wheel_xml)}
+                </wheels>
+            </wheelConfiguration>
+        </wheelConfigurations>
+        <ackermannSteeringConfigurations>
+            <ackermannSteering rotSpeed="45" rotMax="38" rotCenterWheel1="3" rotCenterWheel2="4"/>
+        </ackermannSteeringConfigurations>
+    </wheels>
+
+    <frontloaderConfigurations isYesNoOption="true">
+        <frontloaderConfiguration name="$l10n_configuration_valueNo" price="0"/>
+        <frontloaderConfiguration name="$l10n_configuration_valueYes" price="1500" isDefault="true">
+            <attacherJoint node="attacherJointFrontloader" jointType="attachableFrontloader" lowerTransLimit="0 0 0" lowerRotLimit="0 0 0" moveTime="2">
+                <schema position="0.8 0" rotation="0" invertX="true"/>
+            </attacherJoint>
+        </frontloaderConfiguration>
+    </frontloaderConfigurations>
+
+    <enterable isTabbable="true">
+        <enterReferenceNode node="mbtrac900_main_component1"/>
+        <exitPoint node="exitPoint"/>
+        <cameras>
+            <camera node="outdoorCamera" rotatable="true" rotateNode="outdoorCameraTarget" limit="true" useWorldXZRotation="true" rotMinX="-1.4" rotMaxX="1" transMin="4" transMax="35" translation="0 0 9" rotation="-19 180 0">
+                <raycastNode node="cameraRaycastNode1"/>
+                <raycastNode node="cameraRaycastNode2"/>
+                <raycastNode node="cameraRaycastNode3"/>
+            </camera>
+            <camera node="indoorCamera" rotatable="true" limit="true" rotMinX="-1.1" rotMaxX="0.4" transMin="0" transMax="0" isInside="true"/>
+        </cameras>
+        <characterNode node="playerSkin" cameraMinDistance="0.5"/>
+    </enterable>
+
+    <lights>
+        <states>
+            <state lightTypes="0"/>
+            <state lightTypes="0 1"/>
+            <state lightTypes="0 1 2"/>
+        </states>
+        <sharedLight linkNode="frontLight_left"  filename="$data/shared/assets/lights/lizard/frontLight14_left.xml"/>
+        <sharedLight linkNode="frontLight_right" filename="$data/shared/assets/lights/lizard/frontLight14_right.xml"/>
+        <sharedLight linkNode="rearLight_left"   filename="$data/shared/assets/lights/lizard/rearLight70_left.xml"/>
+        <sharedLight linkNode="rearLight_right"  filename="$data/shared/assets/lights/lizard/rearLight70_right.xml"/>
+        <sharedLight linkNode="workLightFront_left"  lightTypes="2" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightFront_right" lightTypes="2" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightBack_left"   lightTypes="1" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <sharedLight linkNode="workLightBack_right"  lightTypes="1" filename="$data/shared/assets/lights/lizard/workingLight40.xml"/>
+        <beaconLights>
+            <beaconLight node="beaconLight" filename="$data/shared/assets/beaconLights/lizard/beaconLight09.xml"/>
+        </beaconLights>
+    </lights>
+
+    <drivable>
+        <steeringWheel node="steeringWheel" indoorRotation="540" outdoorRotation="90"/>
+    </drivable>
+
+    <motorized>
+        <consumerConfigurations>
+            <consumerConfiguration>
+                <consumer fillUnitIndex="1" usage="22" fillType="diesel"/>
+            </consumerConfiguration>
+        </consumerConfigurations>
+        <differentialConfigurations>
+            <differentialConfiguration>
+                <differentials>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.3" wheelIndex1="1" wheelIndex2="2"/>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.3" wheelIndex1="3" wheelIndex2="4"/>
+                    <differential torqueRatio="0.5" maxSpeedRatio="1.2" differentialIndex1="1" differentialIndex2="2"/>
+                </differentials>
+            </differentialConfiguration>
+        </differentialConfigurations>
+        <motorConfigurations>
+            <motorConfiguration name="OM 352 A turbo" hp="90" price="0">
+                <motor torqueScale="0.95" minRpm="850" maxRpm="2600" maxForwardSpeed="40" maxBackwardSpeed="20" brakeForce="6" lowBrakeForceScale="0.3">
+                    <torque normRpm="0.33" torque="0.80"/>
+                    <torque normRpm="0.50" torque="0.95"/>
+                    <torque normRpm="0.62" torque="1.00"/>
+                    <torque normRpm="0.80" torque="0.95"/>
+                    <torque normRpm="1.00" torque="0.80"/>
+                </motor>
+                <transmission autoGearChangeTime="0.8" gearChangeTime="0.4" name="Synchron 6/2" axleRatio="1" startGearThreshold="2">
+                    <forwardGear maxSpeed="5.5"/>
+                    <forwardGear maxSpeed="8.5"/>
+                    <forwardGear maxSpeed="13"/>
+                    <forwardGear maxSpeed="19"/>
+                    <forwardGear maxSpeed="27"/>
+                    <forwardGear maxSpeed="40"/>
+                    <backwardGear maxSpeed="7"/>
+                    <backwardGear maxSpeed="20"/>
+                </transmission>
+            </motorConfiguration>
+        </motorConfigurations>
+        <exhaustEffects>
+            <exhaustEffect node="exhaustParticle" filename="$data/effects/exhaust/exhaust.i3d" minRpmColor="0.2 0.2 0.2 0.3" maxRpmColor="0.05 0.05 0.05 0.9" minRpmScale="0.1" maxRpmScale="0.7"/>
+        </exhaustEffects>
+        <motorStartDuration>1800</motorStartDuration>
+    </motorized>
+
+    <attacherJoints comboDuration="2">
+        <attacherJoint node="attacherJointBack" lowerRotationOffset="0" upperRotationOffset="0" moveTime="2.5" comboTime="1">
+            <rotationNode node="attacherJointBackRot" upperRotation="25 0 0" lowerRotation="-8 0 0"/>
+            <schema position="1 0" rotation="0" invertX="false"/>
+        </attacherJoint>
+        <attacherJoint node="trailerAttacherJointBack" jointType="trailer" lowerRotLimit="25 52 50" allowsJointLimitMovement="false" comboTime="1">
+            <schema position="1 0" rotation="0" invertX="false"/>
+        </attacherJoint>
+    </attacherJoints>
+
+    <powerTakeOffs>
+        <output outputNode="ptoBack" attacherJointIndices="1"/>
+    </powerTakeOffs>
+
+    <cylindered>
+        <movingTools>
+            <!-- Forstkran -->
+            <movingTool node="craneRotY" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM" invertAxis="true" mouseSpeedFactor="0.6" iconName="CRANE_ARM1_ROTATE_Y"/>
+                <rotation rotSpeed="25" rotAcceleration="50" rotMin="-170" rotMax="170" rotationAxis="2" startRot="0"/>
+            </movingTool>
+            <movingTool node="craneArm1" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM2" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                <rotation rotSpeed="18" rotAcceleration="60" rotMin="-15" rotMax="75" rotationAxis="1" startRot="40"/>
+            </movingTool>
+            <movingTool node="craneArm2" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-160" rotMax="0" rotationAxis="1" startRot="-130"/>
+            </movingTool>
+            <movingTool node="craneRotator" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_TOOL2" invertAxis="true" mouseSpeedFactor="0.3" iconName="GRABBER_ROTATE_Y"/>
+                <rotation rotSpeed="60" rotAcceleration="160" rotationAxis="3" startRot="0"/>
+            </movingTool>
+            <movingTool node="craneClawLeft" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="GRABBER_OPEN_CLOSE"/>
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-5" rotMax="45" rotationAxis="1" startRot="0"/>
+                <dependentMovingTool node="craneClawRight" speedScale="-1"/>
+            </movingTool>
+            <movingTool node="craneClawRight">
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-45" rotMax="5" rotationAxis="1" startRot="0"/>
+            </movingTool>
+            <!-- Rueckeschild -->
+            <movingTool node="rearBlade" isConsumingPower="true">
+                <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
+            </movingTool>
+        </movingTools>
+    </cylindered>
+
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" showOnHud="false" showInShop="false" fillTypes="diesel" capacity="120">
+                        <exactFillRootNode node="exactFillRootNodeFuel"/>
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+
+    <ai>
+        <agent frontWheelNodes="wheelFrontLeft wheelFrontRight"/>
+        <collisionTrigger useSize="true"/>
+    </ai>
+
+    <i3dMappings>
+{mappings}
+    </i3dMappings>
+</vehicle>
+"""
+with open(os.path.join(OUT, BASENAME + ".xml"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(vehicle_xml)
+
+# ================================================================ modDesc.xml
+moddesc = """<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="92">
+    <author>Eigenbau</author>
+    <version>1.0.0.0</version>
+    <title>
+        <en>MB trac 900 turbo Forestry</en>
+        <de>MB trac 900 turbo Forst</de>
+    </title>
+    <description>
+        <en><![CDATA[MB trac 900 turbo with rear forestry crane, rear skidding blade and front loader console.
+
+Crane: rotate, main boom, knuckle boom, rotator, grapple open/close.
+Blade: raise/lower.
+Attachments: front loader, rear three-point hitch, rear trailer hitch.
+
+Version 1.0: simplified model built from basic shapes.]]></en>
+        <de><![CDATA[MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Konsole.
+
+Kran: Drehen, Hauptarm, Knickarm, Rotator, Greifer auf/zu.
+Rückeschild: heben/senken.
+Anbaupunkte: Frontlader, Dreipunkt hinten, Anhängekupplung hinten.
+
+Version 1.0: vereinfachtes Modell aus Grundformen.]]></de>
+    </description>
+    <iconFilename>icon_mbtrac900turbo.dds</iconFilename>
+    <multiplayer supported="true"/>
+    <storeItems>
+        <storeItem xmlFilename="mbtrac900turbo.xml"/>
+    </storeItems>
+</modDesc>
+"""
+with open(os.path.join(OUT, "modDesc.xml"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(moddesc)
+
+print("OK", OUT, "nodes:", len(nodes), "shapes:", shape_counter[0])

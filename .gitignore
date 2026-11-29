@@ -1,0 +1,4 @@
+_build/preview_mesh.json
+_build/_mappings.json
+_build/check.lua
+__pycache__/
