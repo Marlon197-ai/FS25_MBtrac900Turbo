@@ -31,7 +31,15 @@ MATERIALS = {
     "black":    ((0.05, 0.05, 0.05), (0.30, 0.0, 0.0)),
     "tire":     ((0.025, 0.025, 0.025), (0.15, 0.0, 0.0)),
     "galv":     ((0.56, 0.58, 0.59), (0.55, 0.8, 0.0)),
-    "glass":    ((0.06, 0.08, 0.10), (0.85, 0.0, 0.0)),
+    "glass":    ((0.10, 0.13, 0.15), (0.90, 0.0, 0.0)),
+    # Innenraum: Farbton "Brasil" (DB 8316) laut de.wikipedia (MB-trac, Kap. Farb- und Formgebung),
+    # RGB-Wert geschaetzt (Braunton), nicht offiziell
+    "brasil":   ((0.27, 0.17, 0.10), (0.30, 0.0, 0.0)),
+    "seat":     ((0.12, 0.08, 0.06), (0.20, 0.0, 0.0)),
+    "headliner": ((0.55, 0.50, 0.42), (0.20, 0.0, 0.0)),
+    "rubber":   ((0.04, 0.04, 0.04), (0.10, 0.0, 0.0)),
+    "gauge":    ((0.85, 0.85, 0.82), (0.50, 0.0, 0.0)),
+    "lightGreen": ((0.10, 0.70, 0.15), (0.70, 0.0, 0.0)),
     "roof":     ((0.86, 0.86, 0.72), (0.40, 0.0, 0.0)),
     "lightRed": ((0.75, 0.05, 0.03), (0.70, 0.0, 0.0)),
     "lightOrange": ((0.95, 0.45, 0.05), (0.70, 0.0, 0.0)),
@@ -39,6 +47,9 @@ MATERIALS = {
     "collision": ((1.0, 0.0, 1.0), (0.0, 0.0, 0.0)),
 }
 MAT_IDS = {name: i + 1 for i, name in enumerate(MATERIALS)}
+# Transparente Materialien: Alpha im diffuseColor + alphaBlending="true" (im Editor mit
+# getMaterialIsAlphaBlended geprueft, siehe make_check.py)
+ALPHA = {"glass": 0.28}
 
 
 # ---------------------------------------------------------------- Mathe
@@ -236,24 +247,46 @@ body.box("olive", (0, 1.77, 1.45), (1.02, 0.03, 1.66))                 # Haubend
 for s in (1, -1):
     body.box("yellow", (s * 0.60, 1.22, 1.10), (0.10, 0.50, 1.10))
     body.box("black", (s * 0.66, 1.30, 0.80), (0.08, 0.30, 0.30))
-# Kabine unten (gelb)
-body.box("yellow", (0, 1.55, -0.20), (1.70, 1.00, 1.40))
-# Tuerfuge + Griff
+# ---------------- Kabine (hohl, damit die Innenkamera etwas sieht)
+# Aussenmasse wie vorher: X +-0.85, Z 0.50 .. -0.90, Boden 1.10, Dach 2.73.
+CAB_FLOOR = 1.10
+CAB_BELT = 1.90          # Bruestung: darueber Glas
+CAB_ZF, CAB_ZR = 0.50, -0.90
+CAB_X = 0.85
+WALL = 0.03
+cab_zc = (CAB_ZF + CAB_ZR) / 2
+cab_len = CAB_ZF - CAB_ZR
+lower_h = CAB_BELT - CAB_FLOOR
+lower_yc = (CAB_BELT + CAB_FLOOR) / 2
+# Wandbleche gelb (duenne Quader = innen und aussen sichtbar)
 for s in (1, -1):
-    body.box("black", (s * 0.852, 1.95, -0.20), (0.01, 0.02, 1.10))
-    body.box("black", (s * 0.86, 1.70, 0.25), (0.02, 0.10, 0.04))
+    body.box("yellow", (s * (CAB_X - WALL / 2), lower_yc, cab_zc), (WALL, lower_h, cab_len))
+body.box("yellow", (0, lower_yc, CAB_ZF - WALL / 2), (2 * CAB_X, lower_h, WALL))
+body.box("yellow", (0, lower_yc, CAB_ZR + WALL / 2), (2 * CAB_X, lower_h, WALL))
+body.box("yellow", (0, CAB_FLOOR - 0.03, cab_zc), (2 * CAB_X, 0.06, cab_len))       # Kabinenboden
+# Bruestungsleiste aussen
+for s in (1, -1):
+    body.box("yellow", (s * (CAB_X + 0.01), CAB_BELT, cab_zc), (0.02, 0.05, cab_len))
+body.box("yellow", (0, CAB_BELT, CAB_ZF + 0.01), (2 * CAB_X, 0.05, 0.02))
+body.box("yellow", (0, CAB_BELT, CAB_ZR - 0.01), (2 * CAB_X, 0.05, 0.02))
+# Tuerfugen (Tueren beidseitig, einteilig mit Kurbelscheibe), Griffe aussen
+for s in (1, -1):
+    for z in (0.40, -0.78):
+        body.box("black", (s * (CAB_X + 0.004), lower_yc + 0.02, z), (0.008, lower_h - 0.06, 0.012))
+    body.box("black", (s * (CAB_X + 0.015), 1.72, 0.30), (0.02, 0.10, 0.04))
+    body.box("glass", (s * (CAB_X + 0.008), 1.56, -0.05), (0.01, 0.50, 0.55))   # Tuer-Unterfenster
 # Kabine oben: Pfosten, Dach, Scheiben
+up_h = 2.76 - CAB_BELT
+up_yc = (2.76 + CAB_BELT) / 2
 for s in (1, -1):
     for z in (0.45, -0.85):
-        body.box("yellow", (s * 0.80, 2.42, z), (0.10, 0.74, 0.10))
-body.box("yellow", (0, 2.08, -0.20), (1.70, 0.06, 1.40))
+        body.box("yellow", (s * 0.80, up_yc, z), (0.10, up_h, 0.10))
 body.box("roof", (0, 2.83, -0.18), (1.78, 0.10, 1.52))
 body.box("yellow", (0, 2.76, -0.18), (1.72, 0.06, 1.46))
-body.box("glass", (0, 2.42, 0.47), (1.50, 0.68, 0.02))
-body.box("glass", (0, 2.42, -0.87), (1.50, 0.68, 0.02))
+body.box("glass", (0, up_yc, 0.47), (1.50, up_h, 0.02))
+body.box("glass", (0, up_yc, -0.87), (1.50, up_h, 0.02))
 for s in (1, -1):
-    body.box("glass", (s * 0.84, 2.42, -0.20), (0.02, 0.68, 1.20))
-    body.box("glass", (s * 0.853, 1.60, -0.05), (0.01, 0.55, 0.55))     # Tuer-Unterfenster
+    body.box("glass", (s * 0.84, up_yc, -0.20), (0.02, up_h, 1.20))
 # Ueberrollbuegel verzinkt
 for s in (1, -1):
     body.cyl("galv", (s * 0.97, 1.60, 0.68), (s * 0.97, 3.02, 0.68), 0.05, 12)
@@ -289,11 +322,127 @@ body.box("black", (0, 0.72, -2.12), (0.30, 0.20, 0.25))                 # Zugmau
 for s in (1, -1):
     body.box("lightRed", (s * 0.95, 1.66, -2.02), (0.18, 0.10, 0.04))
     body.box("lightOrange", (s * 1.10, 1.66, -2.02), (0.08, 0.10, 0.04))
-# Sitz, Armaturenbrett
-body.box("black", (0, 1.38, -0.45), (0.50, 0.12, 0.48))
-body.box("black", (0, 1.72, -0.68), (0.48, 0.60, 0.10))
-body.box("black", (0, 1.80, 0.38), (1.40, 0.30, 0.16))
-body.cyl("black", (0, 1.62, 0.36), (0, 1.95, 0.22), 0.03, 8)            # Lenksaeule
+# ================================================================ INNENRAUM
+# Quellen (Recherche 2026-11-29, siehe README "Innenraum"):
+#  - de.wikipedia "MB-trac", Kap. Kabine: Seitenschalterkabine (440 ab 1982): Seitenkonsole rechts
+#    hochgesetzt mit Hydraulik-Steuergeraeten, Handbrems- und Allradventil; lange, nach rechts
+#    versetzte Schalthebel fuers Fahrgetriebe; links neben dem Fahrersitz kurze Zapfwellenhebel;
+#    Tueren einteilig mit Kurbelscheibe; breite Heckscheibe. Innenfarbe "Brasil" (DB 8316).
+#  - southernstar.ie (MB-trac 800): Beifahrersitz links, grosses Lenkrad dominiert das Armaturenbrett,
+#    drei steile Stufen.
+#  - Foren (trac-technik.de): Armaturenbrett mit Kombiinstrument, Kippschaltern, Blinkerhebel an der
+#    Lenksaeule, Zapfwellenventil im Armaturenbrett.
+# NICHT belegt (geschaetzt): genaue Form des Armaturenbretts, Anzahl/Lage der Instrumente, Sitzform,
+# Pedalanordnung, Masse im Innenraum.
+FL = CAB_FLOOR + 0.02                      # Oberkante Bodenmatte
+body.box("rubber", (0, CAB_FLOOR + 0.01, cab_zc), (1.62, 0.02, 1.32))          # Bodenmatte
+# Innenverkleidung Brasil (Seiten, Rueckwand), Dachhimmel
+for s in (1, -1):
+    body.box("brasil", (s * 0.815, lower_yc + 0.01, cab_zc), (0.01, lower_h - 0.04, 1.30))
+    body.box("galv", (s * 0.80, 1.70, 0.28), (0.02, 0.03, 0.12))                # Tuergriff innen
+    body.box("black", (s * 0.80, 1.55, 0.05), (0.03, 0.05, 0.05))               # Fensterkurbel-Nabe
+    body.box("black", (s * 0.79, 1.53, 0.10), (0.02, 0.02, 0.10))               # Kurbelarm
+body.box("brasil", (0, lower_yc + 0.01, CAB_ZR + WALL + 0.01), (1.62, lower_h - 0.04, 0.01))
+body.box("headliner", (0, 2.715, -0.20), (1.62, 0.01, 1.32))
+body.box("galv", (0, 2.71, -0.30), (0.70, 0.01, 0.62))                          # Rahmen Dachluke
+body.box("black", (0.45, 2.69, 0.30), (0.25, 0.04, 0.10))                       # Innenleuchte
+
+# --- Armaturenbrett (vor dem Fahrer, ueber die ganze Breite) -------------------------------
+DASH_Z = 0.375
+body.box("brasil", (0, (FL + 1.98) / 2, DASH_Z), (1.62, 1.98 - FL, 0.15))
+body.box("black", (0, 1.985, DASH_Z - 0.01), (1.62, 0.03, 0.17))                # Abdeckung oben
+for x in (0.55, 0.35, -0.35, -0.55):                                            # Lueftungsschlitze
+    body.box("rubber", (x, 2.002, DASH_Z), (0.14, 0.005, 0.06))
+# Instrumententraeger hinter dem Lenkrad, leicht zum Fahrer geneigt
+POD = (0, 2.05, 0.31)
+body.box("black", POD, (0.46, 0.17, 0.10), rot=(-20, 0, 0))
+pod_m = rot_matrix(-20, 0, 0)
+
+
+def on_pod(x, y, dz=0.0):
+    """Punkt auf der Fahrerseite des Instrumententraegers (lokal x/y, dz = Abstand davor)."""
+    return add(POD, apply(pod_m, (x, y, -0.05 - dz)))
+
+
+for gx in (0.13, -0.13):                                                        # Tacho + Drehzahl
+    body.cyl("galv", on_pod(gx, 0.0, 0.0), on_pod(gx, 0.0, 0.008), 0.075, 20)
+    body.cyl("gauge", on_pod(gx, 0.0, 0.008), on_pod(gx, 0.0, 0.010), 0.066, 20)
+    body.box("red", on_pod(gx + 0.02, 0.02, 0.012), (0.045, 0.006, 0.003), rot=(-20, 0, 35))  # Zeiger
+for i, gx in enumerate((0.04, -0.04)):                                          # kleine Anzeigen
+    body.cyl("galv", on_pod(gx, -0.04, 0.0), on_pod(gx, -0.04, 0.006), 0.028, 12)
+    body.cyl("gauge", on_pod(gx, -0.04, 0.006), on_pod(gx, -0.04, 0.008), 0.024, 12)
+for i, mat in enumerate(("lightRed", "lightOrange", "lightGreen", "lightGreen", "lightOrange", "lightRed")):
+    body.box(mat, on_pod(-0.125 + i * 0.05, 0.075, 0.004), (0.018, 0.012, 0.006), rot=(-20, 0, 0))  # Kontrollleuchten
+# Kippschalter rechts und links neben dem Instrumententraeger
+for i in range(5):
+    for x0 in (-0.36, 0.36):
+        x = x0 + (i - 2) * 0.045 * (1 if x0 > 0 else -1)
+        body.box("rubber", (x, 1.94, DASH_Z - 0.08), (0.03, 0.05, 0.01))
+        body.box("black", (x, 1.95, DASH_Z - 0.095), (0.012, 0.02, 0.025), rot=(20, 0, 0))
+# Zapfwellenventil im Armaturenbrett (Knopf), Zuendschloss, Handgas
+body.cyl("red", (0.25, 1.80, DASH_Z - 0.075), (0.25, 1.80, DASH_Z - 0.12), 0.022, 10)
+body.cyl("galv", (-0.22, 1.82, DASH_Z - 0.075), (-0.22, 1.82, DASH_Z - 0.09), 0.02, 10)
+body.cyl("black", (-0.30, 1.70, DASH_Z - 0.075), (-0.30, 1.70, DASH_Z - 0.16), 0.012, 8)
+body.box("black", (-0.30, 1.70, DASH_Z - 0.165), (0.05, 0.03, 0.02))
+
+# --- Lenksaeule (fest) mit Blinkerhebel; das Lenkrad selbst ist ein eigener Knoten -------------
+STEER_C = (0, 1.92, 0.04)
+STEER_R = -32
+steer_axis = apply(rot_matrix(STEER_R, 0, 0), (0, 1, 0))
+body.cyl("black", add(STEER_C, scale(steer_axis, -0.55)), add(STEER_C, scale(steer_axis, -0.06)), 0.045, 12)
+blinker_base = add(STEER_C, scale(steer_axis, -0.12))
+body.cyl("black", blinker_base, add(blinker_base, (0.17, 0.0, -0.02)), 0.008, 6)    # Blinkerhebel links
+
+# --- Pedale: Kupplung links, Einzelradbremsen + Gaspedal rechts (Anordnung geschaetzt) ---------
+for x, w, mat in ((0.20, 0.09, "rubber"), (-0.10, 0.08, "rubber"), (-0.20, 0.08, "rubber"), (-0.34, 0.06, "rubber")):
+    body.cyl("black", (x, FL + 0.38, DASH_Z - 0.08), (x, FL + 0.10, 0.18), 0.012, 6)
+    body.box(mat, (x, FL + 0.10, 0.17), (w, 0.02, 0.12), rot=(-55, 0, 0))
+
+# --- Fahrersitz (mittig) auf Schwingsitz-Unterbau ---------------------------------------------
+SEAT_Z = -0.40
+body.box("black", (0, FL + 0.17, SEAT_Z), (0.36, 0.34, 0.36))                   # Unterbau/Federung
+body.box("galv", (0, FL + 0.17, SEAT_Z + 0.185), (0.30, 0.20, 0.01))            # Faltenbalg (vereinfacht)
+body.box("seat", (0, FL + 0.40, SEAT_Z), (0.50, 0.12, 0.48))                    # Sitzkissen
+body.box("seat", (0, FL + 0.74, SEAT_Z - 0.25), (0.48, 0.58, 0.10), rot=(-10, 0, 0))   # Lehne
+body.box("seat", (0, FL + 1.10, SEAT_Z - 0.30), (0.26, 0.14, 0.08), rot=(-10, 0, 0))   # Kopfstuetze
+for s in (1, -1):
+    body.box("seat", (s * 0.27, FL + 0.52, SEAT_Z - 0.10), (0.05, 0.05, 0.30))  # Armlehnen
+
+# --- Beifahrersitz links (laut southernstar.ie) -----------------------------------------------
+PS_X = 0.58
+body.box("black", (PS_X, FL + 0.18, -0.45), (0.30, 0.36, 0.34))
+body.box("seat", (PS_X, FL + 0.41, -0.45), (0.36, 0.10, 0.38))
+body.box("seat", (PS_X, FL + 0.72, -0.68), (0.36, 0.52, 0.08), rot=(-8, 0, 0))
+
+# --- Links neben dem Fahrersitz: kurze Zapfwellenhebel ---------------------------------------
+for i, z in enumerate((-0.25, -0.38)):
+    body.cyl("galv", (0.29, FL + 0.05, z), (0.30, FL + 0.38, z - 0.04), 0.011, 6)
+    body.cyl("red" if i == 0 else "yellow", (0.30, FL + 0.38, z - 0.04), (0.30, FL + 0.43, z - 0.045), 0.022, 10)
+body.box("brasil", (0.29, FL + 0.03, -0.32), (0.14, 0.06, 0.30))                # Kulisse
+
+# --- Rechts: Getriebeabdeckung + lange, nach rechts versetzte Schalthebel ---------------------
+body.box("brasil", (-0.32, FL + 0.06, -0.10), (0.30, 0.12, 0.44))
+for x, z, top in ((-0.30, -0.02, 0.78), (-0.38, -0.12, 0.70)):                  # Gang + Gruppe/Wende
+    tip = (x - 0.03, FL + top, z - 0.12)
+    body.cyl("galv", (x, FL + 0.12, z), tip, 0.012, 6)
+    body.cyl("black", tip, add(tip, (0, 0.05, 0)), 0.03, 10)
+
+# --- Seitenkonsole rechts, hochgesetzt: Hydraulik-Steuergeraete, Handbremse, Allradventil -----
+CON_X, CON_Z = -0.64, -0.35
+body.box("brasil", (CON_X, (FL + 1.68) / 2, CON_Z), (0.30, 1.68 - FL, 0.85))
+body.box("black", (CON_X, 1.69, CON_Z), (0.30, 0.02, 0.85))
+for i in range(4):                                                              # Steuergeraete
+    z = CON_Z + 0.25 - i * 0.09
+    body.cyl("galv", (CON_X + 0.04, 1.70, z), (CON_X + 0.06, 1.92, z - 0.03), 0.010, 6)
+    body.cyl("black" if i < 2 else "red", (CON_X + 0.06, 1.92, z - 0.03), (CON_X + 0.06, 1.96, z - 0.03), 0.022, 10)
+body.cyl("galv", (CON_X + 0.02, 1.70, CON_Z - 0.20), (CON_X + 0.05, 1.86, CON_Z - 0.14), 0.014, 6)  # Handbremse
+body.box("red", (CON_X + 0.05, 1.875, CON_Z - 0.135), (0.035, 0.03, 0.08))
+body.cyl("lightGreen", (CON_X - 0.06, 1.70, CON_Z - 0.30), (CON_X - 0.06, 1.74, CON_Z - 0.30), 0.025, 10)  # Allradventil
+
+# --- Innenspiegel / Heizungsgeblaese unterm Dach vorne --------------------------------------
+body.box("brasil", (0, 2.64, 0.34), (1.00, 0.14, 0.18))
+for x in (-0.3, 0, 0.3):
+    body.box("rubber", (x, 2.575, 0.30), (0.20, 0.01, 0.06))
 body.fix_winding()
 
 visual = root.add(Node("mbtrac900_vis", "Shape", mesh=body, attrs={"castsShadows": "true", "receiveShadows": "true",
@@ -343,16 +492,28 @@ for name, x, z, left in WHEELS:
                                                                               "receiveShadows": "true"}))
 
 # ---------------- Lenkrad
+# Grosses Lenkrad (r 0.22): Kranz aus Segmenten, 3 Speichen, Nabe. Drehachse = lokale Y-Achse
+# (wie im ersten Stand; im Spiel pruefen, ob es sich um die richtige Achse dreht).
 sw = Mesh()
-sw.cyl("black", (0, -0.015, 0), (0, 0.015, 0), 0.20, 20)
+RIM_R, RIM_T, NSEG = 0.22, 0.017, 24
+for i in range(NSEG):
+    a0, a1 = 2 * math.pi * i / NSEG, 2 * math.pi * (i + 1) / NSEG
+    sw.cyl("black", (math.cos(a0) * RIM_R, 0, math.sin(a0) * RIM_R),
+           (math.cos(a1) * RIM_R, 0, math.sin(a1) * RIM_R), RIM_T, 8)
+for ang in (90, 210, 330):
+    a = math.radians(ang)
+    sw.cyl("galv", (0, 0.01, 0), (math.cos(a) * (RIM_R - 0.01), 0, math.sin(a) * (RIM_R - 0.01)), 0.011, 6)
+sw.cyl("black", (0, -0.02, 0), (0, 0.035, 0), 0.055, 16)
+sw.box("galv", (0.15, 0.02, 0.10), (0.025, 0.06, 0.025))                         # Lenkknauf
 sw.fix_winding()
-steer_base = root.add(Node("steeringBase", t=(0, 1.95, 0.22), r=(-35, 0, 0)))
-steer_base.add(Node("steeringWheel", "Shape", mesh=sw))
+steer_base = root.add(Node("steeringBase", t=STEER_C, r=(STEER_R, 0, 0)))
+steer_base.add(Node("steeringWheel", "Shape", mesh=sw, attrs={"castsShadows": "true", "receiveShadows": "true"}))
 
 # ---------------- Fahrer, Kameras, Ausstieg
-root.add(Node("playerSkin", t=(0, 1.42, -0.45)))
+# playerSkin auf Hoehe Sitzflaeche (Annahme, im Spiel pruefen)
+root.add(Node("playerSkin", t=(0, FL + 0.44, SEAT_Z - 0.02)))
 root.add(Node("exitPoint", t=(1.70, 0.10, -0.20)))
-root.add(Node("indoorCamera", "Camera", t=(0, 2.22, -0.30), r=(0, 180, 0),
+root.add(Node("indoorCamera", "Camera", t=(0, FL + 1.22, SEAT_Z - 0.06), r=(0, 180, 0),
               attrs={"fov": "60", "nearClip": "0.1", "farClip": "5000"}))
 oct_ = root.add(Node("outdoorCameraTarget", t=(0, 1.9, -0.2)))
 oct_.add(Node("outdoorCamera", "Camera", t=(0, 0, 9.0), r=(-19, 180, 0),
@@ -533,8 +694,11 @@ write_node(root, 2, (0, 0, 0), rot_matrix(0, 0, 0))
 
 mat_lines = []
 for name, (col, spec) in MATERIALS.items():
-    mat_lines.append(f'    <Material name="{name}_mat" materialId="{MAT_IDS[name]}" diffuseColor="{fmt(col)} 1" '
-                     f'specularColor="{fmt(spec)}"/>')
+    alpha = ALPHA.get(name)
+    extra = ' alphaBlending="true"' if alpha is not None else ""
+    mat_lines.append(f'    <Material name="{name}_mat" materialId="{MAT_IDS[name]}" '
+                     f'diffuseColor="{fmt(col)} {fmt((alpha if alpha is not None else 1,))}" '
+                     f'specularColor="{fmt(spec)}"{extra}/>')
 
 i3d = f"""<?xml version="1.0" encoding="iso-8859-1"?>
 <i3D name="{BASENAME}" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
@@ -787,7 +951,7 @@ with open(os.path.join(OUT, BASENAME + ".xml"), "w", encoding="utf-8", newline="
 moddesc = """<?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="92">
     <author>Eigenbau</author>
-    <version>1.0.0.0</version>
+    <version>1.1.0.0</version>
     <title>
         <en>MB trac 900 turbo Forestry</en>
         <de>MB trac 900 turbo Forst</de>
@@ -799,14 +963,16 @@ Crane: rotate, main boom, knuckle boom, rotator, grapple open/close.
 Blade: raise/lower.
 Attachments: front loader, rear three-point hitch, rear trailer hitch.
 
-Version 1.0: simplified model built from basic shapes.]]></en>
+Version 1.1: cab interior (dashboard with gauges, large steering wheel, driver and passenger seat, gear and PTO levers, raised right-hand console with hydraulic levers), transparent glass.
+Simplified model built from basic shapes.]]></en>
         <de><![CDATA[MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Konsole.
 
 Kran: Drehen, Hauptarm, Knickarm, Rotator, Greifer auf/zu.
 Rückeschild: heben/senken.
 Anbaupunkte: Frontlader, Dreipunkt hinten, Anhängekupplung hinten.
 
-Version 1.0: vereinfachtes Modell aus Grundformen.]]></de>
+Version 1.1: Innenraum (Armaturenbrett mit Instrumenten, großes Lenkrad, Fahrer- und Beifahrersitz, Schalt- und Zapfwellenhebel, hochgesetzte Seitenkonsole rechts mit Hydraulikhebeln), durchsichtige Scheiben.
+Vereinfachtes Modell aus Grundformen.]]></de>
     </description>
     <iconFilename>icon_mbtrac900turbo.dds</iconFilename>
     <multiplayer supported="true"/>
