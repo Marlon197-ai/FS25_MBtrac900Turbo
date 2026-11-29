@@ -1,4 +1,26 @@
+# Secrets und lokale Konfiguration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+*.secret
+.claude/settings.local.json
+
+# System / Editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Generierte Build-Dateien
 _build/preview_mesh.json
 _build/_mappings.json
 _build/check.lua
 __pycache__/
+*.pyc
