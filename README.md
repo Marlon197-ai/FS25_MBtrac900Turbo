@@ -29,4 +29,5 @@ LS25-Mod: MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Ko
 - Blender ist freigegeben (GPL-Ausnahme erteilt am 2026-11-29).
 - Erster Schritt fertig: Räder (Reifen als Drehkörper, Forst-Winkelstollen, gewölbte Felge, Nabe, Radmuttern), gerundete Motorhaube, Kotflügel, Dach und Stoßfänger.
 - Im GIANTS Editor geprüft: lädt, 54/54 Mappings, Glas transparent.
-- Als Nächstes: Kabine mit gerundeten Ecken, Überrollbügel als gebogenes Rohr, Kran und Rückeschild, danach Texturen (UVs + GIANTS-Fahrzeug-Shader).
+- Zweiter Schritt fertig: Kabinenwand mit gerundeten Ecken (Solidify), Regenleiste, gerundete Eckpfosten, Überrollbügel als gebogenes Rohr.
+- Als Nächstes: Kran und Rückeschild, danach Texturen (UVs + GIANTS-Fahrzeug-Shader).

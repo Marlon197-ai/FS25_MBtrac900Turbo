@@ -180,6 +180,112 @@ rbox("body", "roofFrame", "yellow", (0, 2.76, -0.18), (1.72, 0.06, 1.46), bevel=
 rbox("body", "bumper", "black", (0, 0.78, 2.32), (0.95, 0.36, 0.28), bevel=0.03)
 
 
+# ================================================================== KABINE
+# Masse wie in build_mbtrac.py: X +-0.85, Z 0.50 .. -0.90, Boden 1.10, Bruestung 1.90.
+CAB_X, CAB_ZF, CAB_ZR, CAB_FLOOR, CAB_BELT = 0.85, 0.50, -0.90, 1.10, 1.90
+CAB_R = 0.07          # Eckradius (geschaetzt nach Fotos: deutlich gerundete senkrechte Kanten)
+
+
+def round_rect(hx, zf, zr, r, seg=6):
+    """Umriss in GIANTS-XZ, gegen den Uhrzeigersinn von oben gesehen (X links, Z vorne)."""
+    pts = []
+    zc = (zf + zr) / 2
+    hz = (zf - zr) / 2
+    for cx, cz, a0 in ((hx - r, hz - r, 0), (-(hx - r), hz - r, 90), (-(hx - r), -(hz - r), 180),
+                       (hx - r, -(hz - r), 270)):
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg)
+            # Ecke vorne-links zuerst: Winkel von +X Richtung +Z
+            pts.append((cx + r * math.cos(a), zc + cz + r * math.sin(a)))
+    return pts
+
+
+def shell(part, name, matname, outline, y0, y1, thickness):
+    """Senkrechte Wand entlang eines geschlossenen Umrisses, nach innen aufgedickt."""
+    bm = bmesh.new()
+    lo = [bm.verts.new(g2b((x, y0, z))) for x, z in outline]
+    hi = [bm.verts.new(g2b((x, y1, z))) for x, z in outline]
+    n = len(outline)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    bm.normal_update()
+    # Normale der Wand auf der +X-Seite muss nach +X (Blender +X) zeigen, sonst alle umdrehen
+    side = max(bm.faces, key=lambda f: f.calc_center_median().x)
+    if side.normal.x < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    ob = new_obj(part, name, bm, [matname])
+    ob.data.set_sharp_from_angle(angle=math.radians(30))
+    sol = ob.modifiers.new("solid", "SOLIDIFY")
+    sol.thickness = thickness
+    sol.offset = -1.0
+    sol.use_even_offset = True
+    return ob
+
+
+cab_outline = round_rect(CAB_X, CAB_ZF, CAB_ZR, CAB_R)
+shell("body", "cabLower", "yellow", cab_outline, CAB_FLOOR - 0.06, CAB_BELT, 0.03)
+# Bruestungsleiste (Regenleiste) rundum, etwas groesser
+shell("body", "cabBelt", "yellow", round_rect(CAB_X + 0.015, CAB_ZF + 0.015, CAB_ZR - 0.015, CAB_R + 0.015),
+      CAB_BELT - 0.025, CAB_BELT + 0.025, 0.025)
+# Eckpfosten oben, gerundet
+for s in (1, -1):
+    for z in (0.45, -0.85):
+        rbox("body", f"pillar{s}{z}", "yellow", (s * 0.80, (2.76 + CAB_BELT) / 2, z), (0.10, 2.76 - CAB_BELT, 0.10),
+             bevel=0.035, segments=3)
+
+
+# ================================================================== UEBERROLLBUEGEL (Rohr mit Biegungen)
+def fillet_path(points, radius, seg=6):
+    """Polylinie mit runden Ecken (Radius) in GIANTS-Koordinaten."""
+    P = [Vector(p) for p in points]
+    out = [P[0]]
+    for i in range(1, len(P) - 1):
+        a, b, c = P[i - 1], P[i], P[i + 1]
+        d1, d2 = (a - b).normalized(), (c - b).normalized()
+        ang = d1.angle(d2)
+        t = radius / math.tan(ang / 2)
+        p1, p2 = b + d1 * t, b + d2 * t
+        # Kreisbogen ueber quadratische Bezier-Naeherung (reicht optisch)
+        for k in range(seg + 1):
+            u = k / seg
+            out.append((1 - u) ** 2 * p1 + 2 * (1 - u) * u * b + u ** 2 * p2)
+    out.append(P[-1])
+    return out
+
+
+def tube(part, name, matname, points, r, radius_bend=0.16):
+    pts = fillet_path(points, radius_bend)
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = r
+    cu.bevel_resolution = 3
+    cu.use_fill_caps = True
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, q in zip(sp.points, pts):
+        b = g2b(q)
+        p.co = (b.x, b.y, b.z, 1.0)
+    sp.use_smooth = True
+    cu.materials.append(mat(matname))
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    PARTS.setdefault(part, []).append(ob)
+    return ob
+
+
+RB_X, RB_TOP, RB_ZF, RB_ZR = 0.97, 3.02, 0.68, -1.08
+tube("body", "rollbarFront", "galv", [(RB_X, 1.60, RB_ZF), (RB_X, RB_TOP, RB_ZF), (-RB_X, RB_TOP, RB_ZF),
+                                      (-RB_X, 1.60, RB_ZF)], 0.05)
+tube("body", "rollbarRear", "galv", [(RB_X, 1.45, RB_ZR), (RB_X, RB_TOP, RB_ZR), (-RB_X, RB_TOP, RB_ZR),
+                                     (-RB_X, 1.45, RB_ZR)], 0.05)
+for s in (1, -1):
+    tube("body", f"rollbarSide{s}", "galv", [(s * RB_X, RB_TOP, RB_ZF - 0.16), (s * RB_X, RB_TOP, RB_ZR + 0.16)], 0.05)
+    # Fussplatten der Buegel
+    rbox("body", f"rollbarFootF{s}", "black", (s * RB_X, 1.60, RB_ZF), (0.16, 0.03, 0.16), bevel=0.008, segments=1)
+    rbox("body", f"rollbarFootR{s}", "black", (s * RB_X, 1.45, RB_ZR), (0.16, 0.03, 0.16), bevel=0.008, segments=1)
+
+
 # ================================================================== EXPORT
 def export_part(objs):
     deps = bpy.context.evaluated_depsgraph_get()

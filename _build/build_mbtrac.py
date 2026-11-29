@@ -285,17 +285,8 @@ cab_zc = (CAB_ZF + CAB_ZR) / 2
 cab_len = CAB_ZF - CAB_ZR
 lower_h = CAB_BELT - CAB_FLOOR
 lower_yc = (CAB_BELT + CAB_FLOOR) / 2
-# Wandbleche gelb (duenne Quader = innen und aussen sichtbar)
-for s in (1, -1):
-    body.box("yellow", (s * (CAB_X - WALL / 2), lower_yc, cab_zc), (WALL, lower_h, cab_len))
-body.box("yellow", (0, lower_yc, CAB_ZF - WALL / 2), (2 * CAB_X, lower_h, WALL))
-body.box("yellow", (0, lower_yc, CAB_ZR + WALL / 2), (2 * CAB_X, lower_h, WALL))
-body.box("yellow", (0, CAB_FLOOR - 0.03, cab_zc), (2 * CAB_X, 0.06, cab_len))       # Kabinenboden
-# Bruestungsleiste aussen
-for s in (1, -1):
-    body.box("yellow", (s * (CAB_X + 0.01), CAB_BELT, cab_zc), (0.02, 0.05, cab_len))
-body.box("yellow", (0, CAB_BELT, CAB_ZF + 0.01), (2 * CAB_X, 0.05, 0.02))
-body.box("yellow", (0, CAB_BELT, CAB_ZR - 0.01), (2 * CAB_X, 0.05, 0.02))
+# Wandbleche, Bruestungsleiste, Eckpfosten und Ueberrollbuegel kommen aus Blender (gerundete Ecken).
+body.box("yellow", (0, CAB_FLOOR - 0.03, cab_zc), (2 * CAB_X - 0.05, 0.06, cab_len - 0.05))   # Kabinenboden
 # Tuerfugen (Tueren beidseitig, einteilig mit Kurbelscheibe), Griffe aussen
 for s in (1, -1):
     for z in (0.40, -0.78):
@@ -305,20 +296,10 @@ for s in (1, -1):
 # Kabine oben: Pfosten, Dach, Scheiben
 up_h = 2.76 - CAB_BELT
 up_yc = (2.76 + CAB_BELT) / 2
-for s in (1, -1):
-    for z in (0.45, -0.85):
-        body.box("yellow", (s * 0.80, up_yc, z), (0.10, up_h, 0.10))
 body.box("glass", (0, up_yc, 0.47), (1.50, up_h, 0.02))
 body.box("glass", (0, up_yc, -0.87), (1.50, up_h, 0.02))
 for s in (1, -1):
     body.box("glass", (s * 0.84, up_yc, -0.20), (0.02, up_h, 1.20))
-# Ueberrollbuegel verzinkt
-for s in (1, -1):
-    body.cyl("galv", (s * 0.97, 1.60, 0.68), (s * 0.97, 3.02, 0.68), 0.05, 12)
-    body.cyl("galv", (s * 0.97, 1.45, -1.08), (s * 0.97, 3.02, -1.08), 0.05, 12)
-    body.cyl("galv", (s * 0.97, 3.02, 0.68), (s * 0.97, 3.02, -1.08), 0.05, 12)
-body.cyl("galv", (0.97, 3.02, 0.68), (-0.97, 3.02, 0.68), 0.05, 12)
-body.cyl("galv", (0.97, 3.02, -1.08), (-0.97, 3.02, -1.08), 0.05, 12)
 # Schutzgitter hinten an der Kabine (als Platte mit Streben)
 body.box("galv", (0, 2.40, -1.06), (1.85, 1.15, 0.015))
 for i in range(9):
