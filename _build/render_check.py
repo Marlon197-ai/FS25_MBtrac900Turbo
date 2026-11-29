@@ -104,3 +104,6 @@ render((0, 2.34, -0.46), (1.2, 1.9, 0.2), 80, "check_innen_links.png")
 render((4.5, 3.2, 5.0), (0, 1.6, -0.2), 45, "check_aussen.png")
 # Schnitt: Blick durch die (ausgeblendete) linke Tuer in die Kabine
 render((2.6, 2.2, -0.2), (0, 1.75, -0.15), 60, "check_kabine_schnitt.png", clip_x=0.78)
+# Nahaufnahme Vorderrad links und Haube
+render((2.6, 1.3, 2.9), (0.9, 0.8, 1.3), 40, "check_rad.png")
+render((-3.2, 2.6, 4.8), (0, 1.5, 0.6), 40, "check_aussen_rechts.png")

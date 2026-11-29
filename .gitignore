@@ -31,3 +31,4 @@ mcp.json
 *.mcp.json
 mcp*.json
 claude_desktop_config.json
+_build/blender_parts.json

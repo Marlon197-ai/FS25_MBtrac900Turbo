@@ -52,6 +52,23 @@ MAT_IDS = {name: i + 1 for i, name in enumerate(MATERIALS)}
 ALPHA = {"glass": 0.28}
 
 
+# ---------------------------------------------------------------- Blender-Teile
+# blender_model.py baut Raeder, Haube, Kotfluegel, Dach in Blender; Ergebnis: blender_parts.json.
+# Neu erzeugt, wenn die JSON fehlt oder aelter als blender_model.py ist.
+BUILD_DIR = os.path.dirname(os.path.abspath(__file__))
+BLENDER_EXE = os.environ.get("BLENDER_EXE", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+PARTS_JSON = os.path.join(BUILD_DIR, "blender_parts.json")
+PARTS_SRC = os.path.join(BUILD_DIR, "blender_model.py")
+if not os.path.exists(PARTS_JSON) or os.path.getmtime(PARTS_JSON) < os.path.getmtime(PARTS_SRC):
+    import subprocess
+    r = subprocess.run([BLENDER_EXE, "--background", "--factory-startup", "--python", PARTS_SRC, "--", PARTS_JSON],
+                       capture_output=True, text=True)
+    if "BLENDER_PARTS_OK" not in r.stdout:
+        sys.exit("Blender-Teile fehlgeschlagen:\n" + r.stdout[-3000:] + r.stderr[-3000:])
+with open(PARTS_JSON, encoding="utf-8") as f:
+    BLENDER = json.load(f)
+
+
 # ---------------------------------------------------------------- Mathe
 def rot_matrix(rx, ry, rz):
     """Rotation in Grad, Reihenfolge X dann Y dann Z (nur fuer Mesh-Aufbau)."""
@@ -181,6 +198,19 @@ class Mesh:
                     fixed.append((a, b, c))
             part["t"] = fixed
 
+    def add_part(self, data, mirror_x=False):
+        """Fertige Dreiecke aus blender_model.py anhaengen (Normalen kommen aus Blender)."""
+        for mat, src in data.items():
+            part = self._part(mat)
+            base = len(part["v"])
+            for p, n, uv in src["v"]:
+                if mirror_x:
+                    p, n = (-p[0], p[1], p[2]), (-n[0], n[1], n[2])
+                part["v"].append((tuple(p), tuple(n), tuple(uv)))
+            for a, b, c in src["t"]:
+                # Spiegeln dreht die Umlaufrichtung um
+                part["t"].append((base + a, base + c, base + b) if mirror_x else (base + a, base + b, base + c))
+
     def empty(self):
         return not self.parts
 
@@ -236,13 +266,10 @@ root = collision_node("mbtrac900_main_component1", (0, 1.15, 0.55), (1.2, 1.1, 3
 body = Mesh()
 # Rahmen / Fahrgestell
 body.box("black", (0, 0.85, 0.10), (0.90, 0.50, 4.20))
-body.box("black", (0, 0.78, 2.32), (0.95, 0.36, 0.28))                 # Front-Stossfaenger
-# Motorhaube oliv
-body.box("olive", (0, 1.43, 1.45), (1.10, 0.66, 1.70))
-body.box("oliveDark", (0, 1.43, 2.31), (0.98, 0.56, 0.03))             # Kuehlergrill
+# Front-Stossfaenger, Motorhaube, Haubendeckel, Kotfluegel und Dach kommen aus Blender (blender_model.py)
+body.box("oliveDark", (0, 1.43, 2.305), (0.90, 0.52, 0.03))             # Kuehlergrill
 for i in range(6):                                                     # Grill-Streben
-    body.box("olive", (0, 1.20 + i * 0.09, 2.325), (0.98, 0.025, 0.02))
-body.box("olive", (0, 1.77, 1.45), (1.02, 0.03, 1.66))                 # Haubendeckel
+    body.box("olive", (0, 1.22 + i * 0.085, 2.325), (0.90, 0.025, 0.02))
 # Frontlader-Konsolen gelb an der Haube
 for s in (1, -1):
     body.box("yellow", (s * 0.60, 1.22, 1.10), (0.10, 0.50, 1.10))
@@ -281,8 +308,6 @@ up_yc = (2.76 + CAB_BELT) / 2
 for s in (1, -1):
     for z in (0.45, -0.85):
         body.box("yellow", (s * 0.80, up_yc, z), (0.10, up_h, 0.10))
-body.box("roof", (0, 2.83, -0.18), (1.78, 0.10, 1.52))
-body.box("yellow", (0, 2.76, -0.18), (1.72, 0.06, 1.46))
 body.box("glass", (0, up_yc, 0.47), (1.50, up_h, 0.02))
 body.box("glass", (0, up_yc, -0.87), (1.50, up_h, 0.02))
 for s in (1, -1):
@@ -300,10 +325,6 @@ for i in range(9):
     body.box("black", (-0.8 + i * 0.2, 2.40, -1.07), (0.012, 1.10, 0.01))
 # Kotfluegel oliv
 for s in (1, -1):
-    body.box("olive", (s * 0.98, 1.64, AXLE_F), (0.62, 0.04, 1.35))
-    body.box("olive", (s * 1.28, 1.48, AXLE_F), (0.04, 0.34, 1.35))
-    body.box("olive", (s * 0.98, 1.56, AXLE_R), (0.62, 0.04, 1.45))
-    body.box("olive", (s * 1.28, 1.42, AXLE_R), (0.04, 0.30, 1.45))
     # Tank-/Batteriekasten + Trittstufe
     body.box("black", (s * 0.70, 0.78, -0.20), (0.42, 0.50, 1.00))
     body.box("galv", (s * 0.93, 0.56, -0.05), (0.26, 0.03, 0.50))
@@ -444,6 +465,7 @@ body.box("brasil", (0, 2.64, 0.34), (1.00, 0.14, 0.18))
 for x in (-0.3, 0, 0.3):
     body.box("rubber", (x, 2.575, 0.30), (0.20, 0.01, 0.06))
 body.fix_winding()
+body.add_part(BLENDER["body"])
 
 visual = root.add(Node("mbtrac900_vis", "Shape", mesh=body, attrs={"castsShadows": "true", "receiveShadows": "true",
                                                                     "clipDistance": "300"}))
@@ -464,6 +486,14 @@ root.add(Node("exactFillRootNodeFuel", "Shape", t=(0.70, 0.80, -0.20), mesh=fm, 
 
 # ---------------- Raeder
 def wheel_mesh(is_left):
+    """Rad aus Blender (links modelliert, rechts gespiegelt)."""
+    m = Mesh()
+    m.add_part(BLENDER["wheel"], mirror_x=not is_left)
+    return m
+
+
+def wheel_mesh_primitive(is_left):
+    """Alter Stand aus Grundformen (nur noch als Referenz)."""
     m = Mesh()
     hw = WHEEL_W / 2
     m.cyl("tire", (hw, 0, 0), (-hw, 0, 0), WHEEL_R - 0.03, 28)

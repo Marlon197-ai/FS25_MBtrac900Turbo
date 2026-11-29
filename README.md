@@ -6,6 +6,7 @@ LS25-Mod: MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Ko
 - `FS25_MBtrac900Turbo/`: Mod-Ordner (i3d, vehicle.xml, modDesc.xml, Shop-Bild, Icon)
 - `FS25_MBtrac900Turbo.zip`: fertige Mod-ZIP für `Dokumente/My Games/FarmingSimulator2025/mods`
 - `_build/build_mbtrac.py`: erzeugt i3d, XML und modDesc (`python build_mbtrac.py`)
+- `_build/blender_model.py`: baut Räder, Motorhaube, Kotflügel, Dach und Stoßfänger in Blender 5.3 (Fasen, Drehkörper, gehärtete Normalen). `build_mbtrac.py` ruft es automatisch auf, wenn `blender_parts.json` fehlt oder älter ist (Pfad über Umgebungsvariable `BLENDER_EXE` änderbar). Kein GIANTS-Exporter nötig.
 - `_build/render_preview.py`: Blender-Skript für Shop-Bild und Icon (DDS)
 - `_build/render_check.py`: Kontrollbilder ohne Blender (numpy + Pillow): Innenkamera-Sicht, Außenansicht, Kabinenschnitt
 - `_build/make_check.py`: erzeugt `check.lua` zur Prüfung im GIANTS Editor (`editor.exe -runScriptCode "source(...)"`)
@@ -23,3 +24,9 @@ LS25-Mod: MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Ko
 - Belegt durch Quellen: [de.wikipedia MB-trac](https://de.wikipedia.org/wiki/MB-trac) (Seitenschalterkabine, Konsole rechts, Hebel, Innenfarbe), [Southern Star](https://www.southernstar.ie/premium-exclusives/farm-classics-spec-and-style-in-mercedes-800-series-4282365) (Beifahrersitz links, großes Lenkrad), [trac-technik.de-Forum](https://www.trac-technik.de/Forum/showthread.php?tid=30020) (Kombiinstrument, Kippschalter).
 - Geschätzt: Form des Armaturenbretts, Instrumentenanordnung, Pedale, Sitzform, alle Innenmaße.
 - Offen im Spiel: Sitzposition der Spielfigur (`playerSkin`), Drehachse des Lenkrads, Blick der Innenkamera.
+
+## In Arbeit: Außenmodell aus Blender
+- Blender ist freigegeben (GPL-Ausnahme erteilt am 2026-11-29).
+- Erster Schritt fertig: Räder (Reifen als Drehkörper, Forst-Winkelstollen, gewölbte Felge, Nabe, Radmuttern), gerundete Motorhaube, Kotflügel, Dach und Stoßfänger.
+- Im GIANTS Editor geprüft: lädt, 54/54 Mappings, Glas transparent.
+- Als Nächstes: Kabine mit gerundeten Ecken, Überrollbügel als gebogenes Rohr, Kran und Rückeschild, danach Texturen (UVs + GIANTS-Fahrzeug-Shader).
