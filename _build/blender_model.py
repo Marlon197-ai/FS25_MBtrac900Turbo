@@ -1,15 +1,19 @@
 """
-Blender-Modellteile fuer den MB trac 900 turbo (Blender 5.3, ohne GIANTS-Exporter).
+Blender-Modellteile fuer den MB trac 900 turbo Forst (Blender 5.3, ohne GIANTS-Exporter).
 
 Aufruf (macht build_mbtrac.py automatisch):
   blender --background --factory-startup --python blender_model.py -- <ausgabe.json>
 
-Blender baut die Formen (Fasen, Drehkoerper, gehaertete Normalen), das Skript schreibt die fertigen
-Dreiecke als JSON. build_mbtrac.py setzt sie in die i3d ein.
+Blender baut die Formen (Fasen, Drehkoerper, Rohre, gehaertete Normalen), das Skript schreibt die
+fertigen Dreiecke als JSON. build_mbtrac.py setzt sie in die i3d ein.
 
 Koordinaten: Alle Angaben hier in GIANTS-Koordinaten (X links, Y oben, Z vorne). Umrechnung nach
 Blender (Z oben): B = (x, -z, y), zurueck: G = (bx, bz, -by). Beides hat Determinante +1, die
 Dreiecks-Umlaufrichtung bleibt also erhalten.
+
+Vorbild: Fotoserie "MB-trac 900 turbo (440.173) Werner Forst" (Wikimedia Commons, CC BY-SA),
+angesehen am 2026-11-29. Masse: Radstand 2,40 m, Breite 2,14 m, Hoehe 2,83 m (Wikibooks). Alles
+Uebrige ist aus den Fotos geschaetzt.
 """
 import json
 import math
@@ -21,6 +25,15 @@ from mathutils import Matrix, Vector
 
 OUT = sys.argv[sys.argv.index("--") + 1]
 
+# ------------------------------------------------------------------ Hauptmasse (mit build_mbtrac.py abgleichen!)
+WHEEL_R, WHEEL_W = 0.66, 0.43
+TRACK_X = 0.85
+AXLE_F, AXLE_R = 1.20, -1.20
+CAB_X, CAB_ZF, CAB_ZR = 0.85, 0.70, -0.70          # Kabine (Weltkoordinaten)
+CAB_FLOOR, CAB_BELT, CAB_ROOF = 1.20, 1.90, 2.74    # Boden, Bruestung, Dachrahmen-Mitte
+CAGE_X, CAGE_ZF, CAGE_ZR, CAGE_TOP = 0.95, 0.80, -0.80, 2.97
+DECK_Y = 1.15                                        # Oberkante Heckplattform
+
 
 def g2b(p):
     return Vector((p[0], -p[2], p[1]))
@@ -30,7 +43,6 @@ def b2g(v):
     return (v[0], v[2], -v[1])
 
 
-# ------------------------------------------------------------------ Szene leeren, Materialien
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 MATS = {}
@@ -69,139 +81,120 @@ def add_bevel(ob, width, segments=3, angle=40, harden=True):
     return m
 
 
-def box_into(bm, center, size, rot=(0, 0, 0), mat_index=0):
-    """Quader in GIANTS-Koordinaten (rot in Grad, Reihenfolge X, Y, Z wie im Generator)."""
-    res = bmesh.ops.create_cube(bm, size=1.0)
-    verts = res["verts"]
+def rot_g(rot):
     rx, ry, rz = (math.radians(a) for a in rot)
-    # Rotation in GIANTS-Koordinaten aufbauen, dann in Blender umrechnen
-    rg = Matrix.Rotation(rz, 3, "Z") @ Matrix.Rotation(ry, 3, "Y") @ Matrix.Rotation(rx, 3, "X")
+    return Matrix.Rotation(rz, 3, "Z") @ Matrix.Rotation(ry, 3, "Y") @ Matrix.Rotation(rx, 3, "X")
+
+
+def box_into(bm, center, size, rot=(0, 0, 0)):
+    verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    rg = rot_g(rot)
     for v in verts:
-        g = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
-        g = rg @ g
+        g = rg @ Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
         v.co = g2b((g.x + center[0], g.y + center[1], g.z + center[2]))
-    faces = {f for v in verts for f in v.link_faces}
-    for f in faces:
-        f.material_index = mat_index
     return verts
 
 
-def rbox(part, name, matname, center, size, bevel, segments=3, rot=(0, 0, 0)):
+def rbox(part, name, matname, center, size, bevel=0.0, segments=3, rot=(0, 0, 0)):
     bm = bmesh.new()
     box_into(bm, center, size, rot)
     ob = new_obj(part, name, bm, [matname])
-    add_bevel(ob, bevel, segments)
+    if bevel > 0:
+        add_bevel(ob, bevel, segments)
     return ob
 
 
-def lathe(part, name, matname, profile, steps=64, sharp_angle=35):
-    """Drehkoerper um die X-Achse. profile: geschlossene Liste (x, r) in GIANTS-Koordinaten."""
+def tbox(part, name, matname, z0, z1, w0, h0, w1, h1, y0=0.0, y1=0.0, x=0.0, bevel=0.02, segments=2):
+    """Verjuengter Kastenquerschnitt entlang Z (z0 > z1): Breite/Hoehe/Mitte an beiden Enden."""
     bm = bmesh.new()
-    vs = [bm.verts.new(g2b((x, r, 0))) for x, r in profile]
+    verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    for v in verts:
+        sx, sy, sz = (1 if c > 0 else -1 for c in v.co)
+        front = sz > 0
+        w, h, yc, z = (w0, h0, y0, z0) if front else (w1, h1, y1, z1)
+        v.co = g2b((x + sx * w / 2, yc + sy * h / 2, z))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = new_obj(part, name, bm, [matname])
+    if bevel > 0:
+        add_bevel(ob, bevel, segments)
+    return ob
+
+
+def gcyl(part, name, matname, p0, p1, r, seg=16, bevel=0.0, r1=None):
+    """Zylinder (oder Kegelstumpf mit r1) von p0 nach p1, GIANTS-Koordinaten."""
+    bm = bmesh.new()
+    a, b = g2b(p0), g2b(p1)
+    d = b - a
+    res = bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r1 is None else r1,
+                                depth=d.length)
+    q = d.normalized().to_track_quat("Z", "Y")
+    mid = (a + b) / 2
+    for v in res["verts"]:
+        v.co = q @ v.co + mid
+    ob = new_obj(part, name, bm, [matname])
+    ob.data.set_sharp_from_angle(angle=math.radians(40))
+    if bevel > 0:
+        add_bevel(ob, bevel, 2, harden=False)
+    return ob
+
+
+def lathe(part, name, matname, profile, steps=64, sharp_angle=35, at=(0, 0, 0)):
+    """Drehkoerper um die X-Achse. profile: geschlossene Liste (x, r)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new(g2b((x + at[0], r, 0))) for x, r in profile]
     edges = [bm.edges.new((vs[i], vs[(i + 1) % len(vs)])) for i in range(len(vs))]
-    bmesh.ops.spin(bm, geom=vs + edges, axis=(1, 0, 0), cent=(0, 0, 0), angle=2 * math.pi,
+    bmesh.ops.spin(bm, geom=vs + edges, axis=(1, 0, 0), cent=g2b((0, 0, 0)), angle=2 * math.pi,
                    steps=steps, use_merge=True)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=g2b((0, at[1], at[2])))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = new_obj(part, name, bm, [matname])
     ob.data.set_sharp_from_angle(angle=math.radians(sharp_angle))
     return ob
 
 
-# ================================================================== RAD (links; rechts = gespiegelt)
-# Masse aus build_mbtrac.py: WHEEL_R 0.76, WHEEL_W 0.45. Aussenseite links = +X.
-TREAD_R = 0.722
-LUG_H = 0.76 - TREAD_R
-tire_profile = [(0.200, 0.505), (0.222, 0.575), (0.228, 0.640), (0.214, 0.692), (0.180, 0.716),
-                (0.120, TREAD_R), (-0.120, TREAD_R), (-0.180, 0.716), (-0.214, 0.692),
-                (-0.228, 0.640), (-0.222, 0.575), (-0.200, 0.505)]
-lathe("wheel", "tire", "tire", tire_profile, steps=72, sharp_angle=50)
-
-# Stollen: Forstreifen mit Winkelprofil, je Seite 20, versetzt
-bm = bmesh.new()
-N_LUG = 20
-for side in (1, -1):
-    for i in range(N_LUG):
-        a = 2 * math.pi * (i + (0.5 if side < 0 else 0)) / N_LUG
-        r = TREAD_R + LUG_H / 2 - 0.004
-        # Stollen erst im lokalen Raum (x quer, y radial, z tangential), dann um die Radachse drehen
-        loc = bmesh.ops.create_cube(bm, size=1.0)["verts"]
-        tilt = math.radians(28) * side
-        for v in loc:
-            x, y, z = v.co.x * 0.215, v.co.y * (LUG_H + 0.008), v.co.z * 0.085
-            # Winkel (Chevron): Drehung um die radiale Achse
-            x, z = x * math.cos(tilt) - z * math.sin(tilt), x * math.sin(tilt) + z * math.cos(tilt)
-            x += side * 0.105
-            y += r
-            # Drehung um X (Radachse)
-            gy, gz = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
-            v.co = g2b((x, gy, gz))
-lugs = new_obj("wheel", "lugs", bm, ["tire"])
-add_bevel(lugs, 0.010, 2)
-
-# Felge rot: Felgenbett mit Hoernern + nach aussen gewoelbte Schuessel
-lathe("wheel", "rimBarrel", "red",
-      [(0.218, 0.538), (0.204, 0.538), (0.192, 0.497), (-0.192, 0.497), (-0.204, 0.538), (-0.218, 0.538),
-       (-0.218, 0.472), (0.218, 0.472)], steps=64, sharp_angle=40)
-lathe("wheel", "rimDisc", "red",
-      [(0.045, 0.476), (0.072, 0.476), (0.112, 0.300), (0.122, 0.150), (0.097, 0.150), (0.087, 0.300),
-       (0.047, 0.476)], steps=64, sharp_angle=40)
-# Nabe schwarz, Radmuttern verzinkt
-lathe("wheel", "hub", "black",
-      [(-0.12, 0.152), (0.128, 0.152), (0.135, 0.13), (0.135, 0.095), (0.175, 0.085), (0.18, 0.0),
-       (-0.12, 0.0)], steps=32, sharp_angle=35)
-bm = bmesh.new()
-for i in range(8):
-    a = 2 * math.pi * i / 8
-    res = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.016, radius2=0.016, depth=0.035)
-    for v in res["verts"]:
-        # Kegel liegt entlang Blender-Z; umlegen auf X (Radachse) und auf Lochkreis setzen
-        x, y, z = v.co.z + 0.15, v.co.x, v.co.y
-        y += 0.115
-        gy, gz = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
-        v.co = g2b((x, gy, gz))
-nuts = new_obj("wheel", "nuts", bm, ["galv"])
-add_bevel(nuts, 0.003, 1)
-
-# ================================================================== KAROSSERIE AUSSEN
-# Motorhaube oliv mit runden Kanten (ersetzt den Haubenquader + Deckel aus dem Generator)
-rbox("body", "hood", "olive", (0, 1.43, 1.45), (1.10, 0.66, 1.70), bevel=0.075, segments=4)
-rbox("body", "hoodSeam", "oliveDark", (0, 1.735, 1.45), (1.02, 0.012, 1.60), bevel=0.004, segments=1)
-# Kotfluegel: Deckblech + Seitenschuerze, Kanten gerundet
-for s in (1, -1):
-    rbox("body", f"fenderFrontTop{s}", "olive", (s * 0.98, 1.64, 1.30), (0.62, 0.045, 1.35), bevel=0.02)
-    rbox("body", f"fenderFrontSide{s}", "olive", (s * 1.275, 1.48, 1.30), (0.045, 0.34, 1.35), bevel=0.02)
-    rbox("body", f"fenderRearTop{s}", "olive", (s * 0.98, 1.56, -1.30), (0.62, 0.045, 1.45), bevel=0.02)
-    rbox("body", f"fenderRearSide{s}", "olive", (s * 1.275, 1.42, -1.30), (0.045, 0.30, 1.45), bevel=0.02)
-# Dach: weisse Schale mit runden Kanten + gelber Dachrahmen
-rbox("body", "roofShell", "roof", (0, 2.83, -0.18), (1.78, 0.10, 1.52), bevel=0.045, segments=4)
-rbox("body", "roofFrame", "yellow", (0, 2.76, -0.18), (1.72, 0.06, 1.46), bevel=0.02)
-# Front-Stossfaenger
-rbox("body", "bumper", "black", (0, 0.78, 2.32), (0.95, 0.36, 0.28), bevel=0.03)
-
-
-# ================================================================== KABINE
-# Masse wie in build_mbtrac.py: X +-0.85, Z 0.50 .. -0.90, Boden 1.10, Bruestung 1.90.
-CAB_X, CAB_ZF, CAB_ZR, CAB_FLOOR, CAB_BELT = 0.85, 0.50, -0.90, 1.10, 1.90
-CAB_R = 0.07          # Eckradius (geschaetzt nach Fotos: deutlich gerundete senkrechte Kanten)
+def sweep(part, name, matname, path_yz, x, w, t, taper=1.0, bevel=0.0):
+    """Rechteckquerschnitt entlang eines Pfads in der YZ-Ebene (Breite w in X, Dicke t).
+    taper: Dicke am Ende relativ zum Anfang."""
+    bm = bmesh.new()
+    P = [Vector((0, y, z)) for y, z in path_yz]
+    rings = []
+    n = len(P)
+    for i, p in enumerate(P):
+        tng = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized()
+        nrm = Vector((0, -tng.z, tng.y))
+        th = t * (1 + (taper - 1) * i / (n - 1)) / 2
+        ring = []
+        for sx, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            q = p + nrm * (sn * th)
+            ring.append(bm.verts.new(g2b((x + sx * w / 2, q.y, q.z))))
+        rings.append(ring)
+    for i in range(n - 1):
+        a, b = rings[i], rings[i + 1]
+        for k in range(4):
+            bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = new_obj(part, name, bm, [matname])
+    ob.data.set_sharp_from_angle(angle=math.radians(30))
+    if bevel > 0:
+        add_bevel(ob, bevel, 2)
+    return ob
 
 
 def round_rect(hx, zf, zr, r, seg=6):
-    """Umriss in GIANTS-XZ, gegen den Uhrzeigersinn von oben gesehen (X links, Z vorne)."""
     pts = []
-    zc = (zf + zr) / 2
-    hz = (zf - zr) / 2
+    zc, hz = (zf + zr) / 2, (zf - zr) / 2
     for cx, cz, a0 in ((hx - r, hz - r, 0), (-(hx - r), hz - r, 90), (-(hx - r), -(hz - r), 180),
                        (hx - r, -(hz - r), 270)):
         for i in range(seg + 1):
             a = math.radians(a0 + 90 * i / seg)
-            # Ecke vorne-links zuerst: Winkel von +X Richtung +Z
             pts.append((cx + r * math.cos(a), zc + cz + r * math.sin(a)))
     return pts
 
 
 def shell(part, name, matname, outline, y0, y1, thickness):
-    """Senkrechte Wand entlang eines geschlossenen Umrisses, nach innen aufgedickt."""
     bm = bmesh.new()
     lo = [bm.verts.new(g2b((x, y0, z))) for x, z in outline]
     hi = [bm.verts.new(g2b((x, y1, z))) for x, z in outline]
@@ -210,7 +203,6 @@ def shell(part, name, matname, outline, y0, y1, thickness):
         j = (i + 1) % n
         bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
     bm.normal_update()
-    # Normale der Wand auf der +X-Seite muss nach +X (Blender +X) zeigen, sonst alle umdrehen
     side = max(bm.faces, key=lambda f: f.calc_center_median().x)
     if side.normal.x < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -223,30 +215,14 @@ def shell(part, name, matname, outline, y0, y1, thickness):
     return ob
 
 
-cab_outline = round_rect(CAB_X, CAB_ZF, CAB_ZR, CAB_R)
-shell("body", "cabLower", "yellow", cab_outline, CAB_FLOOR - 0.06, CAB_BELT, 0.03)
-# Bruestungsleiste (Regenleiste) rundum, etwas groesser
-shell("body", "cabBelt", "yellow", round_rect(CAB_X + 0.015, CAB_ZF + 0.015, CAB_ZR - 0.015, CAB_R + 0.015),
-      CAB_BELT - 0.025, CAB_BELT + 0.025, 0.025)
-# Eckpfosten oben, gerundet
-for s in (1, -1):
-    for z in (0.45, -0.85):
-        rbox("body", f"pillar{s}{z}", "yellow", (s * 0.80, (2.76 + CAB_BELT) / 2, z), (0.10, 2.76 - CAB_BELT, 0.10),
-             bevel=0.035, segments=3)
-
-
-# ================================================================== UEBERROLLBUEGEL (Rohr mit Biegungen)
 def fillet_path(points, radius, seg=6):
-    """Polylinie mit runden Ecken (Radius) in GIANTS-Koordinaten."""
     P = [Vector(p) for p in points]
     out = [P[0]]
     for i in range(1, len(P) - 1):
         a, b, c = P[i - 1], P[i], P[i + 1]
         d1, d2 = (a - b).normalized(), (c - b).normalized()
-        ang = d1.angle(d2)
-        t = radius / math.tan(ang / 2)
+        t = radius / math.tan(d1.angle(d2) / 2)
         p1, p2 = b + d1 * t, b + d2 * t
-        # Kreisbogen ueber quadratische Bezier-Naeherung (reicht optisch)
         for k in range(seg + 1):
             u = k / seg
             out.append((1 - u) ** 2 * p1 + 2 * (1 - u) * u * b + u ** 2 * p2)
@@ -254,13 +230,13 @@ def fillet_path(points, radius, seg=6):
     return out
 
 
-def tube(part, name, matname, points, r, radius_bend=0.16):
-    pts = fillet_path(points, radius_bend)
+def tube(part, name, matname, points, r, radius_bend=0.16, caps=True):
+    pts = fillet_path(points, radius_bend) if len(points) > 2 else [Vector(p) for p in points]
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions = "3D"
     cu.bevel_depth = r
     cu.bevel_resolution = 3
-    cu.use_fill_caps = True
+    cu.use_fill_caps = caps
     sp = cu.splines.new("POLY")
     sp.points.add(len(pts) - 1)
     for p, q in zip(sp.points, pts):
@@ -274,16 +250,311 @@ def tube(part, name, matname, points, r, radius_bend=0.16):
     return ob
 
 
-RB_X, RB_TOP, RB_ZF, RB_ZR = 0.97, 3.02, 0.68, -1.08
-tube("body", "rollbarFront", "galv", [(RB_X, 1.60, RB_ZF), (RB_X, RB_TOP, RB_ZF), (-RB_X, RB_TOP, RB_ZF),
-                                      (-RB_X, 1.60, RB_ZF)], 0.05)
-tube("body", "rollbarRear", "galv", [(RB_X, 1.45, RB_ZR), (RB_X, RB_TOP, RB_ZR), (-RB_X, RB_TOP, RB_ZR),
-                                     (-RB_X, 1.45, RB_ZR)], 0.05)
+def nut_ring(part, name, matname, x, r_circle, n, r_nut=0.014, depth=0.03, axis="X", center=(0, 0, 0)):
+    bm = bmesh.new()
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        res = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r_nut, radius2=r_nut, depth=depth)
+        for v in res["verts"]:
+            lx, ly, lz = v.co.z + x, v.co.x, v.co.y          # zyklisch: Kegelachse -> X
+            ly += r_circle
+            gy, gz = ly * math.cos(a) - lz * math.sin(a), ly * math.sin(a) + lz * math.cos(a)
+            v.co = g2b((lx + center[0], gy + center[1], gz + center[2]))
+    ob = new_obj(part, name, bm, [matname])
+    add_bevel(ob, 0.003, 1)
+    return ob
+
+
+# ================================================================== RAD (links; rechts gespiegelt)
+# 24-Zoll-Felge (Felge ca. 55 % des Reifendurchmessers laut Foto), Industrie-/Forst-Stollen.
+TREAD_R = WHEEL_R - 0.040
+hw = WHEEL_W / 2
+lathe("wheel", "tire", "tire",
+      [(hw - 0.025, 0.348), (hw - 0.004, 0.420), (hw, 0.500), (hw - 0.014, 0.572), (hw - 0.045, 0.606),
+       (hw - 0.100, TREAD_R), (-(hw - 0.100), TREAD_R), (-(hw - 0.045), 0.606), (-(hw - 0.014), 0.572),
+       (-hw, 0.500), (-(hw - 0.004), 0.420), (-(hw - 0.025), 0.348)], steps=72, sharp_angle=50)
+bm = bmesh.new()
+N_LUG = 18
+for side in (1, -1):
+    for i in range(N_LUG):
+        a = 2 * math.pi * (i + (0.5 if side < 0 else 0)) / N_LUG
+        loc = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+        tilt = math.radians(32) * side
+        for v in loc:
+            lx, ly, lz = v.co.x * 0.23, v.co.y * 0.048, v.co.z * 0.105
+            lx, lz = lx * math.cos(tilt) - lz * math.sin(tilt), lx * math.sin(tilt) + lz * math.cos(tilt)
+            lx += side * (hw * 0.48)
+            ly += TREAD_R + 0.016
+            gy, gz = ly * math.cos(a) - lz * math.sin(a), ly * math.sin(a) + lz * math.cos(a)
+            v.co = g2b((lx, gy, gz))
+lugs = new_obj("wheel", "lugs", bm, ["tire"])
+add_bevel(lugs, 0.012, 2)
+# Felge gelbgruen (wie Kabine laut Foto)
+lathe("wheel", "rimBarrel", "yellow",
+      [(0.205, 0.372), (0.190, 0.372), (0.180, 0.338), (-0.180, 0.338), (-0.190, 0.372), (-0.205, 0.372),
+       (-0.205, 0.312), (0.205, 0.312)], steps=56, sharp_angle=40)
+lathe("wheel", "rimDisc", "yellow",
+      [(0.040, 0.318), (0.064, 0.318), (0.098, 0.220), (0.105, 0.135), (0.082, 0.135), (0.075, 0.220),
+       (0.042, 0.318)], steps=56, sharp_angle=40)
+lathe("wheel", "hub", "black",
+      [(-0.06, 0.137), (0.112, 0.137), (0.118, 0.12), (0.118, 0.08), (0.160, 0.072), (0.166, 0.0),
+       (-0.06, 0.0)], steps=32, sharp_angle=35)
+nut_ring("wheel", "nuts", "galv", 0.132, 0.10, 8)
+
+# Radnabe / Planetengehaeuse innen (dreht nicht mit, lenkt vorne mit) -> eigener Knoten
+lathe("hub", "hubBell", "black",
+      [(-0.05, 0.0), (-0.05, 0.20), (-0.09, 0.20), (-0.12, 0.165), (-0.27, 0.13), (-0.30, 0.11),
+       (-0.30, 0.0)], steps=32, sharp_angle=35)
+nut_ring("hub", "hubBolts", "galv", -0.105, 0.18, 10, r_nut=0.011, depth=0.02)
+
+# ================================================================== KAROSSERIE AUSSEN
+# Motorhaube gelbgruen, schmal (Foto: deutlich schmaler als die Kabine), runde Kanten
+HOOD_X, HOOD_Y0, HOOD_Y1, HOOD_Z0, HOOD_Z1 = 0.45, 1.00, 1.62, CAB_ZF, 2.00
+rbox("body", "hood", "yellow", (0, (HOOD_Y0 + HOOD_Y1) / 2, (HOOD_Z0 + HOOD_Z1) / 2),
+     (2 * HOOD_X, HOOD_Y1 - HOOD_Y0, HOOD_Z1 - HOOD_Z0), bevel=0.06, segments=4)
+for s_ in (1, -1):        # Fugen der Haubenklappe (duenne Linien oben)
+    rbox("body", f"hoodSeam{s_}", "black", (s_ * (HOOD_X - 0.09), HOOD_Y1 + 0.001, 1.38), (0.008, 0.006, 1.12))
+rbox("body", "hoodSeamFront", "black", (0, HOOD_Y1 + 0.001, 1.94), (2 * HOOD_X - 0.18, 0.006, 0.008))
+for s in (1, -1):                                   # Lueftungsschlitze seitlich
+    for i in range(5):
+        rbox("body", f"louver{s}{i}", "black", (s * (HOOD_X + 0.002), 1.42, 1.60 + i * 0.07), (0.012, 0.14, 0.03),
+             bevel=0.004, segments=1)
+# Kuehlergrill mit Schutzgitter (orange) vorne
+rbox("body", "grilleFrame", "black", (0, 1.30, HOOD_Z1 + 0.01), (0.74, 0.50, 0.03), bevel=0.01)
+for i in range(7):
+    rbox("body", f"grilleBar{i}", "red", (0, 1.08 + i * 0.072, HOOD_Z1 + 0.085), (0.78, 0.022, 0.022))
+for s in (1, -1):    # Halter des Schutzgitters
+    rbox("body", f"guardMount{s}", "red", (s * 0.40, 1.30, HOOD_Z1 + 0.05), (0.03, 0.46, 0.08))
+for i in range(6):
+    rbox("body", f"grilleV{i}", "red", (-0.35 + i * 0.14, 1.30, HOOD_Z1 + 0.09), (0.022, 0.52, 0.022))
+# Frontgewicht / Stossfaenger
+rbox("body", "bumper", "black", (0, 0.78, 2.12), (0.90, 0.34, 0.26), bevel=0.03)
+# Rahmen und Antriebsblock (unter Haube und Kabine)
+rbox("body", "frame", "black", (0, 0.95, 0.30), (0.62, 0.26, 3.70), bevel=0.02)
+rbox("body", "engineBlock", "black", (0, 0.82, 0.20), (0.50, 0.30, 1.60), bevel=0.04)
+
+# Kabine: Wand mit runden Ecken, Regenleiste, Eckpfosten, Dach
+CAB_R = 0.07
+shell("body", "cabLower", "yellow", round_rect(CAB_X, CAB_ZF, CAB_ZR, CAB_R), CAB_FLOOR - 0.06, CAB_BELT, 0.03)
+shell("body", "cabBelt", "yellow", round_rect(CAB_X + 0.015, CAB_ZF + 0.015, CAB_ZR - 0.015, CAB_R + 0.015),
+      CAB_BELT - 0.025, CAB_BELT + 0.025, 0.025)
 for s in (1, -1):
-    tube("body", f"rollbarSide{s}", "galv", [(s * RB_X, RB_TOP, RB_ZF - 0.16), (s * RB_X, RB_TOP, RB_ZR + 0.16)], 0.05)
-    # Fussplatten der Buegel
-    rbox("body", f"rollbarFootF{s}", "black", (s * RB_X, 1.60, RB_ZF), (0.16, 0.03, 0.16), bevel=0.008, segments=1)
-    rbox("body", f"rollbarFootR{s}", "black", (s * RB_X, 1.45, RB_ZR), (0.16, 0.03, 0.16), bevel=0.008, segments=1)
+    for z in (CAB_ZF - 0.05, CAB_ZR + 0.05):
+        rbox("body", f"pillar{s}{z}", "yellow", (s * 0.80, (CAB_ROOF + CAB_BELT) / 2, z), (0.10, CAB_ROOF - CAB_BELT, 0.10),
+             bevel=0.035)
+rbox("body", "roofShell", "roof", (0, CAB_ROOF + 0.07, 0), (1.78, 0.10, 1.52), bevel=0.045, segments=4)
+rbox("body", "roofFrame", "yellow", (0, CAB_ROOF, 0), (1.72, 0.06, 1.46), bevel=0.02)
+
+# Kasten unter der Kabine (Tank/Batterie, orange laut Foto) + Trittstufen
+for s in (1, -1):
+    rbox("body", f"sideBox{s}", "red", (s * 0.73, 0.88, 0.0), (0.24, 0.52, 0.80), bevel=0.025)
+    rbox("body", f"step{s}", "galv", (s * 0.90, 0.66, 0.10), (0.16, 0.025, 0.42), bevel=0.006, segments=1)
+    rbox("body", f"step2{s}", "galv", (s * 0.90, 0.98, 0.10), (0.16, 0.025, 0.42), bevel=0.006, segments=1)
+    for z in (-0.10, 0.30):
+        rbox("body", f"stepHold{s}{z}", "black", (s * 0.90, 0.82, z), (0.03, 0.34, 0.03))
+# Frontlader-Konsolen (orange) an der Haube
+for s in (1, -1):
+    rbox("body", f"loaderConsole{s}", "red", (s * (HOOD_X + 0.05), 1.20, 1.05), (0.10, 0.46, 0.60), bevel=0.02)
+    rbox("body", f"loaderPinBoss{s}", "black", (s * (HOOD_X + 0.11), 1.30, 0.92), (0.04, 0.16, 0.16), bevel=0.01)
+
+# Heckplattform (orange), schmaler als die Spur, damit die Hinterraeder frei laufen
+rbox("body", "deck", "red", (0, DECK_Y - 0.05, -1.35), (1.20, 0.10, 1.25), bevel=0.015)
+rbox("body", "deckBox", "red", (0, DECK_Y - 0.30, -1.35), (0.70, 0.40, 1.15), bevel=0.02)
+gcyl("body", "hydTank", "red", (0.55, DECK_Y + 0.17, -0.95), (0.10, DECK_Y + 0.17, -0.95), 0.16, 20, bevel=0.01)
+rbox("body", "craneBase", "red", (0, DECK_Y + 0.15, -1.55), (0.72, 0.30, 0.66), bevel=0.03)
+
+# Achsen: Differential mittig, Achsrohre bis kurz vor die Naben, Kardanwelle, Spurstange vorne
+for zc, name in ((AXLE_F, "front"), (AXLE_R, "rear")):
+    gcyl("body", f"axleTube_{name}", "black", (TRACK_X - 0.32, WHEEL_R, zc), (-(TRACK_X - 0.32), WHEEL_R, zc), 0.085, 20)
+    lathe("body", f"diff_{name}", "black", [(-0.20, 0.0), (-0.20, 0.13), (-0.12, 0.21), (0.12, 0.21), (0.20, 0.13),
+                                             (0.20, 0.0)], steps=28, at=(0, WHEEL_R, zc))
+    gcyl("body", f"diffNeck_{name}", "black", (0, WHEEL_R, zc - math.copysign(0.10, zc)),
+         (0, WHEEL_R + 0.05, zc - math.copysign(0.32, zc)), 0.09, 16)
+gcyl("body", "propShaft", "galv", (0, WHEEL_R + 0.06, AXLE_F - 0.32), (0, WHEEL_R + 0.06, AXLE_R + 0.32), 0.04, 12)
+gcyl("body", "tieRod", "black", (TRACK_X - 0.22, WHEEL_R - 0.04, AXLE_F - 0.17),
+     (-(TRACK_X - 0.22), WHEEL_R - 0.04, AXLE_F - 0.17), 0.022, 10)
+gcyl("body", "steerCylinder", "black", (0.45, WHEEL_R + 0.02, AXLE_F - 0.13), (-0.05, WHEEL_R + 0.02, AXLE_F - 0.13),
+     0.04, 14)
+gcyl("body", "steerRod", "galv", (-0.05, WHEEL_R + 0.02, AXLE_F - 0.13), (-0.42, WHEEL_R + 0.02, AXLE_F - 0.13),
+     0.018, 10)
+
+# ================================================================== KAEFIG (orange, Rohr mit Biegungen)
+# Laut Foto: vordere Pfosten vor der Kabine, hintere dahinter, oben ein Rechteckrahmen mit runden Ecken.
+CR = 0.045
+CAGE_FOOT_F = 1.30       # vorne auf Konsole an der Haube (Vorderrad laeuft darunter frei)
+tube("body", "cageFront", "red", [(CAGE_X, CAGE_FOOT_F, CAGE_ZF), (CAGE_X, CAGE_TOP, CAGE_ZF),
+                                  (-CAGE_X, CAGE_TOP, CAGE_ZF), (-CAGE_X, CAGE_FOOT_F, CAGE_ZF)], CR, 0.18)
+CAGE_FOOT_R = 1.31       # hinten ueber dem Hinterrad, Ausleger zur Plattform
+tube("body", "cageRear", "red", [(CAGE_X, CAGE_FOOT_R, CAGE_ZR), (CAGE_X, CAGE_TOP, CAGE_ZR),
+                                 (-CAGE_X, CAGE_TOP, CAGE_ZR), (-CAGE_X, CAGE_FOOT_R, CAGE_ZR)], CR, 0.18)
+for s in (1, -1):
+    tube("body", f"cageSide{s}", "red", [(s * CAGE_X, CAGE_TOP, CAGE_ZF - 0.02), (s * CAGE_X, CAGE_TOP, CAGE_ZR + 0.02)], CR)
+    # Fussplatten + Konsole vorne zur Kabine
+    rbox("body", f"cageFootF{s}", "red", (s * CAGE_X, CAGE_FOOT_F - 0.02, CAGE_ZF), (0.14, 0.04, 0.14), bevel=0.008)
+    rbox("body", f"cageArmF{s}", "red", (s * (CAGE_X + CAB_X) / 2, CAGE_FOOT_F + 0.03, (CAGE_ZF + CAB_ZF) / 2 + 0.02),
+         (CAGE_X - CAB_X + 0.06, 0.06, 0.14), bevel=0.01)
+    rbox("body", f"cageFootR{s}", "red", (s * CAGE_X, CAGE_FOOT_R - 0.02, CAGE_ZR), (0.14, 0.04, 0.14), bevel=0.008)
+    rbox("body", f"cageArmR{s}", "red", (s * (CAGE_X + 0.58) / 2, CAGE_FOOT_R - 0.07, CAGE_ZR), (CAGE_X - 0.52, 0.08, 0.10),
+         bevel=0.01)
+    rbox("body", f"cageBracketR{s}", "red", (s * 0.58, (DECK_Y + CAGE_FOOT_R) / 2 - 0.05, CAGE_ZR), (0.06, 0.20, 0.10),
+         bevel=0.01)
+    # Streben Kaefig -> Kabinendach (Halter)
+    gcyl("body", f"cageStay{s}", "red", (s * CAGE_X, CAGE_TOP - 0.02, 0.0), (s * 0.86, CAB_ROOF + 0.05, 0.0), 0.02, 10)
+
+# ================================================================== AUSPUFF, LUFTFILTER, SPIEGEL, LEUCHTEN
+# Auspuff vorne links zwischen Kaefigpfosten und Kabine (Foto), endet unter dem Kaefigrahmen
+EX = (0.66, CAB_ZF + 0.10)
+tube("body", "exhaustPipe", "galv", [(0.40, 1.50, 1.05), (EX[0], 1.50, EX[1] + 0.05), (EX[0], 2.70, EX[1])], 0.055, 0.10)
+gcyl("body", "exhaustShield", "black", (EX[0], 1.95, EX[1]), (EX[0], 2.45, EX[1]), 0.07, 18)   # Hitzeschutz
+gcyl("body", "exhaustTip", "galv", (EX[0], 2.70, EX[1]), (EX[0], 2.82, EX[1] - 0.04), 0.055, 16)
+rbox("body", "exhaustFlap", "black", (EX[0], 2.835, EX[1] - 0.04), (0.13, 0.008, 0.13), rot=(15, 0, 0))
+for y in (1.80, 2.55):
+    rbox("body", f"exhaustClamp{y}", "black", ((EX[0] + CAB_X) / 2, y, EX[1] - 0.03), (CAB_X - EX[0] + 0.02, 0.03, 0.03))
+# Luftfilter vorne rechts: Ansaugrohr hoch, Zyklon-Vorabscheider oben (Position GESCHAETZT, nicht auf den Fotos)
+AF = (-0.66, CAB_ZF + 0.10)
+gcyl("body", "airFilterCan", "black", (-0.40, 1.45, 1.20), (-0.40, 1.45, 0.82), 0.12, 20, bevel=0.01)
+tube("body", "airIntake", "black", [(-0.40, 1.45, 0.82), (AF[0], 1.45, AF[1]), (AF[0], 2.45, AF[1])], 0.05, 0.10)
+lathe("body", "preCleaner", "black", [(0.0, 0.0), (0.0, 0.07), (0.05, 0.095), (0.14, 0.095), (0.17, 0.06), (0.17, 0.0)],
+      steps=24)   # liegt auf der X-Achse -> unten umgelegt
+pc = PARTS["body"][-1]
+pc.rotation_euler = (0, 0, 0)
+pc.matrix_world = Matrix.Translation(g2b((AF[0], 2.45, AF[1]))) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+for y in (1.95, 2.30):
+    rbox("body", f"airClamp{y}", "black", ((AF[0] - CAB_X) / 2, y, AF[1] - 0.03), (CAB_X + AF[0] + 0.02, 0.03, 0.03))
+# Spiegel: Rohrausleger von der vorderen Kabinenecke, schwarzes Gehaeuse, Glas
+for s in (1, -1):
+    tube("body", f"mirrorArm{s}", "black", [(s * 0.86, 2.30, CAB_ZF - 0.05), (s * 1.02, 2.40, CAB_ZF - 0.02),
+                                            (s * 1.08, 2.42, CAB_ZF - 0.02)], 0.014, 0.05)
+    rbox("body", f"mirrorHead{s}", "black", (s * 1.10, 2.42, CAB_ZF - 0.04), (0.05, 0.30, 0.20), bevel=0.012)
+    rbox("body", f"mirrorGlass{s}", "galv", (s * 1.10, 2.42, CAB_ZF - 0.066), (0.04, 0.27, 0.005))
+    # Blinker vorne an den Kabinenecken (Dachhoehe) + Positionsleuchte
+    rbox("body", f"indicatorF{s}", "lightOrange", (s * 0.80, CAB_ROOF + 0.03, CAB_ZF + 0.03), (0.10, 0.06, 0.04), bevel=0.01)
+    rbox("body", f"indicatorFHousing{s}", "black", (s * 0.80, CAB_ROOF + 0.03, CAB_ZF + 0.005), (0.12, 0.08, 0.03), bevel=0.008)
+    # Scheinwerfer im Grill (Gehaeuse; die Lichtquelle kommt aus dem Basisspiel)
+    rbox("body", f"headlightHousing{s}", "black", (s * 0.30, 1.45, HOOD_Z1 + 0.035), (0.20, 0.13, 0.05), bevel=0.015)
+    rbox("body", f"headlightLens{s}", "galv", (s * 0.30, 1.45, HOOD_Z1 + 0.062), (0.17, 0.10, 0.006))
+    # Rueckleuchten an der Plattform hinten
+    rbox("body", f"rearLampHousing{s}", "black", (s * 0.50, DECK_Y - 0.10, -1.985), (0.26, 0.12, 0.04), bevel=0.01)
+    rbox("body", f"rearLampRed{s}", "lightRed", (s * 0.55, DECK_Y - 0.10, -2.007), (0.12, 0.09, 0.006))
+    rbox("body", f"rearLampOrange{s}", "lightOrange", (s * 0.42, DECK_Y - 0.10, -2.007), (0.07, 0.09, 0.006))
+# Arbeitsscheinwerfer auf dem Dach vorne und hinten (Foto: Dach vorne mittig)
+for z, rot in ((CAB_ZF - 0.12, 0), (CAB_ZR + 0.12, 180)):
+    rbox("body", f"workLamp{z}", "black", (0, CAB_ROOF + 0.18, z), (0.18, 0.12, 0.10), bevel=0.015)
+    rbox("body", f"workLampLens{z}", "galv", (0, CAB_ROOF + 0.18, z + (0.051 if rot == 0 else -0.051)),
+         (0.15, 0.09, 0.006))
+# Rundumleuchte-Sockel
+gcyl("body", "beaconBase", "black", (0.55, CAB_ROOF + 0.12, -0.30), (0.55, CAB_ROOF + 0.16, -0.30), 0.06, 16)
+
+# ================================================================== KRAN (je Teil im eigenen Knoten-Koordinatensystem)
+# Saeule (Knoten craneRotY, Ursprung = Oberkante Kranbock); Arm1 dreht bei y = 0.68 um X.
+lathe("craneColumn", "slewRing", "black", [(-0.0, 0.0), (0.0, 0.34), (0.10, 0.34), (0.10, 0.0)], steps=40)
+cc = PARTS["craneColumn"][-1]
+cc.matrix_world = Matrix.Rotation(math.radians(-90), 4, "Y")   # Drehachse X -> senkrecht nach oben
+nut_ring("craneColumn", "slewBolts", "galv", 0.0, 0.30, 18, r_nut=0.012, depth=0.02)
+cb = PARTS["craneColumn"][-1]
+cb.matrix_world = Matrix.Translation(g2b((0, 0.11, 0))) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+rbox("craneColumn", "columnBody", "red", (0, 0.40, 0.0), (0.40, 0.58, 0.40), bevel=0.04)
+for s in (1, -1):
+    rbox("craneColumn", f"cheek{s}", "red", (s * 0.17, 0.70, 0.0), (0.05, 0.30, 0.36), bevel=0.02)
+gcyl("craneColumn", "pin1", "galv", (-0.22, 0.68, 0), (0.22, 0.68, 0), 0.05, 16)
+# Anlenkbock vorne unten fuer die beiden Hubzylinder (Zylinder selbst: eigene Knoten, siehe unten)
+LIFT_X, LIFT_BASE, LIFT_REF = 0.29, (0.14, 0.28), (-0.17, -0.55)   # MIT build_mbtrac.py ABGLEICHEN
+KNUCKLE_BASE, KNUCKLE_REF = (0.30, -0.50), (0.20, 0.30)              # (y, z) in Arm1 bzw. Arm2
+rbox("craneColumn", "liftBracket", "red", (0, LIFT_BASE[0], 0.25), (0.40, 0.14, 0.12), bevel=0.015)
+for s in (1, -1):
+    rbox("craneColumn", f"liftLug{s}", "red", (s * 0.215, LIFT_BASE[0], LIFT_BASE[1] - 0.02), (0.03, 0.14, 0.16),
+         bevel=0.008)
+gcyl("craneColumn", "liftPinBase", "galv", (-0.36, *LIFT_BASE), (0.36, *LIFT_BASE), 0.03, 12)
+
+# Arm 1 (Hauptarm), dreht um X am Ursprung, zeigt nach -Z bis Arm2-Gelenk bei z = -2.22
+tbox("craneArm1", "boom1", "red", 0.12, -2.32, 0.24, 0.34, 0.20, 0.24, y0=0.0, y1=0.0, bevel=0.025)
+gcyl("craneArm1", "boom1Boss", "red", (-0.15, 0, 0), (0.15, 0, 0), 0.10, 20)
+gcyl("craneArm1", "boom1Pin", "galv", (-0.18, 0, 0), (0.18, 0, 0), 0.05, 14)
+for s in (1, -1):
+    rbox("craneArm1", f"boom1Fork{s}", "red", (s * 0.12, 0, -2.22), (0.04, 0.26, 0.28), bevel=0.02)
+gcyl("craneArm1", "tipPin", "galv", (-0.15, 0, -2.22), (0.15, 0, -2.22), 0.045, 14)
+# Anlenkung Hubzylinder unten am Arm (Querbolzen mit Laschen) und Knickzylinder oben (Bock)
+gcyl("craneArm1", "liftPinArm", "galv", (-0.36, *LIFT_REF), (0.36, *LIFT_REF), 0.03, 12)
+for s in (1, -1):
+    rbox("craneArm1", f"liftArmLug{s}", "red", (s * 0.19, LIFT_REF[0] + 0.03, LIFT_REF[1]), (0.17, 0.12, 0.14),
+         bevel=0.01)
+for s in (1, -1):
+    rbox("craneArm1", f"knuckleLug{s}", "red", (s * 0.05, (0.14 + KNUCKLE_BASE[0]) / 2 + 0.03, KNUCKLE_BASE[1]),
+         (0.025, KNUCKLE_BASE[0] - 0.08, 0.16), bevel=0.006)
+gcyl("craneArm1", "knucklePinBase", "galv", (-0.08, *KNUCKLE_BASE), (0.08, *KNUCKLE_BASE), 0.025, 12)
+for s in (1, -1):        # Hydraulikschlaeuche schwarz am Arm entlang
+    tube("craneArm1", f"hose1{s}", "hose", [(s * 0.07, 0.20, 0.10), (s * 0.07, 0.19, -1.0), (s * 0.07, 0.15, -2.15)],
+         0.016, 0.3)
+
+# Arm 2 (Knickarm) mit Teleskop (fest ausgefahren), Ursprung = Gelenk, zeigt nach -Z, Rotator bei z = -2.05
+tbox("craneArm2", "boom2", "red", 0.10, -1.45, 0.20, 0.28, 0.17, 0.20, bevel=0.02)
+gcyl("craneArm2", "boom2Boss", "red", (-0.10, 0, 0), (0.10, 0, 0), 0.09, 18)
+# Hebel fuer den Knickzylinder (zeigt nach oben-hinten, ueber den Drehpunkt hinaus)
+_kl = math.hypot(*KNUCKLE_REF)
+for s in (1, -1):
+    rbox("craneArm2", f"knuckleLever{s}", "red", (s * 0.05, KNUCKLE_REF[0] / 2, KNUCKLE_REF[1] / 2),
+         (0.025, 0.12, _kl + 0.06), rot=(math.degrees(math.atan2(-KNUCKLE_REF[0], KNUCKLE_REF[1])), 0, 0),
+         bevel=0.008)
+gcyl("craneArm2", "knucklePinRef", "galv", (-0.08, *KNUCKLE_REF), (0.08, *KNUCKLE_REF), 0.025, 12)
+tbox("craneArm2", "telescope", "black", -1.40, -2.02, 0.13, 0.15, 0.13, 0.15, bevel=0.012)
+rbox("craneArm2", "telescopeEnd", "red", (0, 0, -2.02), (0.15, 0.17, 0.08), bevel=0.012)
+for s in (1, -1):
+    tube("craneArm2", f"hose2{s}", "hose", [(s * 0.07, 0.17, 0.05), (s * 0.07, 0.16, -1.30), (s * 0.06, 0.14, -1.90),
+                                            (s * 0.04, 0.05, -2.10)], 0.015, 0.15)
+# Rotator: Gelenkstueck, Drehmotor, Greiferkopf (Zinken hangen bei y = +-0.06, z = -0.46)
+rbox("craneRotator", "link", "red", (0, 0, -0.07), (0.10, 0.12, 0.16), bevel=0.012)
+gcyl("craneRotator", "linkPin", "galv", (-0.08, 0, 0), (0.08, 0, 0), 0.03, 12)
+gcyl("craneRotator", "rotatorBody", "black", (0, 0, -0.14), (0, 0, -0.30), 0.10, 20, bevel=0.008)
+gcyl("craneRotator", "rotatorRing", "galv", (0, 0, -0.30), (0, 0, -0.32), 0.115, 20)
+rbox("craneRotator", "grappleHead", "red", (0, 0, -0.40), (0.30, 0.22, 0.16), bevel=0.02)
+for s in (1, -1):
+    rbox("craneRotator", f"headPlate{s}", "red", (s * 0.13, 0, -0.44), (0.025, 0.30, 0.14), bevel=0.01)
+gcyl("craneRotator", "grappleCyl", "red", (0, 0.10, -0.36), (0, -0.10, -0.36), 0.035, 12)
+
+
+def claw(part, sign, xs):
+    """Grosse gebogene Zinke (Foto: zwei breite, stark gekruemmte Zinken)."""
+    path = [(0.00, 0.0), (0.09, -0.08), (0.17, -0.24), (0.20, -0.44), (0.17, -0.64), (0.09, -0.80), (0.00, -0.88)]
+    for i, x in enumerate(xs):
+        sweep(part, f"tine{i}", "red", [(sign * y, z) for y, z in path], x, 0.09, 0.06, taper=0.45, bevel=0.008)
+    gcyl(part, "clawTube", "red", (-0.15, sign * 0.05, -0.05), (0.15, sign * 0.05, -0.05), 0.04, 14)
+    gcyl(part, "clawPin", "galv", (-0.16, 0, 0), (0.16, 0, 0), 0.028, 12)
+
+
+claw("craneClawLeft", 1, (0.075, -0.075))
+claw("craneClawRight", -1, (0.0,))
+
+
+# Hydraulikzylinder (eigene Knoten fuer cylindered/movingParts). Gehaeuse: Ursprung = Anlenkauge, laeuft
+# entlang +Z (Z zeigt im Spiel auf den Referenzpunkt). Kolbenstange: Ursprung = Stangenauge am Referenzpunkt,
+# Stange laeuft nach -Z zurueck ins Gehaeuse. Laengen: MIT build_mbtrac.py (CYLINDERS) ABGLEICHEN.
+def hyd_cylinder(name, body_len, rod_len, r_body, r_rod):
+    body, rod = name + "Body", name + "Rod"
+    gcyl(body, "eye", "red", (-0.045, 0, 0), (0.045, 0, 0), r_body * 0.75, 16)
+    gcyl(body, "tube", "red", (0, 0, 0.04), (0, 0, body_len - 0.03), r_body, 20, bevel=0.004)
+    gcyl(body, "head", "black", (0, 0, body_len - 0.03), (0, 0, body_len), r_body * 0.85, 20)
+    for s in (1, -1):    # Leitungsanschluesse
+        gcyl(body, f"port{s}", "galv", (0, r_body * 0.6, 0.10 if s > 0 else body_len - 0.10),
+             (0, r_body + 0.025, 0.10 if s > 0 else body_len - 0.10), 0.014, 8)
+    gcyl(rod, "rod", "galv", (0, 0, -rod_len), (0, 0, -0.03), r_rod, 14)
+    gcyl(rod, "rodEye", "galv", (-0.04, 0, 0), (0.04, 0, 0), r_rod * 1.2, 14)
+
+
+hyd_cylinder("liftCyl", 0.72, 0.55, 0.065, 0.032)
+hyd_cylinder("knuckleCyl", 1.18, 0.95, 0.060, 0.030)
+
+# Rueckeschild (Knoten rearBlade, Ursprung = Drehpunkt): Kasten aus dunklem Stahl (Foto: rostig)
+for s in (1, -1):
+    rbox("rearBlade", f"bladeArm{s}", "steel", (s * 0.45, -0.22, -0.32), (0.10, 0.14, 0.74), rot=(-35, 0, 0), bevel=0.02)
+    gcyl("rearBlade", f"bladePivot{s}", "black", (s * 0.40, 0, 0), (s * 0.52, 0, 0), 0.065, 16)
+mold = [(-0.10, -0.68), (-0.30, -0.62), (-0.52, -0.60), (-0.74, -0.64), (-0.88, -0.74)]
+sweep("rearBlade", "moldboard", "steel", mold, 0.0, 2.05, 0.04, bevel=0.006)
+for x in (-0.80, -0.40, 0.0, 0.40, 0.80):
+    sweep("rearBlade", f"rib{x}", "steel", [(y, z + 0.06) for y, z in mold[:-1]], x, 0.03, 0.10)
+for s in (1, -1):    # Seitenwangen
+    sweep("rearBlade", f"bladeSide{s}", "steel", [(y, z + 0.12) for y, z in mold], s * 1.01, 0.03, 0.26)
+rbox("rearBlade", "bladeTop", "steel", (0, -0.10, -0.62), (2.05, 0.05, 0.20), bevel=0.01)
+rbox("rearBlade", "cuttingEdge", "black", (0, -0.92, -0.78), (2.08, 0.05, 0.14), rot=(-25, 0, 0), bevel=0.005)
 
 
 # ================================================================== EXPORT
@@ -297,7 +568,7 @@ def export_part(objs):
         cn = me.corner_normals
         uv = me.uv_layers.active.data if me.uv_layers.active else None
         mw = ob.matrix_world
-        nw = mw.to_3x3()
+        nw = mw.to_3x3().inverted().transposed()
         for lt in me.loop_triangles:
             mname = me.materials[lt.material_index].name
             part = out.setdefault(mname, {"v": [], "t": [], "_idx": {}})

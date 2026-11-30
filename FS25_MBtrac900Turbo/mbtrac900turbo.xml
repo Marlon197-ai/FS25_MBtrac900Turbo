@@ -26,9 +26,9 @@
         <typeDesc>$l10n_typeDesc_tractor</typeDesc>
         <filename>mbtrac900turbo.i3d</filename>
         <sounds filename="$data/vehicles/claas/arion400/sounds/arion400.xml" volumeFactor="0.9"/>
-        <size width="2.6" length="5.4" height="3.2" lengthOffset="-0.1"/>
+        <size width="2.3" length="5.2" height="3.1" lengthOffset="-0.1"/>
         <components>
-            <component centerOfMass="0 0.95 -0.25" solverIterationCount="30" mass="6400"/>
+            <component centerOfMass="0 0.95 -0.15" solverIterationCount="30" mass="6400"/>
         </components>
         <schemaOverlay attacherJointPosition="0 0" name="VEHICLE"/>
         <mapHotspot type="TRACTOR"/>
@@ -39,22 +39,22 @@
             <wheelConfiguration name="$l10n_configuration_valueDefault" price="0" saveId="DEFAULT">
                 <wheels autoRotateBackSpeed="2.2" ackermannSteeringIndex="1">
                     <wheel isLeft="true" hasTireTracks="true" hasParticles="true">
-                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontLeft" driveNode="wheelFrontLeftVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontLeft" driveNode="wheelFrontLeftVis" radius="0.66" width="0.43" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
                     </wheel>
                     <wheel isLeft="false" hasTireTracks="true" hasParticles="true">
-                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontRight" driveNode="wheelFrontRightVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                        <physics rotSpeed="1" restLoad="1.6" repr="wheelFrontRight" driveNode="wheelFrontRightVis" radius="0.66" width="0.43" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
                     </wheel>
                     <wheel isLeft="true" hasTireTracks="true" hasParticles="true">
-                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackLeft" driveNode="wheelBackLeftVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackLeft" driveNode="wheelBackLeftVis" radius="0.66" width="0.43" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
                     </wheel>
                     <wheel isLeft="false" hasTireTracks="true" hasParticles="true">
-                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackRight" driveNode="wheelBackRightVis" radius="0.76" width="0.45" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
+                        <physics rotSpeed="0" restLoad="1.6" repr="wheelBackRight" driveNode="wheelBackRightVis" radius="0.66" width="0.43" mass="0.35" tireType="mud" forcePointRatio="0.35" initialCompression="25" suspTravel="0.10" spring="60" damper="45" frictionScale="1.1"/>
                     </wheel>
                 </wheels>
             </wheelConfiguration>
         </wheelConfigurations>
         <ackermannSteeringConfigurations>
-            <ackermannSteering rotSpeed="45" rotMax="38" rotCenterWheel1="3" rotCenterWheel2="4"/>
+            <ackermannSteering rotSpeed="40" rotMax="30" rotCenterWheel1="3" rotCenterWheel2="4"/>
         </ackermannSteeringConfigurations>
     </wheels>
 
@@ -170,10 +170,13 @@
             <movingTool node="craneArm1" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM2" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
                 <rotation rotSpeed="18" rotAcceleration="60" rotMin="-15" rotMax="75" rotationAxis="1" startRot="40"/>
+                <dependentPart node="liftCylLeftBody"/>
+                <dependentPart node="liftCylRightBody"/>
             </movingTool>
             <movingTool node="craneArm2" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
-                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-160" rotMax="0" rotationAxis="1" startRot="-130"/>
+                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-140" rotMax="0" rotationAxis="1" startRot="-130"/>
+                <dependentPart node="knuckleCylBody"/>
             </movingTool>
             <movingTool node="craneRotator" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_TOOL2" invertAxis="true" mouseSpeedFactor="0.3" iconName="GRABBER_ROTATE_Y"/>
@@ -193,6 +196,18 @@
                 <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
             </movingTool>
         </movingTools>
+        <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->
+        <movingParts>
+            <movingPart node="liftCylLeftBody" referenceFrame="craneRotY" referencePoint="liftCylLeftRef">
+                <translatingPart node="liftCylLeftRod"/>
+            </movingPart>
+            <movingPart node="liftCylRightBody" referenceFrame="craneRotY" referencePoint="liftCylRightRef">
+                <translatingPart node="liftCylRightRod"/>
+            </movingPart>
+            <movingPart node="knuckleCylBody" referenceFrame="craneArm1" referencePoint="knuckleCylRef">
+                <translatingPart node="knuckleCylRod"/>
+            </movingPart>
+        </movingParts>
     </cylindered>
 
     <fillUnit>
@@ -267,5 +282,20 @@
         <i3dMapping id="craneClawLeftVis" node="0>32|1|1|1|1|0"/>
         <i3dMapping id="craneClawRight" node="0>32|1|1|1|2"/>
         <i3dMapping id="craneClawRightVis" node="0>32|1|1|1|2|0"/>
+        <i3dMapping id="knuckleCylRef" node="0>32|1|1|2"/>
+        <i3dMapping id="liftCylLeftRef" node="0>32|1|2"/>
+        <i3dMapping id="liftCylRightRef" node="0>32|1|3"/>
+        <i3dMapping id="knuckleCylBody" node="0>32|1|4"/>
+        <i3dMapping id="knuckleCylBodyVis" node="0>32|1|4|0"/>
+        <i3dMapping id="knuckleCylRod" node="0>32|1|4|1"/>
+        <i3dMapping id="knuckleCylRodVis" node="0>32|1|4|1|0"/>
+        <i3dMapping id="liftCylLeftBody" node="0>32|2"/>
+        <i3dMapping id="liftCylLeftBodyVis" node="0>32|2|0"/>
+        <i3dMapping id="liftCylLeftRod" node="0>32|2|1"/>
+        <i3dMapping id="liftCylLeftRodVis" node="0>32|2|1|0"/>
+        <i3dMapping id="liftCylRightBody" node="0>32|3"/>
+        <i3dMapping id="liftCylRightBodyVis" node="0>32|3|0"/>
+        <i3dMapping id="liftCylRightRod" node="0>32|3|1"/>
+        <i3dMapping id="liftCylRightRodVis" node="0>32|3|1|0"/>
     </i3dMappings>
 </vehicle>

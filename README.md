@@ -30,4 +30,8 @@ LS25-Mod: MB trac 900 turbo mit Forstkran hinten, Rückeschild und Frontlader-Ko
 - Erster Schritt fertig: Räder (Reifen als Drehkörper, Forst-Winkelstollen, gewölbte Felge, Nabe, Radmuttern), gerundete Motorhaube, Kotflügel, Dach und Stoßfänger.
 - Im GIANTS Editor geprüft: lädt, 54/54 Mappings, Glas transparent.
 - Zweiter Schritt fertig: Kabinenwand mit gerundeten Ecken (Solidify), Regenleiste, gerundete Eckpfosten, Überrollbügel als gebogenes Rohr.
-- Als Nächstes: Kran und Rückeschild, danach Texturen (UVs + GIANTS-Fahrzeug-Shader).
+- Dritter Schritt fertig: Kran (Säule, Haupt- und Knickarm mit Teleskop, Rotator, gebogene Greiferzinken, Schläuche) und Rückeschild (gewölbtes Schild mit Rippen, Seitenwangen, Schneide). Farben nach der Fotoserie „Werner Forst“.
+- Hydraulikzylinder beweglich: zwei Hubzylinder (Säule → Hauptarm) und ein Knickzylinder (Hauptarm → Hebel am Knickarm) als `cylindered/movingParts` mit `translatingPart` für die Kolbenstange; `dependentPart` an den movingTools `craneArm1`/`craneArm2`. Anlenkpunkte so gewählt, dass Hub und Einbaulänge über den ganzen Schwenkbereich passen (vom Build-Skript geprüft). Knickarm dafür auf −140° statt −160° begrenzt.
+- Im GIANTS Editor geprüft: lädt, 73/73 Mappings, Referenzpunkte liegen exakt auf der Z-Achse der Zylinder.
+- Annahme, im Spiel zu prüfen: Das movingPart-Schema (`referenceFrame` = Elternknoten, Z-Achse zeigt auf `referencePoint`, Stange fährt entlang Z) ist aus der Community-LUADOC und der üblichen GIANTS-Konvention abgeleitet, nicht aus `vehicle.xsd` (das Spiel ist nicht auf diesem PC).
+- Als Nächstes: Texturen (UVs + GIANTS-Fahrzeug-Shader).

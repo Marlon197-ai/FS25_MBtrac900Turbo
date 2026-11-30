@@ -24,10 +24,12 @@ BASENAME = "mbtrac900turbo"
 # ---------------------------------------------------------------- Materialien
 # name: (diffuse rgb, specularColor)  specularColor = "Glanz Metall 0"
 MATERIALS = {
-    "yellow":   ((0.80, 0.82, 0.14), (0.45, 0.0, 0.0)),
+    # Farben nach Fotos "MB-trac 900 turbo (440.173) Werner Forst" (Wikimedia Commons), geschaetzt
+    "yellow":   ((0.66, 0.76, 0.24), (0.45, 0.0, 0.0)),      # Hellgelbgruen (Kabine, Haube, Felgen)
     "olive":    ((0.27, 0.31, 0.18), (0.35, 0.0, 0.0)),
     "oliveDark": ((0.16, 0.19, 0.11), (0.25, 0.0, 0.0)),
-    "red":      ((0.62, 0.06, 0.05), (0.45, 0.0, 0.0)),
+    "red":      ((0.78, 0.22, 0.06), (0.45, 0.0, 0.0)),      # Orange-Rot (Kran, Kaefig, Plattform)
+    "steel":    ((0.24, 0.19, 0.15), (0.30, 0.3, 0.0)),      # dunkler, angerosteter Stahl (Rueckeschild)
     "black":    ((0.05, 0.05, 0.05), (0.30, 0.0, 0.0)),
     "tire":     ((0.025, 0.025, 0.025), (0.15, 0.0, 0.0)),
     "galv":     ((0.56, 0.58, 0.59), (0.55, 0.8, 0.0)),
@@ -43,7 +45,7 @@ MATERIALS = {
     "roof":     ((0.86, 0.86, 0.72), (0.40, 0.0, 0.0)),
     "lightRed": ((0.75, 0.05, 0.03), (0.70, 0.0, 0.0)),
     "lightOrange": ((0.95, 0.45, 0.05), (0.70, 0.0, 0.0)),
-    "hose":     ((0.85, 0.72, 0.30), (0.30, 0.0, 0.0)),
+    "hose":     ((0.05, 0.05, 0.05), (0.35, 0.0, 0.0)),      # Hydraulikschlaeuche schwarz
     "collision": ((1.0, 0.0, 1.0), (0.0, 0.0, 0.0)),
 }
 MAT_IDS = {name: i + 1 for i, name in enumerate(MATERIALS)}
@@ -211,6 +213,17 @@ class Mesh:
                 # Spiegeln dreht die Umlaufrichtung um
                 part["t"].append((base + a, base + c, base + b) if mirror_x else (base + a, base + b, base + c))
 
+    def translate(self, d):
+        for part in self.parts.values():
+            part["v"] = [(add(p, d), n, uv) for p, n, uv in part["v"]]
+
+    def merge(self, other):
+        for mat, src in other.parts.items():
+            part = self._part(mat)
+            base = len(part["v"])
+            part["v"].extend(src["v"])
+            part["t"].extend((a + base, b + base, c + base) for a, b, c in src["t"])
+
     def empty(self):
         return not self.parts
 
@@ -253,31 +266,30 @@ def collision_node(name, center, size, root=False, t=(0, 0, 0)):
 
 
 # ================================================================ MODELL
-# Masse (an MB trac 900 angelehnt)
-WHEEL_R = 0.76
-WHEEL_W = 0.45
-TRACK_X = 0.92
-AXLE_F = 1.30
-AXLE_R = -1.30
+# Masse: Radstand 2,40 m, Breite 2,14 m, Hoehe 2,83 m (Wikibooks), Rest aus Fotos geschaetzt.
+# MIT blender_model.py ABGLEICHEN (dort stehen dieselben Werte).
+WHEEL_R = 0.66
+WHEEL_W = 0.43
+TRACK_X = 0.85
+AXLE_F = 1.20
+AXLE_R = -1.20
+# Kabine + Innenraum werden in alten Koordinaten gebaut und dann verschoben (mittig zwischen die Achsen,
+# Boden ueber die Raeder). Das Dach liegt 0,12 m tiefer als im ersten Stand.
+CAB_SHIFT = (0.0, 0.10, 0.20)
+ROOF_IN = 2.64           # Dachrahmen-Mitte vor dem Verschieben (Welt: 2.74, wie in blender_model.py)
+DECK_Y = 1.15
 
-root = collision_node("mbtrac900_main_component1", (0, 1.15, 0.55), (1.2, 1.1, 3.6), root=True)
+root = collision_node("mbtrac900_main_component1", (0, 1.10, 0.35), (0.95, 0.90, 3.70), root=True)
 
 # ---------------- Sichtbarer Rahmen + Haube + Kabine (statisch)
 body = Mesh()
-# Rahmen / Fahrgestell
-body.box("black", (0, 0.85, 0.10), (0.90, 0.50, 4.20))
-# Front-Stossfaenger, Motorhaube, Haubendeckel, Kotfluegel und Dach kommen aus Blender (blender_model.py)
-body.box("oliveDark", (0, 1.43, 2.305), (0.90, 0.52, 0.03))             # Kuehlergrill
-for i in range(6):                                                     # Grill-Streben
-    body.box("olive", (0, 1.22 + i * 0.085, 2.325), (0.90, 0.025, 0.02))
-# Frontlader-Konsolen gelb an der Haube
-for s in (1, -1):
-    body.box("yellow", (s * 0.60, 1.22, 1.10), (0.10, 0.50, 1.10))
-    body.box("black", (s * 0.66, 1.30, 0.80), (0.08, 0.30, 0.30))
+# Rahmen, Haube, Grill, Achsen, Kaefig, Auspuff, Luftfilter, Spiegel, Leuchten, Plattform: blender_model.py
+body_world = body
+body = Mesh()            # ab hier: Kabine + Innenraum (alte Koordinaten, wird unten verschoben)
 # ---------------- Kabine (hohl, damit die Innenkamera etwas sieht)
 # Aussenmasse wie vorher: X +-0.85, Z 0.50 .. -0.90, Boden 1.10, Dach 2.73.
 CAB_FLOOR = 1.10
-CAB_BELT = 1.90          # Bruestung: darueber Glas
+CAB_BELT = 1.80          # Bruestung: darueber Glas (Foto: grosse Scheiben)
 CAB_ZF, CAB_ZR = 0.50, -0.90
 CAB_X = 0.85
 WALL = 0.03
@@ -292,38 +304,29 @@ for s in (1, -1):
     for z in (0.40, -0.78):
         body.box("black", (s * (CAB_X + 0.004), lower_yc + 0.02, z), (0.008, lower_h - 0.06, 0.012))
     body.box("black", (s * (CAB_X + 0.015), 1.72, 0.30), (0.02, 0.10, 0.04))
-    body.box("glass", (s * (CAB_X + 0.008), 1.56, -0.05), (0.01, 0.50, 0.55))   # Tuer-Unterfenster
 # Kabine oben: Pfosten, Dach, Scheiben
-up_h = 2.76 - CAB_BELT
-up_yc = (2.76 + CAB_BELT) / 2
+up_h = ROOF_IN - CAB_BELT
+up_yc = (ROOF_IN + CAB_BELT) / 2
 body.box("glass", (0, up_yc, 0.47), (1.50, up_h, 0.02))
 body.box("glass", (0, up_yc, -0.87), (1.50, up_h, 0.02))
 for s in (1, -1):
     body.box("glass", (s * 0.84, up_yc, -0.20), (0.02, up_h, 1.20))
-# Schutzgitter hinten an der Kabine (als Platte mit Streben)
-body.box("galv", (0, 2.40, -1.06), (1.85, 1.15, 0.015))
-for i in range(9):
-    body.box("black", (-0.8 + i * 0.2, 2.40, -1.07), (0.012, 1.10, 0.01))
-# Kotfluegel oliv
-for s in (1, -1):
-    # Tank-/Batteriekasten + Trittstufe
-    body.box("black", (s * 0.70, 0.78, -0.20), (0.42, 0.50, 1.00))
-    body.box("galv", (s * 0.93, 0.56, -0.05), (0.26, 0.03, 0.50))
-    # Spiegel
-    body.cyl("black", (s * 0.86, 2.30, 0.50), (s * 1.10, 2.45, 0.55), 0.015, 8)
-    body.box("black", (s * 1.12, 2.45, 0.55), (0.04, 0.26, 0.16))
-# Auspuff
-body.cyl("galv", (-0.38, 1.76, 0.62), (-0.38, 2.98, 0.62), 0.065, 12)
-body.cyl("black", (-0.38, 2.98, 0.62), (-0.38, 3.05, 0.62), 0.07, 12)
-# Heckplattform verzinkt + Kranbock
-body.box("galv", (0, 1.18, -1.55), (1.90, 0.10, 1.10))
-body.box("red", (0, 1.47, -1.55), (0.70, 0.48, 0.62))
-body.cyl("red", (0.85, 1.42, -1.15), (0.10, 1.42, -1.15), 0.18, 16)    # Hydrauliktank
-body.box("black", (0, 0.72, -2.12), (0.30, 0.20, 0.25))                 # Zugmaul-Bock
-# Rueckleuchten
-for s in (1, -1):
-    body.box("lightRed", (s * 0.95, 1.66, -2.02), (0.18, 0.10, 0.04))
-    body.box("lightOrange", (s * 1.10, 1.66, -2.02), (0.08, 0.10, 0.04))
+# Schutzgitter vor der Heckscheibe (Foto: Drahtgitter mit quadratischen Maschen im Rahmen)
+GRID_Z = CAB_ZR - 0.05
+gx0, gx1, gy0, gy1 = -0.74, 0.74, CAB_BELT + 0.04, ROOF_IN - 0.06
+for x in (gx0, gx1):
+    body.box("galv", (x, (gy0 + gy1) / 2, GRID_Z), (0.035, gy1 - gy0 + 0.035, 0.035))
+for y in (gy0, gy1):
+    body.box("galv", (0, y, GRID_Z), (gx1 - gx0 + 0.035, 0.035, 0.035))
+for i in range(1, 22):                                                   # senkrechte Draehte
+    x = gx0 + (gx1 - gx0) * i / 22
+    body.box("black", (x, (gy0 + gy1) / 2, GRID_Z - 0.006), (0.007, gy1 - gy0, 0.007))
+for i in range(1, 11):                                                   # waagrechte Draehte
+    y = gy0 + (gy1 - gy0) * i / 11
+    body.box("black", (0, y, GRID_Z + 0.002), (gx1 - gx0, 0.007, 0.007))
+for x in (gx0, gx1):                                                     # Halter zur Kabine
+    for y in (gy0 + 0.05, gy1 - 0.05):
+        body.box("galv", (x, y, (GRID_Z + CAB_ZR) / 2), (0.03, 0.03, 0.06))
 # ================================================================ INNENRAUM
 # Quellen (Recherche 2026-11-29, siehe README "Innenraum"):
 #  - de.wikipedia "MB-trac", Kap. Kabine: Seitenschalterkabine (440 ab 1982): Seitenkonsole rechts
@@ -345,9 +348,9 @@ for s in (1, -1):
     body.box("black", (s * 0.80, 1.55, 0.05), (0.03, 0.05, 0.05))               # Fensterkurbel-Nabe
     body.box("black", (s * 0.79, 1.53, 0.10), (0.02, 0.02, 0.10))               # Kurbelarm
 body.box("brasil", (0, lower_yc + 0.01, CAB_ZR + WALL + 0.01), (1.62, lower_h - 0.04, 0.01))
-body.box("headliner", (0, 2.715, -0.20), (1.62, 0.01, 1.32))
-body.box("galv", (0, 2.71, -0.30), (0.70, 0.01, 0.62))                          # Rahmen Dachluke
-body.box("black", (0.45, 2.69, 0.30), (0.25, 0.04, 0.10))                       # Innenleuchte
+body.box("headliner", (0, ROOF_IN - 0.045, -0.20), (1.62, 0.01, 1.32))
+body.box("galv", (0, ROOF_IN - 0.05, -0.30), (0.70, 0.01, 0.62))                          # Rahmen Dachluke
+body.box("black", (0.45, ROOF_IN - 0.07, 0.30), (0.25, 0.04, 0.10))                       # Innenleuchte
 
 # --- Armaturenbrett (vor dem Fahrer, ueber die ganze Breite) -------------------------------
 DASH_Z = 0.375
@@ -442,24 +445,29 @@ body.box("red", (CON_X + 0.05, 1.875, CON_Z - 0.135), (0.035, 0.03, 0.08))
 body.cyl("lightGreen", (CON_X - 0.06, 1.70, CON_Z - 0.30), (CON_X - 0.06, 1.74, CON_Z - 0.30), 0.025, 10)  # Allradventil
 
 # --- Innenspiegel / Heizungsgeblaese unterm Dach vorne --------------------------------------
-body.box("brasil", (0, 2.64, 0.34), (1.00, 0.14, 0.18))
+body.box("brasil", (0, ROOF_IN - 0.12, 0.34), (1.00, 0.14, 0.18))
 for x in (-0.3, 0, 0.3):
-    body.box("rubber", (x, 2.575, 0.30), (0.20, 0.01, 0.06))
+    body.box("rubber", (x, ROOF_IN - 0.185, 0.30), (0.20, 0.01, 0.06))
 body.fix_winding()
+body.translate(CAB_SHIFT)
+cab_mesh = body
+body = body_world
+body.fix_winding()
+body.merge(cab_mesh)
 body.add_part(BLENDER["body"])
 
 visual = root.add(Node("mbtrac900_vis", "Shape", mesh=body, attrs={"castsShadows": "true", "receiveShadows": "true",
                                                                     "clipDistance": "300"}))
 
 # ---------------- Kollisionen (Compound-Kinder)
-root.add(collision_node("collisionCab", (0, 1.95, -0.20), (1.75, 1.85, 1.50)))
-root.add(collision_node("collisionDeck", (0, 1.20, -1.55), (1.90, 0.40, 1.10)))
-root.add(collision_node("collisionCage", (0, 3.02, -0.20), (2.0, 0.10, 1.80)))
+root.add(collision_node("collisionCab", (0, 2.05, 0.0), (1.75, 1.70, 1.45)))
+root.add(collision_node("collisionDeck", (0, DECK_Y - 0.15, -1.35), (1.20, 0.35, 1.25)))
+root.add(collision_node("collisionCage", (0, 2.97, 0.0), (2.0, 0.10, 1.70)))
 
 # ---------------- Tankpunkt (exactFillRootNode)
 fm = Mesh()
 fm.box("collision", (0, 0, 0), (0.4, 0.4, 0.6))
-root.add(Node("exactFillRootNodeFuel", "Shape", t=(0.70, 0.80, -0.20), mesh=fm, attrs={
+root.add(Node("exactFillRootNodeFuel", "Shape", t=(0.73, 0.88, 0.0), mesh=fm, attrs={
     "collision": "true", "compoundChild": "true", "nonRenderable": "true", "castsShadows": "false",
     "receiveShadows": "false", "collisionFilterGroup": "0x40000000", "collisionFilterMask": "0x20000000",
     "density": "0.0001"}))
@@ -501,6 +509,10 @@ for name, x, z, left in WHEELS:
     repr_node = root.add(Node(name, t=(x, WHEEL_R, z)))
     repr_node.add(Node(name + "Vis", "Shape", mesh=wheel_mesh(left), attrs={"castsShadows": "true",
                                                                               "receiveShadows": "true"}))
+    hub_m = Mesh()
+    hub_m.add_part(BLENDER["hub"], mirror_x=not left)
+    repr_node.add(Node(name + "Hub", "Shape", mesh=hub_m, attrs={"castsShadows": "true", "receiveShadows": "true"},
+                       mapping=False))
 
 # ---------------- Lenkrad
 # Grosses Lenkrad (r 0.22): Kranz aus Segmenten, 3 Speichen, Nabe. Drehachse = lokale Y-Achse
@@ -517,34 +529,34 @@ for ang in (90, 210, 330):
 sw.cyl("black", (0, -0.02, 0), (0, 0.035, 0), 0.055, 16)
 sw.box("galv", (0.15, 0.02, 0.10), (0.025, 0.06, 0.025))                         # Lenkknauf
 sw.fix_winding()
-steer_base = root.add(Node("steeringBase", t=STEER_C, r=(STEER_R, 0, 0)))
+steer_base = root.add(Node("steeringBase", t=add(STEER_C, CAB_SHIFT), r=(STEER_R, 0, 0)))
 steer_base.add(Node("steeringWheel", "Shape", mesh=sw, attrs={"castsShadows": "true", "receiveShadows": "true"}))
 
 # ---------------- Fahrer, Kameras, Ausstieg
 # playerSkin auf Hoehe Sitzflaeche (Annahme, im Spiel pruefen)
-root.add(Node("playerSkin", t=(0, FL + 0.44, SEAT_Z - 0.02)))
-root.add(Node("exitPoint", t=(1.70, 0.10, -0.20)))
-root.add(Node("indoorCamera", "Camera", t=(0, FL + 1.22, SEAT_Z - 0.06), r=(0, 180, 0),
+root.add(Node("playerSkin", t=add((0, FL + 0.44, SEAT_Z - 0.02), CAB_SHIFT)))
+root.add(Node("exitPoint", t=(1.60, 0.10, 0.10)))
+root.add(Node("indoorCamera", "Camera", t=add((0, FL + 1.22, SEAT_Z - 0.06), CAB_SHIFT), r=(0, 180, 0),
               attrs={"fov": "60", "nearClip": "0.1", "farClip": "5000"}))
-oct_ = root.add(Node("outdoorCameraTarget", t=(0, 1.9, -0.2)))
+oct_ = root.add(Node("outdoorCameraTarget", t=(0, 1.8, 0.0)))
 oct_.add(Node("outdoorCamera", "Camera", t=(0, 0, 9.0), r=(-19, 180, 0),
               attrs={"fov": "60", "nearClip": "0.3", "farClip": "5000"}))
-for i, p in enumerate([(0, 3.1, -0.2), (0, 2.0, 2.2), (0, 2.0, -2.2)]):
+for i, p in enumerate([(0, 3.05, 0.0), (0, 1.8, 2.1), (0, 1.8, -2.1)]):
     root.add(Node(f"cameraRaycastNode{i + 1}", t=p))
 
 # ---------------- Licht-Anbaupunkte (Basisspiel-Leuchten)
 for s, side in ((1, "left"), (-1, "right")):
-    root.add(Node(f"frontLight_{side}", t=(s * 0.70, 1.98, 0.52)))
-    root.add(Node(f"rearLight_{side}", t=(s * 0.95, 1.66, -2.05), r=(0, 180, 0)))
-    root.add(Node(f"workLightFront_{side}", t=(s * 0.80, 3.08, 0.70)))
-    root.add(Node(f"workLightBack_{side}", t=(s * 0.80, 3.08, -1.10), r=(0, 180, 0)))
-root.add(Node("beaconLight", t=(0.6, 2.90, -0.6)))
+    root.add(Node(f"frontLight_{side}", t=(s * 0.30, 1.45, 2.07)))
+    root.add(Node(f"rearLight_{side}", t=(s * 0.50, DECK_Y - 0.10, -2.02), r=(0, 180, 0)))
+    root.add(Node(f"workLightFront_{side}", t=(s * 0.20, 2.92, 0.64)))
+    root.add(Node(f"workLightBack_{side}", t=(s * 0.20, 2.92, -0.64), r=(0, 180, 0)))
+root.add(Node("beaconLight", t=(0.55, 2.90, -0.30)))
 
 # ---------------- Abgas
-root.add(Node("exhaustParticle", t=(-0.38, 3.06, 0.62), r=(-90, 0, 0)))
+root.add(Node("exhaustParticle", t=(0.66, 2.84, 0.76), r=(-90, 0, 0)))
 
 # ---------------- Anbaupunkte
-root.add(Node("attacherJointFrontloader", t=(0, 1.30, 0.80)))
+root.add(Node("attacherJointFrontloader", t=(0, 1.30, 0.92)))
 ajb_rot = root.add(Node("attacherJointBackRot", t=(0, 0.78, -2.10)))
 ajb_rot.add(Node("attacherJointBack", t=(0, -0.12, -0.45), r=(0, 180, 0)))
 root.add(Node("trailerAttacherJointBack", t=(0, 0.72, -2.26), r=(0, 180, 0)))
@@ -552,63 +564,69 @@ root.add(Node("ptoBack", t=(0, 0.62, -2.15), r=(0, 180, 0)))
 
 # ---------------- Rueckeschild hinten (beweglich)
 blade_m = Mesh()
-for s in (1, -1):
-    blade_m.box("galv", (s * 0.45, -0.22, -0.32), (0.10, 0.12, 0.72), rot=(-35, 0, 0))
-blade_m.box("galv", (0, -0.50, -0.62), (2.10, 0.82, 0.07))
-blade_m.box("galv", (0, -0.88, -0.78), (2.10, 0.05, 0.30), rot=(-25, 0, 0))   # Schneide
-blade_m.box("black", (0, -0.15, -0.66), (2.10, 0.06, 0.03))
-blade_m.fix_winding()
+blade_m.add_part(BLENDER["rearBlade"])
 blade = root.add(Node("rearBlade", t=(0, 0.95, -1.95)))
 blade.add(Node("rearBladeVis", "Shape", mesh=blade_m, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-blade.add(collision_node("collisionRearBlade", (0, -0.50, -0.62), (2.10, 0.82, 0.10)))
+blade.add(collision_node("collisionRearBlade", (0, -0.50, -0.62), (2.05, 0.82, 0.12)))
 
 # ---------------- Forstkran hinten (beweglich)
-crane_rot = root.add(Node("craneRotY", t=(0, 1.71, -1.55)))
-cm = Mesh()
-cm.cyl("black", (0, 0.0, 0), (0, 0.08, 0), 0.30, 20)
-cm.box("red", (0, 0.36, 0), (0.42, 0.62, 0.42))
-cm.box("red", (0, 0.66, 0.0), (0.50, 0.14, 0.30))
-cm.cyl("red", (0.18, 0.12, 0.30), (0.10, 0.60, 0.10), 0.06, 10)        # Hubzylinder
-cm.fix_winding()
-crane_rot.add(Node("craneColumnVis", "Shape", mesh=cm, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-
-arm1 = crane_rot.add(Node("craneArm1", t=(0, 0.68, 0)))
-a1 = Mesh()
-a1.box("red", (0, 0, -1.10), (0.22, 0.28, 2.35))
-a1.cyl("red", (0, 0.24, -0.20), (0, 0.24, -1.60), 0.06, 10)            # Zylinder Knickarm
-a1.cyl("galv", (0, 0.24, -1.60), (0, 0.24, -2.10), 0.035, 8)
-a1.cyl("black", (0.13, 0, 0.05), (-0.13, 0, 0.05), 0.08, 12)            # Bolzen
-a1.fix_winding()
-arm1.add(Node("craneArm1Vis", "Shape", mesh=a1, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-
-arm2 = arm1.add(Node("craneArm2", t=(0, 0, -2.22)))
-a2 = Mesh()
-a2.box("red", (0, 0, -0.98), (0.18, 0.24, 2.05))
-a2.cyl("black", (0.12, 0, 0), (-0.12, 0, 0), 0.075, 12)
-a2.cyl("hose", (0.10, 0.10, -0.2), (0.10, 0.10, -1.9), 0.03, 8)        # Schlauchschutz gelb
-a2.fix_winding()
-arm2.add(Node("craneArm2Vis", "Shape", mesh=a2, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-
-rotator = arm2.add(Node("craneRotator", t=(0, 0, -2.05)))
-rm = Mesh()
-rm.cyl("black", (0, 0, 0), (0, 0, -0.25), 0.10, 14)
-rm.box("red", (0, 0, -0.36), (0.20, 0.34, 0.20))
-rm.fix_winding()
-rotator.add(Node("craneRotatorVis", "Shape", mesh=rm, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-
-
-def claw_mesh(sign):
+crane_rot = root.add(Node("craneRotY", t=(0, DECK_Y + 0.30, -1.55)))
+def bl(name):
     m = Mesh()
-    m.box("red", (0, sign * 0.10, -0.22), (0.30, 0.06, 0.45), rot=(sign * -12, 0, 0))
-    m.box("red", (0, sign * 0.05, -0.55), (0.30, 0.06, 0.32), rot=(sign * 25, 0, 0))
-    m.fix_winding()
+    m.add_part(BLENDER[name])
     return m
 
 
+SH = {"castsShadows": "true", "receiveShadows": "true"}
+crane_rot.add(Node("craneColumnVis", "Shape", mesh=bl("craneColumn"), attrs=SH))
+arm1 = crane_rot.add(Node("craneArm1", t=(0, 0.68, 0)))
+arm1.add(Node("craneArm1Vis", "Shape", mesh=bl("craneArm1"), attrs=SH))
+arm2 = arm1.add(Node("craneArm2", t=(0, 0, -2.22)))
+arm2.add(Node("craneArm2Vis", "Shape", mesh=bl("craneArm2"), attrs=SH))
+rotator = arm2.add(Node("craneRotator", t=(0, 0, -2.05)))
+rotator.add(Node("craneRotatorVis", "Shape", mesh=bl("craneRotator"), attrs=SH))
 claw_l = rotator.add(Node("craneClawLeft", t=(0, 0.06, -0.46)))
-claw_l.add(Node("craneClawLeftVis", "Shape", mesh=claw_mesh(1), attrs={"castsShadows": "true"}))
+claw_l.add(Node("craneClawLeftVis", "Shape", mesh=bl("craneClawLeft"), attrs=SH))
 claw_r = rotator.add(Node("craneClawRight", t=(0, -0.06, -0.46)))
-claw_r.add(Node("craneClawRightVis", "Shape", mesh=claw_mesh(-1), attrs={"castsShadows": "true"}))
+claw_r.add(Node("craneClawRightVis", "Shape", mesh=bl("craneClawRight"), attrs=SH))
+
+# ---------------- Hydraulikzylinder (cylindered/movingParts): Gehaeuse-Z zeigt auf den Referenzpunkt,
+# die Kolbenstange (translatingPart) faehrt entlang Z. Anlenkpunkte (y, z) MIT blender_model.py ABGLEICHEN.
+# Geometrie vorab durchgerechnet: Hub 0,79..1,22 m (Hubzylinder), 1,42..2,09 m (Knickzylinder, Arm2 bis -140 Grad).
+LIFT_X, LIFT_BASE, LIFT_REF = 0.29, (0.14, 0.28), (-0.17, -0.55)   # Basis in craneRotY, Ref in craneArm1
+KNUCKLE_BASE, KNUCKLE_REF = (0.30, -0.50), (0.20, 0.30)              # Basis in craneArm1, Ref in craneArm2
+ARM1_PIVOT, ARM2_PIVOT = (0.68, 0.0), (0.0, -2.22)                    # (y, z) im jeweiligen Elternknoten
+CYLINDERS = {}   # Name -> (Gehaeuseknoten, Stangenknoten, Basis, Ref, Drehpunkt, Arm-Knotenname)
+
+
+def rot_yz(p, deg):
+    a = math.radians(deg)
+    return (p[0] * math.cos(a) - p[1] * math.sin(a), p[0] * math.sin(a) + p[1] * math.cos(a))
+
+
+def cyl_aim(base, ref, pivot, arm_deg):
+    """Drehung um X (Grad) und Abstand, damit Z vom Anlenkauge auf den Referenzpunkt zeigt."""
+    ry, rz = rot_yz(ref, arm_deg)
+    dy, dz = pivot[0] + ry - base[0], pivot[1] + rz - base[1]
+    return math.degrees(math.atan2(-dy, dz)), math.hypot(dy, dz)
+
+
+def add_cylinder(parent, name, x, base, ref, pivot, arm):
+    ang, dist = cyl_aim(base, ref, pivot, 0.0)
+    body_n = parent.add(Node(name + "Body", t=(x, base[0], base[1]), r=(ang, 0, 0)))
+    body_n.add(Node(name + "BodyVis", "Shape", mesh=bl(BL_NAME[name] + "Body"), attrs=SH))
+    rod_n = body_n.add(Node(name + "Rod", t=(0, 0, dist)))
+    rod_n.add(Node(name + "RodVis", "Shape", mesh=bl(BL_NAME[name] + "Rod"), attrs=SH))
+    CYLINDERS[name] = (body_n, rod_n, base, ref, pivot, arm)
+
+
+BL_NAME = {"liftCylLeft": "liftCyl", "liftCylRight": "liftCyl", "knuckleCyl": "knuckleCyl"}
+add_cylinder(crane_rot, "liftCylLeft", LIFT_X, LIFT_BASE, LIFT_REF, ARM1_PIVOT, "craneArm1")
+add_cylinder(crane_rot, "liftCylRight", -LIFT_X, LIFT_BASE, LIFT_REF, ARM1_PIVOT, "craneArm1")
+arm1.add(Node("liftCylLeftRef", t=(LIFT_X, *LIFT_REF)))
+arm1.add(Node("liftCylRightRef", t=(-LIFT_X, *LIFT_REF)))
+add_cylinder(arm1, "knuckleCyl", 0.0, KNUCKLE_BASE, KNUCKLE_REF, ARM2_PIVOT, "craneArm2")
+arm2.add(Node("knuckleCylRef", t=(0.0, *KNUCKLE_REF)))
 
 
 # ================================================================ i3d schreiben
@@ -624,6 +642,16 @@ collect(root, "0>", nodes)
 
 # Startstellung der beweglichen Teile (= startRot in der XML), nur fuer das Shop-Bild
 PREVIEW_POSE = {"craneArm1": (40, 0, 0), "craneArm2": (-130, 0, 0), "rearBlade": (30, 0, 0)}
+# Zylinder fuer das Vorschaubild auf die Startstellung ausrichten (im Spiel macht das cylindered selbst)
+PREVIEW_ABS = {}
+for _name, (_b, _r, _base, _ref, _piv, _arm) in CYLINDERS.items():
+    _ang, _dist = cyl_aim(_base, _ref, _piv, PREVIEW_POSE[_arm][0])
+    PREVIEW_ABS[_b.name] = (_b.t, (_ang, 0, 0))
+    PREVIEW_ABS[_r.name] = ((0, 0, _dist), (0, 0, 0))
+    for _deg in range(-15 if _arm == "craneArm1" else -140, (75 if _arm == "craneArm1" else 0) + 1, 5):
+        _d = cyl_aim(_base, _ref, _piv, _deg)[1]
+        _bl, _rl = (0.72, 0.55) if _arm == "craneArm1" else (1.18, 0.95)
+        assert _d - _rl > 0.05 and _d - _rl < _bl - 0.02 and _d > _bl * 0.98, (_name, _deg, _d)
 
 shapes_xml = []
 scene_lines = []
@@ -642,8 +670,9 @@ def write_node(node, indent, world_t, world_m):
     if any(abs(c) > 1e-9 for c in node.r):
         attrs += f' rotation="{fmt(node.r)}"'
     # Weltmatrix fuer Vorschau (i3d: Rotation X, dann Y, dann Z)
-    lm = rot_matrix(*add(node.r, PREVIEW_POSE.get(node.name, (0, 0, 0))))
-    wt = add(world_t, apply(world_m, node.t))
+    pt, pr = PREVIEW_ABS.get(node.name, (node.t, add(node.r, PREVIEW_POSE.get(node.name, (0, 0, 0)))))
+    lm = rot_matrix(*pr)
+    wt = add(world_t, apply(world_m, pt))
     wm = [[sum(world_m[i][k] * lm[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
 
     if node.kind == "Shape":
@@ -775,9 +804,9 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
         <typeDesc>$l10n_typeDesc_tractor</typeDesc>
         <filename>{BASENAME}.i3d</filename>
         <sounds filename="$data/vehicles/claas/arion400/sounds/arion400.xml" volumeFactor="0.9"/>
-        <size width="2.6" length="5.4" height="3.2" lengthOffset="-0.1"/>
+        <size width="2.3" length="5.2" height="3.1" lengthOffset="-0.1"/>
         <components>
-            <component centerOfMass="0 0.95 -0.25" solverIterationCount="30" mass="6400"/>
+            <component centerOfMass="0 0.95 -0.15" solverIterationCount="30" mass="6400"/>
         </components>
         <schemaOverlay attacherJointPosition="0 0" name="VEHICLE"/>
         <mapHotspot type="TRACTOR"/>
@@ -792,7 +821,7 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
             </wheelConfiguration>
         </wheelConfigurations>
         <ackermannSteeringConfigurations>
-            <ackermannSteering rotSpeed="45" rotMax="38" rotCenterWheel1="3" rotCenterWheel2="4"/>
+            <ackermannSteering rotSpeed="40" rotMax="30" rotCenterWheel1="3" rotCenterWheel2="4"/>
         </ackermannSteeringConfigurations>
     </wheels>
 
@@ -908,10 +937,13 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
             <movingTool node="craneArm1" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM2" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
                 <rotation rotSpeed="18" rotAcceleration="60" rotMin="-15" rotMax="75" rotationAxis="1" startRot="40"/>
+                <dependentPart node="liftCylLeftBody"/>
+                <dependentPart node="liftCylRightBody"/>
             </movingTool>
             <movingTool node="craneArm2" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
-                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-160" rotMax="0" rotationAxis="1" startRot="-130"/>
+                <rotation rotSpeed="22" rotAcceleration="60" rotMin="-140" rotMax="0" rotationAxis="1" startRot="-130"/>
+                <dependentPart node="knuckleCylBody"/>
             </movingTool>
             <movingTool node="craneRotator" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_TOOL2" invertAxis="true" mouseSpeedFactor="0.3" iconName="GRABBER_ROTATE_Y"/>
@@ -931,6 +963,18 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
                 <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
             </movingTool>
         </movingTools>
+        <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->
+        <movingParts>
+            <movingPart node="liftCylLeftBody" referenceFrame="craneRotY" referencePoint="liftCylLeftRef">
+                <translatingPart node="liftCylLeftRod"/>
+            </movingPart>
+            <movingPart node="liftCylRightBody" referenceFrame="craneRotY" referencePoint="liftCylRightRef">
+                <translatingPart node="liftCylRightRod"/>
+            </movingPart>
+            <movingPart node="knuckleCylBody" referenceFrame="craneArm1" referencePoint="knuckleCylRef">
+                <translatingPart node="knuckleCylRod"/>
+            </movingPart>
+        </movingParts>
     </cylindered>
 
     <fillUnit>

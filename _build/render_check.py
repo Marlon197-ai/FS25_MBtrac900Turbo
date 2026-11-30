@@ -107,3 +107,6 @@ render((2.6, 2.2, -0.2), (0, 1.75, -0.15), 60, "check_kabine_schnitt.png", clip_
 # Nahaufnahme Vorderrad links und Haube
 render((2.6, 1.3, 2.9), (0.9, 0.8, 1.3), 40, "check_rad.png")
 render((-3.2, 2.6, 4.8), (0, 1.5, 0.6), 40, "check_aussen_rechts.png")
+# Heck mit Kran und Rueckeschild, Seitenansicht
+render((3.5, 2.6, -6.0), (0, 1.6, -1.4), 45, "check_heck.png")
+render((7.5, 1.6, 0.0), (0, 1.5, -0.4), 45, "check_seite.png")
