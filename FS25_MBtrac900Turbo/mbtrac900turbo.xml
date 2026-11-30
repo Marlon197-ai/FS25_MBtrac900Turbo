@@ -193,7 +193,7 @@
             <!-- Rueckeschild -->
             <movingTool node="rearBlade" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
-                <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
+                <translation transSpeed="0.25" transAcceleration="1" transMin="0" transMax="0.45" translationAxis="2" startTrans="0.4"/>
             </movingTool>
         </movingTools>
         <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->
@@ -270,6 +270,8 @@
         <i3dMapping id="rearBlade" node="0>31"/>
         <i3dMapping id="rearBladeVis" node="0>31|0"/>
         <i3dMapping id="collisionRearBlade" node="0>31|1"/>
+        <i3dMapping id="collisionRearBladeShelf" node="0>31|2"/>
+        <i3dMapping id="collisionWinch" node="0>31|3"/>
         <i3dMapping id="craneRotY" node="0>32"/>
         <i3dMapping id="craneColumnVis" node="0>32|0"/>
         <i3dMapping id="craneArm1" node="0>32|1"/>

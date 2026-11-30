@@ -28,7 +28,8 @@ MATERIALS = {
     "yellow":   ((0.66, 0.76, 0.24), (0.45, 0.0, 0.0)),      # Hellgelbgruen (Kabine, Haube, Felgen)
     "olive":    ((0.27, 0.31, 0.18), (0.35, 0.0, 0.0)),
     "oliveDark": ((0.16, 0.19, 0.11), (0.25, 0.0, 0.0)),
-    "red":      ((0.78, 0.22, 0.06), (0.45, 0.0, 0.0)),      # Orange-Rot (Kran, Kaefig, Plattform)
+    "red":      ((0.60, 0.04, 0.03), (0.45, 0.0, 0.0)),      # Rot (Kran, Kaefig, Plattform, Schild; Nutzerwunsch)
+    "rim":      ((0.60, 0.04, 0.03), (0.45, 0.0, 0.0)),      # Felgen, Standard rot (spaeter Shop-Farbwahl)
     "steel":    ((0.24, 0.19, 0.15), (0.30, 0.3, 0.0)),      # dunkler, angerosteter Stahl (Rueckeschild)
     "black":    ((0.05, 0.05, 0.05), (0.30, 0.0, 0.0)),
     "tire":     ((0.025, 0.025, 0.025), (0.15, 0.0, 0.0)),
@@ -546,8 +547,8 @@ for i, p in enumerate([(0, 3.05, 0.0), (0, 1.8, 2.1), (0, 1.8, -2.1)]):
 
 # ---------------- Licht-Anbaupunkte (Basisspiel-Leuchten)
 for s, side in ((1, "left"), (-1, "right")):
-    root.add(Node(f"frontLight_{side}", t=(s * 0.30, 1.45, 2.07)))
-    root.add(Node(f"rearLight_{side}", t=(s * 0.50, DECK_Y - 0.10, -2.02), r=(0, 180, 0)))
+    root.add(Node(f"frontLight_{side}", t=(s * 0.30, 1.45, 1.99)))   # Front 8 cm gekuerzt
+    root.add(Node(f"rearLight_{side}", t=(s * 0.95, 1.60, -0.90), r=(0, 180, 0)))   # hintere Kaefigpfosten
     root.add(Node(f"workLightFront_{side}", t=(s * 0.20, 2.92, 0.64)))
     root.add(Node(f"workLightBack_{side}", t=(s * 0.20, 2.92, -0.64), r=(0, 180, 0)))
 root.add(Node("beaconLight", t=(0.55, 2.90, -0.30)))
@@ -565,9 +566,12 @@ root.add(Node("ptoBack", t=(0, 0.62, -2.15), r=(0, 180, 0)))
 # ---------------- Rueckeschild hinten (beweglich)
 blade_m = Mesh()
 blade_m.add_part(BLENDER["rearBlade"])
-blade = root.add(Node("rearBlade", t=(0, 0.95, -1.95)))
+BLADE_Z = -2.25          # Platte des Rueckeschilds (Welt-Z), MIT blender_model.py ABGLEICHEN
+blade = root.add(Node("rearBlade", t=(0, 0.95, BLADE_Z)))
 blade.add(Node("rearBladeVis", "Shape", mesh=blade_m, attrs={"castsShadows": "true", "receiveShadows": "true"}))
-blade.add(collision_node("collisionRearBlade", (0, -0.50, -0.62), (2.05, 0.82, 0.12)))
+blade.add(collision_node("collisionRearBlade", (0, -0.50, 0.02), (2.05, 0.80, 0.12)))
+blade.add(collision_node("collisionRearBladeShelf", (0, -0.885, -0.22), (2.05, 0.04, 0.44)))
+blade.add(collision_node("collisionWinch", (0, 0.14, 0.135), (1.74, 0.52, 0.27)))
 
 # ---------------- Forstkran hinten (beweglich)
 crane_rot = root.add(Node("craneRotY", t=(0, DECK_Y + 0.30, -1.55)))
@@ -641,9 +645,9 @@ nodes = []
 collect(root, "0>", nodes)
 
 # Startstellung der beweglichen Teile (= startRot in der XML), nur fuer das Shop-Bild
-PREVIEW_POSE = {"craneArm1": (40, 0, 0), "craneArm2": (-130, 0, 0), "rearBlade": (30, 0, 0)}
+PREVIEW_POSE = {"craneArm1": (40, 0, 0), "craneArm2": (-130, 0, 0), }
 # Zylinder fuer das Vorschaubild auf die Startstellung ausrichten (im Spiel macht das cylindered selbst)
-PREVIEW_ABS = {}
+PREVIEW_ABS = {"rearBlade": ((0, 0.95 + 0.40, BLADE_Z), (0, 0, 0))}   # Schild angehoben (startTrans)
 for _name, (_b, _r, _base, _ref, _piv, _arm) in CYLINDERS.items():
     _ang, _dist = cyl_aim(_base, _ref, _piv, PREVIEW_POSE[_arm][0])
     PREVIEW_ABS[_b.name] = (_b.t, (_ang, 0, 0))
@@ -652,6 +656,96 @@ for _name, (_b, _r, _base, _ref, _piv, _arm) in CYLINDERS.items():
         _d = cyl_aim(_base, _ref, _piv, _deg)[1]
         _bl, _rl = (0.72, 0.55) if _arm == "craneArm1" else (1.18, 0.95)
         assert _d - _rl > 0.05 and _d - _rl < _bl - 0.02 and _d > _bl * 0.98, (_name, _deg, _d)
+
+# ================================================================ Texturen backen (bake_textures.py)
+# Jedes sichtbare Teil bekommt UVs und eine eigene Farbtextur (Materialfarbe x Ambient Occlusion + Schmutz).
+# Cache-Schluessel = Hash aus Geometrie, Farben und Back-Skript: nur Geaendertes wird neu gebacken.
+# Glas bleibt eigenes Material ohne Textur. Glanz/Metall bleiben je Material (specularColor).
+import hashlib
+import shutil
+import subprocess
+
+BAKE_SRC = os.path.join(BUILD_DIR, "bake_textures.py")
+BAKE_CACHE = os.path.join(BUILD_DIR, "bake_cache")
+TEXTURE_TOOL = os.environ.get("GIANTS_TEXTURE_TOOL",
+                              r"C:\Program Files\GIANTS Software\GIANTS_Editor_10.0.14\tools\textureTool.exe")
+NO_BAKE = {"glass"}
+_bake_salt = open(BAKE_SRC, "rb").read() + json.dumps(MATERIALS, sort_keys=True).encode()
+
+
+def shape_key(mesh):
+    blob = json.dumps({m: mesh.parts[m] for m in sorted(mesh.parts)}, sort_keys=True).encode()
+    return hashlib.sha1(blob + _bake_salt).hexdigest()[:16]
+
+
+BAKE_KEY = {}        # Knotenname -> Schluessel
+_todo = {}
+for _n, _p in nodes:
+    if _n.kind != "Shape" or _n.attrs.get("nonRenderable") == "true":
+        continue
+    _k = shape_key(_n.mesh)
+    BAKE_KEY[_n.name] = _k
+    if not (os.path.exists(os.path.join(BAKE_CACHE, _k + ".json"))
+            and os.path.exists(os.path.join(BAKE_CACHE, _k + "_diffuse.dds"))):
+        _todo[_k] = {"name": _n.name, "parts": _n.mesh.parts}
+if _todo:
+    os.makedirs(BAKE_CACHE, exist_ok=True)
+    _inp = os.path.join(BAKE_CACHE, "_bake_input.json")
+    with open(_inp, "w", encoding="utf-8") as f:
+        json.dump({"materials": {k: v[0] for k, v in MATERIALS.items()}, "no_bake": sorted(NO_BAKE),
+                   "shapes": _todo}, f)
+    print(f"Backe {len(_todo)} Teil(e) in Blender ...", flush=True)
+    r = subprocess.run([BLENDER_EXE, "--background", "--factory-startup", "--python", BAKE_SRC, "--", _inp,
+                        BAKE_CACHE], capture_output=True, text=True)
+    if "BAKE_OK" not in r.stdout:
+        sys.exit("Backen fehlgeschlagen:\n" + r.stdout[-4000:] + r.stderr[-3000:])
+    os.remove(_inp)
+    _pngs = [os.path.join(BAKE_CACHE, k + "_diffuse.png") for k in _todo
+             if os.path.exists(os.path.join(BAKE_CACHE, k + "_diffuse.png"))]
+    if _pngs:
+        # textureTool beendete sich beim ersten Lauf (17 Dateien) nach getaner Arbeit nicht -> leere Eingabe
+        # und Zeitlimit; entscheidend ist danach nur, ob alle DDS-Dateien da sind.
+        try:
+            subprocess.run([TEXTURE_TOOL] + _pngs, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                           timeout=60 + 15 * len(_pngs))
+        except subprocess.TimeoutExpired:
+            print("textureTool: Zeitlimit erreicht, pruefe DDS-Dateien ...", flush=True)
+    for _png in _pngs:
+        if not os.path.exists(_png[:-4] + ".dds"):
+            sys.exit("textureTool hat keine DDS erzeugt: " + _png)
+
+BAKED = {}           # Knotenname -> (Schluessel, Teile mit UVs, Texturgroesse)
+for _name, _k in BAKE_KEY.items():
+    with open(os.path.join(BAKE_CACHE, _k + ".json"), encoding="utf-8") as f:
+        _d = json.load(f)
+    BAKED[_name] = (_k, _d["parts"], _d["size"])
+
+# Texturen in den Mod kopieren (nur benutzte), alte entfernen
+TEX_OUT = os.path.join(OUT, "textures")
+os.makedirs(TEX_OUT, exist_ok=True)
+_used = {k for k, _, size in BAKED.values() if size}
+for _f in os.listdir(TEX_OUT):
+    if _f.split("_")[0] not in _used:
+        os.remove(os.path.join(TEX_OUT, _f))
+for _k in _used:
+    _dst = os.path.join(TEX_OUT, _k + "_diffuse.dds")
+    if not os.path.exists(_dst):
+        shutil.copyfile(os.path.join(BAKE_CACHE, _k + "_diffuse.dds"), _dst)
+
+# Materialien je (Textur, Grundmaterial); Datei-IDs je Textur
+FILE_IDS = {k: i + 1 for i, k in enumerate(sorted(_used))}
+TEX_MAT_IDS = {}     # (Schluessel, Grundmaterial) -> materialId
+_next_mat = [len(MATERIALS) + 1]
+
+
+def material_id(key, mat, size):
+    if not size or mat in NO_BAKE:
+        return MAT_IDS[mat]
+    if (key, mat) not in TEX_MAT_IDS:
+        TEX_MAT_IDS[(key, mat)] = _next_mat[0]
+        _next_mat[0] += 1
+    return TEX_MAT_IDS[(key, mat)]
+
 
 shapes_xml = []
 scene_lines = []
@@ -678,10 +772,11 @@ def write_node(node, indent, world_t, world_m):
     if node.kind == "Shape":
         shape_counter[0] += 1
         sid = shape_counter[0]
-        mats = list(node.mesh.parts.keys())
+        bkey, mesh_parts, tex_size = BAKED.get(node.name, (None, node.mesh.parts, 0))
+        mats = list(mesh_parts.keys())
         verts, tris, subsets = [], [], []
         for mat in mats:
-            part = node.mesh.parts[mat]
+            part = mesh_parts[mat]
             fv, fi = len(verts), len(tris) * 3
             verts.extend(part["v"])
             tris.extend((a + fv, b + fv, c + fv) for a, b, c in part["t"])
@@ -701,17 +796,21 @@ def write_node(node, indent, world_t, world_m):
         lines.append("      </Subsets>")
         lines.append("    </IndexedTriangleSet>")
         shapes_xml.extend(lines)
-        mat_ids = " ".join(str(MAT_IDS[m]) for m in mats)
+        mat_ids = " ".join(str(material_id(bkey, m, tex_size)) for m in mats)
         attrs += f' shapeId="{sid}" materialIds="{mat_ids}"'
         for k, v in node.attrs.items():
             attrs += f' {k}="{v}"'
         tag = "Shape"
         if node.attrs.get("nonRenderable") != "true":
             for mat in mats:
-                part = node.mesh.parts[mat]
+                part = mesh_parts[mat]
                 pv = [add(wt, apply(wm, p)) for p, _, _ in part["v"]]
-                preview.append({"name": f"{node.name}_{mat}", "mat": mat,
-                                "v": [[round(c, 4) for c in p] for p in pv], "t": part["t"]})
+                entry = {"name": f"{node.name}_{mat}", "mat": mat,
+                         "v": [[round(c, 4) for c in p] for p in pv], "t": part["t"]}
+                if tex_size and mat not in NO_BAKE:
+                    entry["uv"] = [uv for _, _, uv in part["v"]]
+                    entry["tex"] = os.path.join(BAKE_CACHE, bkey + "_diffuse.png")
+                preview.append(entry)
     elif node.kind == "Camera":
         tag = "Camera"
         for k, v in node.attrs.items():
@@ -739,13 +838,23 @@ for name, (col, spec) in MATERIALS.items():
     mat_lines.append(f'    <Material name="{name}_mat" materialId="{MAT_IDS[name]}" '
                      f'diffuseColor="{fmt(col)} {fmt((alpha if alpha is not None else 1,))}" '
                      f'specularColor="{fmt(spec)}"{extra}/>')
+# Texturierte Materialien: Farbe kommt aus der Textur, Glanz/Metall aus dem Grundmaterial.
+# <Texture fileId> im GIANTS Editor 10.0.14 geprueft (getMaterialDiffuseMapFilename, 2026-11-30).
+for (key, name), mid in sorted(TEX_MAT_IDS.items(), key=lambda kv: kv[1]):
+    mat_lines.append(f'    <Material name="{key}_{name}_mat" materialId="{mid}" diffuseColor="1 1 1 1" '
+                     f'specularColor="{fmt(MATERIALS[name][1])}">')
+    mat_lines.append(f'      <Texture fileId="{FILE_IDS[key]}"/>')
+    mat_lines.append('    </Material>')
+file_lines = [f'    <File fileId="{fid}" filename="textures/{key}_diffuse.dds"/>' for key, fid in FILE_IDS.items()]
 
 i3d = f"""<?xml version="1.0" encoding="iso-8859-1"?>
 <i3D name="{BASENAME}" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
   <Asset>
     <Export program="build_mbtrac.py" version="1.0"/>
   </Asset>
-  <Files/>
+  <Files>
+{chr(10).join(file_lines)}
+  </Files>
   <Materials>
 {chr(10).join(mat_lines)}
   </Materials>
@@ -960,7 +1069,7 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
             <!-- Rueckeschild -->
             <movingTool node="rearBlade" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
-                <rotation rotSpeed="20" rotAcceleration="60" rotMin="0" rotMax="35" rotationAxis="1" startRot="30"/>
+                <translation transSpeed="0.25" transAcceleration="1" transMin="0" transMax="0.45" translationAxis="2" startTrans="0.4"/>
             </movingTool>
         </movingTools>
         <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->

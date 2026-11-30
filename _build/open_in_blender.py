@@ -44,25 +44,46 @@ for obj in data["objects"]:
 
 coll = bpy.data.collections.new("MBtrac900turbo")
 scene.collection.children.link(coll)
+tex_mats = {}
+
+
+def textured(mname, path):
+    """Material mit gebackener Textur (Farbe aus dem Bild, Glanz/Metall wie das Grundmaterial)."""
+    key = (mname, path)
+    if key not in tex_mats:
+        m = mats[mname].copy()
+        m.name = mname + "_tex"
+        nt = m.node_tree
+        img = nt.nodes.new("ShaderNodeTexImage")
+        img.image = bpy.data.images.load(path, check_existing=True)
+        nt.links.new(img.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+        tex_mats[key] = m
+    return tex_mats[key]
+
+
 for base, objs in groups.items():
     bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
     mat_list = []
     for o in objs:
         mi = len(mat_list)
-        mat_list.append(o["mat"])
+        mat_list.append(textured(o["mat"], o["tex"]) if "tex" in o else mats[o["mat"]])
         vs = [bm.verts.new((p[0], -p[2], p[1])) for p in o["v"]]   # GIANTS -> Blender
         for a, b, c in o["t"]:
             try:
                 f = bm.faces.new((vs[a], vs[b], vs[c]))
                 f.material_index = mi
             except ValueError:
-                pass   # doppelte Flaeche
+                continue   # doppelte Flaeche
+            if "uv" in o:
+                for loop, vi in zip(f.loops, (a, b, c)):
+                    loop[uv_layer].uv = o["uv"][vi]
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     me = bpy.data.meshes.new(base)
     bm.to_mesh(me)
     bm.free()
-    for mname in mat_list:
-        me.materials.append(mats[mname])
+    for m in mat_list:
+        me.materials.append(m)
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(35))
     ob = bpy.data.objects.new(base, me)

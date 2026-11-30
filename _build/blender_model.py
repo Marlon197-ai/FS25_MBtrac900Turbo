@@ -279,7 +279,7 @@ for side in (1, -1):
     for i in range(N_LUG):
         a = 2 * math.pi * (i + (0.5 if side < 0 else 0)) / N_LUG
         loc = bmesh.ops.create_cube(bm, size=1.0)["verts"]
-        tilt = math.radians(32) * side
+        tilt = -math.radians(32) * side   # V-Spitze oben in Fahrtrichtung (+Z), Nutzerhinweis
         for v in loc:
             lx, ly, lz = v.co.x * 0.23, v.co.y * 0.048, v.co.z * 0.105
             lx, lz = lx * math.cos(tilt) - lz * math.sin(tilt), lx * math.sin(tilt) + lz * math.cos(tilt)
@@ -289,11 +289,11 @@ for side in (1, -1):
             v.co = g2b((lx, gy, gz))
 lugs = new_obj("wheel", "lugs", bm, ["tire"])
 add_bevel(lugs, 0.012, 2)
-# Felge gelbgruen (wie Kabine laut Foto)
-lathe("wheel", "rimBarrel", "yellow",
+# Felge rot (eigenes Material "rim", spaeter im Shop umfaerbbar)
+lathe("wheel", "rimBarrel", "rim",
       [(0.205, 0.372), (0.190, 0.372), (0.180, 0.338), (-0.180, 0.338), (-0.190, 0.372), (-0.205, 0.372),
        (-0.205, 0.312), (0.205, 0.312)], steps=56, sharp_angle=40)
-lathe("wheel", "rimDisc", "yellow",
+lathe("wheel", "rimDisc", "rim",
       [(0.040, 0.318), (0.064, 0.318), (0.098, 0.220), (0.105, 0.135), (0.082, 0.135), (0.075, 0.220),
        (0.042, 0.318)], steps=56, sharp_angle=40)
 lathe("wheel", "hub", "black",
@@ -309,7 +309,7 @@ nut_ring("hub", "hubBolts", "galv", -0.105, 0.18, 10, r_nut=0.011, depth=0.02)
 
 # ================================================================== KAROSSERIE AUSSEN
 # Motorhaube gelbgruen, schmal (Foto: deutlich schmaler als die Kabine), runde Kanten
-HOOD_X, HOOD_Y0, HOOD_Y1, HOOD_Z0, HOOD_Z1 = 0.45, 1.00, 1.62, CAB_ZF, 2.00
+HOOD_X, HOOD_Y0, HOOD_Y1, HOOD_Z0, HOOD_Z1 = 0.45, 1.00, 1.62, CAB_ZF, 1.92   # Laenge 4,15 m (Wikibooks)
 rbox("body", "hood", "yellow", (0, (HOOD_Y0 + HOOD_Y1) / 2, (HOOD_Z0 + HOOD_Z1) / 2),
      (2 * HOOD_X, HOOD_Y1 - HOOD_Y0, HOOD_Z1 - HOOD_Z0), bevel=0.06, segments=4)
 for s_ in (1, -1):        # Fugen der Haubenklappe (duenne Linien oben)
@@ -317,7 +317,7 @@ for s_ in (1, -1):        # Fugen der Haubenklappe (duenne Linien oben)
 rbox("body", "hoodSeamFront", "black", (0, HOOD_Y1 + 0.001, 1.94), (2 * HOOD_X - 0.18, 0.006, 0.008))
 for s in (1, -1):                                   # Lueftungsschlitze seitlich
     for i in range(5):
-        rbox("body", f"louver{s}{i}", "black", (s * (HOOD_X + 0.002), 1.42, 1.60 + i * 0.07), (0.012, 0.14, 0.03),
+        rbox("body", f"louver{s}{i}", "black", (s * (HOOD_X + 0.002), 1.42, 1.52 + i * 0.07), (0.012, 0.14, 0.03),
              bevel=0.004, segments=1)
 # Kuehlergrill mit Schutzgitter (orange) vorne
 rbox("body", "grilleFrame", "black", (0, 1.30, HOOD_Z1 + 0.01), (0.74, 0.50, 0.03), bevel=0.01)
@@ -328,7 +328,7 @@ for s in (1, -1):    # Halter des Schutzgitters
 for i in range(6):
     rbox("body", f"grilleV{i}", "red", (-0.35 + i * 0.14, 1.30, HOOD_Z1 + 0.09), (0.022, 0.52, 0.022))
 # Frontgewicht / Stossfaenger
-rbox("body", "bumper", "black", (0, 0.78, 2.12), (0.90, 0.34, 0.26), bevel=0.03)
+rbox("body", "bumper", "black", (0, 0.78, HOOD_Z1 + 0.12), (0.90, 0.34, 0.26), bevel=0.03)
 # Rahmen und Antriebsblock (unter Haube und Kabine)
 rbox("body", "frame", "black", (0, 0.95, 0.30), (0.62, 0.26, 3.70), bevel=0.02)
 rbox("body", "engineBlock", "black", (0, 0.82, 0.20), (0.50, 0.30, 1.60), bevel=0.04)
@@ -402,25 +402,47 @@ for s in (1, -1):
     gcyl("body", f"cageStay{s}", "red", (s * CAGE_X, CAGE_TOP - 0.02, 0.0), (s * 0.86, CAB_ROOF + 0.05, 0.0), 0.02, 10)
 
 # ================================================================== AUSPUFF, LUFTFILTER, SPIEGEL, LEUCHTEN
-# Auspuff vorne links zwischen Kaefigpfosten und Kabine (Foto), endet unter dem Kaefigrahmen
-EX = (0.66, CAB_ZF + 0.10)
-tube("body", "exhaustPipe", "galv", [(0.40, 1.50, 1.05), (EX[0], 1.50, EX[1] + 0.05), (EX[0], 2.70, EX[1])], 0.055, 0.10)
-gcyl("body", "exhaustShield", "black", (EX[0], 1.95, EX[1]), (EX[0], 2.45, EX[1]), 0.07, 18)   # Hitzeschutz
-gcyl("body", "exhaustTip", "galv", (EX[0], 2.70, EX[1]), (EX[0], 2.82, EX[1] - 0.04), 0.055, 16)
-rbox("body", "exhaustFlap", "black", (EX[0], 2.835, EX[1] - 0.04), (0.13, 0.008, 0.13), rot=(15, 0, 0))
-for y in (1.80, 2.55):
-    rbox("body", f"exhaustClamp{y}", "black", ((EX[0] + CAB_X) / 2, y, EX[1] - 0.03), (CAB_X - EX[0] + 0.02, 0.03, 0.03))
-# Luftfilter vorne rechts: Ansaugrohr hoch, Zyklon-Vorabscheider oben (Position GESCHAETZT, nicht auf den Fotos)
-AF = (-0.66, CAB_ZF + 0.10)
-gcyl("body", "airFilterCan", "black", (-0.40, 1.45, 1.20), (-0.40, 1.45, 0.82), 0.12, 20, bevel=0.01)
-tube("body", "airIntake", "black", [(-0.40, 1.45, 0.82), (AF[0], 1.45, AF[1]), (AF[0], 2.45, AF[1])], 0.05, 0.10)
-lathe("body", "preCleaner", "black", [(0.0, 0.0), (0.0, 0.07), (0.05, 0.095), (0.14, 0.095), (0.17, 0.06), (0.17, 0.0)],
-      steps=24)   # liegt auf der X-Achse -> unten umgelegt
+# Auspuff und Luftfilter mittig auf der Motorhaube (Wunsch Nutzer, Foto 2: Auspuff senkrecht auf der Haube)
+EX_Z, AF_Z = 1.62, 1.08
+gcyl("body", "exhaustFlange", "black", (0, HOOD_Y1 - 0.01, EX_Z), (0, HOOD_Y1 + 0.03, EX_Z), 0.09, 20, bevel=0.005)
+gcyl("body", "exhaustPipe", "galv", (0, HOOD_Y1, EX_Z), (0, 2.62, EX_Z), 0.055, 18)
+gcyl("body", "exhaustShield", "black", (0, 1.85, EX_Z), (0, 2.40, EX_Z), 0.072, 20, bevel=0.004)   # Hitzeschutz
+for y in (1.92, 2.10, 2.28):
+    rbox("body", f"shieldSlot{y}", "galv", (0, y, EX_Z + 0.071), (0.07, 0.012, 0.006))
+tube("body", "exhaustTip", "galv", [(0, 2.60, EX_Z), (0, 2.72, EX_Z), (0, 2.78, EX_Z - 0.06)], 0.055, 0.07)
+rbox("body", "exhaustFlap", "black", (0, 2.80, EX_Z - 0.10), (0.13, 0.008, 0.13), rot=(-30, 0, 0))
+gcyl("body", "airFlange", "black", (0, HOOD_Y1 - 0.01, AF_Z), (0, HOOD_Y1 + 0.03, AF_Z), 0.085, 20, bevel=0.005)
+gcyl("body", "airIntake", "black", (0, HOOD_Y1, AF_Z), (0, 2.30, AF_Z), 0.055, 18)
+gcyl("body", "airHoseClamp", "galv", (0, 1.80, AF_Z), (0, 1.83, AF_Z), 0.06, 18)
+lathe("body", "preCleaner", "black", [(0.0, 0.0), (0.0, 0.06), (0.05, 0.095), (0.15, 0.095), (0.18, 0.06), (0.18, 0.0)],
+      steps=24)   # liegt auf der X-Achse -> unten senkrecht gestellt
 pc = PARTS["body"][-1]
-pc.rotation_euler = (0, 0, 0)
-pc.matrix_world = Matrix.Translation(g2b((AF[0], 2.45, AF[1]))) @ Matrix.Rotation(math.radians(-90), 4, "Y")
-for y in (1.95, 2.30):
-    rbox("body", f"airClamp{y}", "black", ((AF[0] - CAB_X) / 2, y, AF[1] - 0.03), (CAB_X + AF[0] + 0.02, 0.03, 0.03))
+pc.matrix_world = Matrix.Translation(g2b((0, 2.28, AF_Z))) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+lathe("body", "preCleanerBowl", "galv", [(0.0, 0.0), (0.0, 0.08), (0.06, 0.08), (0.06, 0.0)], steps=24)
+pcb = PARTS["body"][-1]
+pcb.matrix_world = Matrix.Translation(g2b((0, 2.46, AF_Z))) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+
+# Griffe: Tuergriffe (Hebel auf Grundplatte), Haltegriffe neben den Tueren, Griffe an Haube und Kuehler
+DOOR_Z, DOOR_Y = 0.50, 1.82            # Lage wie der Tuerbeschlag in build_mbtrac.py
+for s in (1, -1):
+    rbox("body", f"doorHandlePlate{s}", "black", (s * (CAB_X + 0.012), DOOR_Y, DOOR_Z), (0.012, 0.07, 0.16), bevel=0.004)
+    tube("body", f"doorHandle{s}", "galv", [(s * (CAB_X + 0.015), DOOR_Y, DOOR_Z + 0.06),
+                                            (s * (CAB_X + 0.05), DOOR_Y, DOOR_Z + 0.04),
+                                            (s * (CAB_X + 0.05), DOOR_Y, DOOR_Z - 0.09)], 0.011, 0.025)
+    gcyl("body", f"doorLock{s}", "galv", (s * (CAB_X + 0.01), DOOR_Y - 0.06, DOOR_Z + 0.05),
+         (s * (CAB_X + 0.025), DOOR_Y - 0.06, DOOR_Z + 0.05), 0.016, 12)
+    for z in (CAB_ZF - 0.10, CAB_ZR + 0.10):   # senkrechte Haltegriffe an den Kabinenecken
+        tube("body", f"grabHandle{s}{z}", "black", [(s * (CAB_X + 0.01), 1.30, z), (s * (CAB_X + 0.07), 1.33, z),
+                                                    (s * (CAB_X + 0.07), 1.82, z), (s * (CAB_X + 0.01), 1.85, z)],
+             0.016, 0.04)
+    # Haubengriff seitlich vorne (zum Oeffnen der Haube)
+    tube("body", f"hoodHandle{s}", "black", [(s * (HOOD_X + 0.005), 1.50, 1.82 - 0.08), (s * (HOOD_X + 0.05), 1.50, 1.80 - 0.08),
+                                             (s * (HOOD_X + 0.05), 1.50, 1.62 - 0.08), (s * (HOOD_X + 0.005), 1.50, 1.60 - 0.08)],
+         0.013, 0.03)
+# Kuehlergriff oben am Grill (Buegel quer)
+tube("body", "grilleHandle", "black", [(0.22, HOOD_Y1 - 0.06, HOOD_Z1 + 0.10), (0.20, HOOD_Y1 - 0.06, HOOD_Z1 + 0.17),
+                                       (-0.20, HOOD_Y1 - 0.06, HOOD_Z1 + 0.17), (-0.22, HOOD_Y1 - 0.06, HOOD_Z1 + 0.10)],
+     0.014, 0.04)
 # Spiegel: Rohrausleger von der vorderen Kabinenecke, schwarzes Gehaeuse, Glas
 for s in (1, -1):
     tube("body", f"mirrorArm{s}", "black", [(s * 0.86, 2.30, CAB_ZF - 0.05), (s * 1.02, 2.40, CAB_ZF - 0.02),
@@ -434,9 +456,12 @@ for s in (1, -1):
     rbox("body", f"headlightHousing{s}", "black", (s * 0.30, 1.45, HOOD_Z1 + 0.035), (0.20, 0.13, 0.05), bevel=0.015)
     rbox("body", f"headlightLens{s}", "galv", (s * 0.30, 1.45, HOOD_Z1 + 0.062), (0.17, 0.10, 0.006))
     # Rueckleuchten an der Plattform hinten
-    rbox("body", f"rearLampHousing{s}", "black", (s * 0.50, DECK_Y - 0.10, -1.985), (0.26, 0.12, 0.04), bevel=0.01)
-    rbox("body", f"rearLampRed{s}", "lightRed", (s * 0.55, DECK_Y - 0.10, -2.007), (0.12, 0.09, 0.006))
-    rbox("body", f"rearLampOrange{s}", "lightOrange", (s * 0.42, DECK_Y - 0.10, -2.007), (0.07, 0.09, 0.006))
+    # Rueckleuchten hoch an den hinteren Kaefigpfosten (Heck ist durch die Seilwinde verdeckt)
+    RL = (s * CAGE_X, 1.60, CAGE_ZR - CR - 0.035)
+    rbox("body", f"rearLampHousing{s}", "black", RL, (0.12, 0.24, 0.05), bevel=0.01)
+    rbox("body", f"rearLampRed{s}", "lightRed", (RL[0], RL[1] - 0.05, RL[2] - 0.026), (0.09, 0.10, 0.006))
+    rbox("body", f"rearLampOrange{s}", "lightOrange", (RL[0], RL[1] + 0.07, RL[2] - 0.026), (0.09, 0.07, 0.006))
+    rbox("body", f"rearLampClamp{s}", "galv", (RL[0], RL[1], CAGE_ZR), (0.11, 0.03, 0.11))
 # Arbeitsscheinwerfer auf dem Dach vorne und hinten (Foto: Dach vorne mittig)
 for z, rot in ((CAB_ZF - 0.12, 0), (CAB_ZR + 0.12, 180)):
     rbox("body", f"workLamp{z}", "black", (0, CAB_ROOF + 0.18, z), (0.18, 0.12, 0.10), bevel=0.015)
@@ -444,6 +469,36 @@ for z, rot in ((CAB_ZF - 0.12, 0), (CAB_ZR + 0.12, 180)):
          (0.15, 0.09, 0.006))
 # Rundumleuchte-Sockel
 gcyl("body", "beaconBase", "black", (0.55, CAB_ROOF + 0.12, -0.30), (0.55, CAB_ROOF + 0.16, -0.30), 0.06, 16)
+
+# ================================================================== FEINDETAILS
+# Scheibenwischer vorn (Arm + Blatt auf der Frontscheibe, Lager unten), GESCHAETZT
+WIPE_Z = CAB_ZF - 0.01
+for x0, ang in ((0.32, 25), (-0.28, 25)):
+    a = math.radians(ang)
+    top = (x0 - 0.40 * math.sin(a), CAB_BELT + 0.06 + 0.40 * math.cos(a))
+    gcyl("body", f"wiperPivot{x0}", "black", (x0, CAB_BELT + 0.06, WIPE_Z + 0.005), (x0, CAB_BELT + 0.06, WIPE_Z + 0.04),
+         0.018, 10)
+    tube("body", f"wiperArm{x0}", "black", [(x0, CAB_BELT + 0.06, WIPE_Z + 0.03), (top[0], top[1], WIPE_Z + 0.03)],
+         0.007, 0.02)
+    tube("body", f"wiperBlade{x0}", "rubber", [(top[0] + 0.20 * math.sin(a), top[1] - 0.20 * math.cos(a), WIPE_Z + 0.015),
+                                              (top[0] - 0.20 * math.sin(a), top[1] + 0.20 * math.cos(a), WIPE_Z + 0.015)],
+         0.008, 0.02)
+for s in (1, -1):
+    # Tuerscharniere an der hinteren Tuerkante
+    for y in (CAB_FLOOR + 0.25, CAB_BELT - 0.05, CAB_ROOF - 0.20):
+        gcyl("body", f"doorHinge{s}{y}", "black", (s * (CAB_X + 0.018), y - 0.05, -0.42),
+             (s * (CAB_X + 0.018), y + 0.05, -0.42), 0.016, 10)
+    # Abschlepphaken vorn am Stossfaenger
+    tube("body", f"towHook{s}", "black", [(s * 0.32, 0.86, HOOD_Z1 + 0.25), (s * 0.32, 0.86, HOOD_Z1 + 0.33),
+                                          (s * 0.32, 0.76, HOOD_Z1 + 0.35), (s * 0.32, 0.70, HOOD_Z1 + 0.30)], 0.022, 0.04)
+    # Haubenverschluss (Spannverschluss) vorn seitlich
+    rbox("body", f"hoodLatch{s}", "galv", (s * (HOOD_X + 0.008), HOOD_Y1 - 0.10, HOOD_Z1 - 0.10), (0.012, 0.08, 0.03),
+         bevel=0.003)
+# Tankdeckel aussen am linken Kasten (oben liegt der Kabinenboden auf), Verschluesse am rechten Kasten
+gcyl("body", "fuelNeck", "black", (0.85, 1.00, -0.25), (0.89, 1.00, -0.25), 0.04, 16)
+gcyl("body", "fuelCap", "black", (0.89, 1.00, -0.25), (0.915, 1.00, -0.25), 0.055, 16, bevel=0.004)
+for z in (-0.25, 0.25):
+    rbox("body", f"boxLatch{z}", "galv", (-0.855, 0.98, z), (0.012, 0.05, 0.04), bevel=0.003)
 
 # ================================================================== KRAN (je Teil im eigenen Knoten-Koordinatensystem)
 # Saeule (Knoten craneRotY, Ursprung = Oberkante Kranbock); Arm1 dreht bei y = 0.68 um X.
@@ -543,18 +598,96 @@ def hyd_cylinder(name, body_len, rod_len, r_body, r_rod):
 hyd_cylinder("liftCyl", 0.72, 0.55, 0.065, 0.032)
 hyd_cylinder("knuckleCyl", 1.18, 0.95, 0.060, 0.030)
 
-# Rueckeschild (Knoten rearBlade, Ursprung = Drehpunkt): Kasten aus dunklem Stahl (Foto: rostig)
+# Rueckeschild (Knoten rearBlade, Ursprung = Mitte der Platte auf Hoehe Drehpunkt-Knoten). Wird senkrecht
+# gehoben (Translation), bleibt also in jeder Hoehe senkrecht -> zum Poltern. Kantig nach Fotos 1 und 3:
+# senkrechte Platte mit Rahmen, flache Bodenplatte nach hinten, Schneide; Versteifungen zur Traktorseite. Rot.
+# MIT build_mbtrac.py ABGLEICHEN: BLADE_Z, BLADE_GUIDE_X, BLADE_GUIDE_Z.
+BL_W, BL_Y0, BL_Y1, SHELF_D = 2.05, -0.90, -0.12, 0.40
+BLADE_Z, BLADE_GUIDE_X, BLADE_GUIDE_Z = -2.25, 0.30, -2.06      # Welt-Z Platte, Fuehrungsrohre
+GZ = BLADE_GUIDE_Z - BLADE_Z                                     # Fuehrung im Schild-Koordinatensystem
+rbox("rearBlade", "plate", "red", (0, (BL_Y0 + BL_Y1) / 2, 0), (BL_W, BL_Y1 - BL_Y0, 0.035), bevel=0.004)
+rbox("rearBlade", "shelf", "red", (0, BL_Y0 + 0.015, -SHELF_D / 2), (BL_W, 0.03, SHELF_D), bevel=0.004)
+rbox("rearBlade", "cuttingEdge", "black", (0, BL_Y0 + 0.012, -SHELF_D - 0.06), (BL_W, 0.025, 0.12), bevel=0.003)
+rbox("rearBlade", "topTube", "red", (0, BL_Y1 - 0.04, 0.06), (BL_W, 0.08, 0.10), bevel=0.008)
+rbox("rearBlade", "bottomTube", "red", (0, BL_Y0 + 0.07, 0.05), (BL_W, 0.08, 0.08), bevel=0.008)
 for s in (1, -1):
-    rbox("rearBlade", f"bladeArm{s}", "steel", (s * 0.45, -0.22, -0.32), (0.10, 0.14, 0.74), rot=(-35, 0, 0), bevel=0.02)
-    gcyl("rearBlade", f"bladePivot{s}", "black", (s * 0.40, 0, 0), (s * 0.52, 0, 0), 0.065, 16)
-mold = [(-0.10, -0.68), (-0.30, -0.62), (-0.52, -0.60), (-0.74, -0.64), (-0.88, -0.74)]
-sweep("rearBlade", "moldboard", "steel", mold, 0.0, 2.05, 0.04, bevel=0.006)
-for x in (-0.80, -0.40, 0.0, 0.40, 0.80):
-    sweep("rearBlade", f"rib{x}", "steel", [(y, z + 0.06) for y, z in mold[:-1]], x, 0.03, 0.10)
-for s in (1, -1):    # Seitenwangen
-    sweep("rearBlade", f"bladeSide{s}", "steel", [(y, z + 0.12) for y, z in mold], s * 1.01, 0.03, 0.26)
-rbox("rearBlade", "bladeTop", "steel", (0, -0.10, -0.62), (2.05, 0.05, 0.20), bevel=0.01)
-rbox("rearBlade", "cuttingEdge", "black", (0, -0.92, -0.78), (2.08, 0.05, 0.14), rot=(-25, 0, 0), bevel=0.005)
+    rbox("rearBlade", f"sideTube{s}", "red", (s * (BL_W / 2 - 0.04), (BL_Y0 + BL_Y1) / 2, 0.05),
+         (0.08, BL_Y1 - BL_Y0, 0.08), bevel=0.008)
+for x in (-0.65, 0.0, 0.65):   # senkrechte Versteifungen (Flachstahl hochkant)
+    rbox("rearBlade", f"rib{x}", "red", (x, (BL_Y0 + BL_Y1) / 2, 0.07), (0.025, BL_Y1 - BL_Y0 - 0.08, 0.12),
+         bevel=0.004)
+for s in (1, -1):
+    for x in (s * 0.30, s * 0.85):   # Knotenbleche Platte/Boden auf der Rueckseite
+        rbox("rearBlade", f"gusset{x}", "red", (x, BL_Y0 + 0.10, -0.10), (0.02, 0.17, 0.17), rot=(45, 0, 0),
+             bevel=0.003)
+    # Hubrahmen: Innenrohr gleitet im festen Fuehrungsrohr (body), Konsole zur Platte
+    rbox("rearBlade", f"liftInner{s}", "galv", (s * BLADE_GUIDE_X, -0.425, GZ), (0.07, 0.55, 0.07), bevel=0.006)
+    rbox("rearBlade", f"liftBracket{s}", "red", (s * BLADE_GUIDE_X, -0.45, GZ / 2), (0.06, 0.24, GZ + 0.04),
+         bevel=0.006)
+
+# Feste Fuehrungsrohre am Heck (Karosserie), unten offen; Halter an den Plattformkasten
+for s in (1, -1):
+    rbox("body", f"bladeGuide{s}", "red", (s * BLADE_GUIDE_X, 0.51, BLADE_GUIDE_Z), (0.10, 0.58, 0.10), bevel=0.01)
+    rbox("body", f"bladeGuideMount{s}", "red", (s * BLADE_GUIDE_X, 0.74, (BLADE_GUIDE_Z - 1.925) / 2),
+         (0.10, 0.10, abs(BLADE_GUIDE_Z + 1.925) + 0.02), bevel=0.008)
+    rbox("body", f"bladeGuideCap{s}", "black", (s * BLADE_GUIDE_X, 0.805, BLADE_GUIDE_Z), (0.11, 0.01, 0.11))
+
+# ================================================================== SEILWINDE (Doppeltrommel im Kasten ueber dem
+# Rueckeschild, hebt sich mit). Bauform nach Referenzbild Nutzer ("Werner-Forstumbau mit Doppeltrommelwinde") und
+# ueblichen Dreipunkt-Forstwinden; Masse GESCHAETZT. Schild-Koordinaten: Platte bei z = 0, Kasten nach vorn (+z).
+WH_Y0, WH_Y1, WH_D, WH_X = -0.12, 0.40, 0.27, 0.86
+DRUM_Y, DRUM_Z = 0.13, 0.135
+rbox("rearBlade", "winchBack", "red", (0, (WH_Y0 + WH_Y1) / 2, 0), (2 * WH_X, WH_Y1 - WH_Y0, 0.035), bevel=0.004)
+for s in (1, -1):
+    rbox("rearBlade", f"winchSide{s}", "red", (s * WH_X, (WH_Y0 + WH_Y1) / 2, WH_D / 2), (0.025, WH_Y1 - WH_Y0, WH_D),
+         bevel=0.005)
+rbox("rearBlade", "winchBase", "red", (0, WH_Y0 + 0.02, WH_D / 2), (2 * WH_X, 0.04, WH_D), bevel=0.004)
+rbox("rearBlade", "winchCenter", "red", (0, (WH_Y0 + WH_Y1) / 2, WH_D / 2), (0.025, WH_Y1 - WH_Y0, WH_D), bevel=0.004)
+rbox("rearBlade", "winchTopRail", "red", (0, WH_Y1 - 0.03, WH_D - 0.03), (2 * WH_X, 0.06, 0.06), bevel=0.006)
+for s in (1, -1):
+    x0, x1 = s * 0.06, s * (WH_X - 0.05)
+    gcyl("rearBlade", f"drumCore{s}", "black", (x0, DRUM_Y, DRUM_Z), (x1, DRUM_Y, DRUM_Z), 0.06, 20)
+    gcyl("rearBlade", f"drumRope{s}", "galv", (x0 + s * 0.02, DRUM_Y, DRUM_Z), (x1 - s * 0.02, DRUM_Y, DRUM_Z), 0.095, 24)
+    for k, x in enumerate((x0, x1)):
+        gcyl("rearBlade", f"drumFlange{s}{k}", "red", (x - 0.008, DRUM_Y, DRUM_Z), (x + 0.008, DRUM_Y, DRUM_Z), 0.12, 24)
+    for r in range(5):   # Seilwindungen andeuten (Ringe)
+        xr = x0 + (x1 - x0) * (r + 0.5) / 5
+        gcyl("rearBlade", f"ropeTurn{s}{r}", "black", (xr - 0.004, DRUM_Y, DRUM_Z), (xr + 0.004, DRUM_Y, DRUM_Z), 0.097,
+             24)
+    # Hydraulikmotor + Bremse aussen am Seitenschild
+    gcyl("rearBlade", f"winchMotor{s}", "black", (s * WH_X, DRUM_Y, DRUM_Z), (s * (WH_X + 0.11), DRUM_Y, DRUM_Z), 0.07, 18,
+         bevel=0.006)
+    gcyl("rearBlade", f"winchBrake{s}", "galv", (s * (WH_X + 0.11), DRUM_Y, DRUM_Z), (s * (WH_X + 0.14), DRUM_Y, DRUM_Z),
+         0.05, 16)
+    for dy in (-0.035, 0.035):
+        gcyl("rearBlade", f"motorPort{s}{dy}", "galv", (s * (WH_X + 0.06), DRUM_Y + dy, DRUM_Z + 0.06),
+             (s * (WH_X + 0.06), DRUM_Y + dy, DRUM_Z + 0.10), 0.012, 8)
+    # Seileinlaufrolle oben am Kasten (Gabel + Rolle), Seil ueber die Rolle nach hinten zum Haken
+    PX = s * 0.45
+    for fx in (PX - 0.06, PX + 0.06):
+        rbox("rearBlade", f"pulleyFork{s}{fx}", "red", (fx, WH_Y1 + 0.06, 0.02), (0.02, 0.18, 0.16), bevel=0.005)
+    gcyl("rearBlade", f"pulley{s}", "black", (PX - 0.04, WH_Y1 + 0.10, 0.02), (PX + 0.04, WH_Y1 + 0.10, 0.02), 0.085, 24)
+    gcyl("rearBlade", f"pulleyAxle{s}", "galv", (PX - 0.075, WH_Y1 + 0.10, 0.02), (PX + 0.075, WH_Y1 + 0.10, 0.02),
+         0.02, 10)
+    tube("rearBlade", f"rope{s}", "black", [(PX, DRUM_Y + 0.09, DRUM_Z), (PX, WH_Y1 + 0.18, 0.04),
+                                            (PX, WH_Y1 + 0.12, -0.08), (PX, WH_Y1 - 0.30, -0.10)], 0.008, 0.06)
+    # Seilgleiter und Choker-Haken am Seilende
+    gcyl("rearBlade", f"ropeSlider{s}", "galv", (PX, WH_Y1 - 0.30, -0.10), (PX, WH_Y1 - 0.40, -0.10), 0.022, 12)
+    tube("rearBlade", f"chokerHook{s}", "galv", [(PX, WH_Y1 - 0.40, -0.10), (PX, WH_Y1 - 0.50, -0.10),
+                                                 (PX, WH_Y1 - 0.52, -0.16), (PX, WH_Y1 - 0.46, -0.20)], 0.014, 0.03)
+# Getriebe in der Mitte, Schutzgitter oben (Rahmen + Staebe), Steuerkasten mit Funkantenne
+rbox("rearBlade", "winchGearbox", "black", (0, DRUM_Y, DRUM_Z), (0.10, 0.24, 0.22), bevel=0.012)
+rbox("rearBlade", "guardFrameF", "red", (0, WH_Y1 + 0.01, WH_D - 0.01), (2 * WH_X, 0.03, 0.03))
+rbox("rearBlade", "guardFrameB", "red", (0, WH_Y1 + 0.01, 0.03), (2 * WH_X, 0.03, 0.03))
+for i in range(15):
+    x = -WH_X + 0.06 + i * (2 * WH_X - 0.12) / 14
+    if min(abs(x - 0.45), abs(x + 0.45)) < 0.10:
+        continue
+    rbox("rearBlade", f"guardBar{i}", "black", (x, WH_Y1 + 0.015, WH_D / 2 + 0.01), (0.012, 0.012, WH_D - 0.04))
+rbox("rearBlade", "controlBox", "black", (-(WH_X + 0.06), WH_Y1 - 0.08, 0.20), (0.10, 0.18, 0.12), bevel=0.01)
+gcyl("rearBlade", "controlAntenna", "black", (-(WH_X + 0.06), WH_Y1 + 0.01, 0.22), (-(WH_X + 0.06), WH_Y1 + 0.20, 0.22),
+     0.006, 6)
+
 
 
 # ================================================================== EXPORT
