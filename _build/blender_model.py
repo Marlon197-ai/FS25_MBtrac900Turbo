@@ -348,10 +348,12 @@ rbox("body", "roofFrame", "yellow", (0, CAB_ROOF, 0), (1.72, 0.06, 1.46), bevel=
 # Kasten unter der Kabine (Tank/Batterie, orange laut Foto) + Trittstufen
 for s in (1, -1):
     rbox("body", f"sideBox{s}", "red", (s * 0.73, 0.88, 0.0), (0.24, 0.52, 0.80), bevel=0.025)
-    rbox("body", f"step{s}", "galv", (s * 0.90, 0.66, 0.10), (0.16, 0.025, 0.42), bevel=0.006, segments=1)
-    rbox("body", f"step2{s}", "galv", (s * 0.90, 0.98, 0.10), (0.16, 0.025, 0.42), bevel=0.006, segments=1)
+    STEP_YS = (0.36, 0.57, 0.78, 0.99)   # 4 Stufen, Abstand 0,21 m bis Kabinenboden 1,20 m
+    for i, y in enumerate(STEP_YS):
+        rbox("body", f"step{i}_{s}", "galv", (s * 0.90, y, 0.10), (0.16, 0.025, 0.42), bevel=0.006, segments=1)
     for z in (-0.10, 0.30):
-        rbox("body", f"stepHold{s}{z}", "black", (s * 0.90, 0.82, z), (0.03, 0.34, 0.03))
+        rbox("body", f"stepHold{s}{z}", "black", (s * 0.90, (STEP_YS[0] + STEP_YS[-1]) / 2, z),
+             (0.03, STEP_YS[-1] - STEP_YS[0] + 0.02, 0.03))
 # Frontlader-Konsolen (orange) an der Haube
 for s in (1, -1):
     rbox("body", f"loaderConsole{s}", "red", (s * (HOOD_X + 0.05), 1.20, 1.05), (0.10, 0.46, 0.60), bevel=0.02)
