@@ -4,30 +4,30 @@
     <Export program="build_mbtrac.py" version="1.0"/>
   </Asset>
   <Files>
-    <File fileId="1" filename="textures/1a4773b444ad27a6_diffuse.dds"/>
-    <File fileId="2" filename="textures/209f8f0226737017_diffuse.dds"/>
-    <File fileId="3" filename="textures/21209d61ff37c236_diffuse.dds"/>
-    <File fileId="4" filename="textures/26bcbf6d0cfc4a09_diffuse.dds"/>
-    <File fileId="5" filename="textures/2eb612c83ac48507_diffuse.dds"/>
-    <File fileId="6" filename="textures/373d0aa2d6eeedb7_diffuse.dds"/>
-    <File fileId="7" filename="textures/3cfdd55e28ae59a1_diffuse.dds"/>
-    <File fileId="8" filename="textures/3da5a0255615501d_diffuse.dds"/>
-    <File fileId="9" filename="textures/499f067fd7bfdaa4_diffuse.dds"/>
-    <File fileId="10" filename="textures/4a516a2bb7297529_diffuse.dds"/>
-    <File fileId="11" filename="textures/4c7559d3f325e698_diffuse.dds"/>
-    <File fileId="12" filename="textures/515d5310885cfbda_diffuse.dds"/>
-    <File fileId="13" filename="textures/5bb9df921b6c0d8f_diffuse.dds"/>
-    <File fileId="14" filename="textures/631621952abd4366_diffuse.dds"/>
-    <File fileId="15" filename="textures/81dd39f30c480873_diffuse.dds"/>
-    <File fileId="16" filename="textures/a0e82a57474bb349_diffuse.dds"/>
-    <File fileId="17" filename="textures/a691dd97ec57ac10_diffuse.dds"/>
-    <File fileId="18" filename="textures/ab838cd401e23897_diffuse.dds"/>
-    <File fileId="19" filename="textures/b6765ffb16c5e16d_diffuse.dds"/>
-    <File fileId="20" filename="textures/d1d18eb2f9caaf83_diffuse.dds"/>
-    <File fileId="21" filename="textures/d99da43435076c8b_diffuse.dds"/>
-    <File fileId="22" filename="textures/e37c399092980b61_diffuse.dds"/>
-    <File fileId="23" filename="textures/e655820780a474e1_diffuse.dds"/>
-    <File fileId="24" filename="textures/e99c48d7a5762f2e_diffuse.dds"/>
+    <File fileId="1" filename="textures/024004650aefec13_diffuse.dds"/>
+    <File fileId="2" filename="textures/130476c261b0207c_diffuse.dds"/>
+    <File fileId="3" filename="textures/31d3c3e8732daa26_diffuse.dds"/>
+    <File fileId="4" filename="textures/3c2a3da2dfc51838_diffuse.dds"/>
+    <File fileId="5" filename="textures/58c165c2a6471973_diffuse.dds"/>
+    <File fileId="6" filename="textures/616d473083dd8716_diffuse.dds"/>
+    <File fileId="7" filename="textures/63d4025e36d32c5b_diffuse.dds"/>
+    <File fileId="8" filename="textures/87b47a426aafda7d_diffuse.dds"/>
+    <File fileId="9" filename="textures/87d851f8a0475558_diffuse.dds"/>
+    <File fileId="10" filename="textures/90bdd39fc5d578fe_diffuse.dds"/>
+    <File fileId="11" filename="textures/98feda3edd67316c_diffuse.dds"/>
+    <File fileId="12" filename="textures/9fec91fe549e36e5_diffuse.dds"/>
+    <File fileId="13" filename="textures/aa94f7dc94e29555_diffuse.dds"/>
+    <File fileId="14" filename="textures/aadd2ffdfee82ae8_diffuse.dds"/>
+    <File fileId="15" filename="textures/b0be5f87c2465602_diffuse.dds"/>
+    <File fileId="16" filename="textures/b4b27e3c055bd257_diffuse.dds"/>
+    <File fileId="17" filename="textures/bd3ab80f93eb1275_diffuse.dds"/>
+    <File fileId="18" filename="textures/cbb000a0436b3077_diffuse.dds"/>
+    <File fileId="19" filename="textures/cf08ee5c7413820a_diffuse.dds"/>
+    <File fileId="20" filename="textures/d675736dec80e360_diffuse.dds"/>
+    <File fileId="21" filename="textures/df3e2655541c4356_diffuse.dds"/>
+    <File fileId="22" filename="textures/ed3104da76bcc36d_diffuse.dds"/>
+    <File fileId="23" filename="textures/f956d390d6711297_diffuse.dds"/>
+    <File fileId="24" filename="textures/fc4322c32283728f_diffuse.dds"/>
     <File fileId="25" filename="textures/decals55e33c3205_diffuse.dds"/>
   </Files>
   <Materials>
@@ -56,218 +56,218 @@
       <Texture fileId="25"/>
     </Material>
     <Material name="collision_mat" materialId="23" diffuseColor="1 0 1 1" specularColor="0 0 0"/>
-    <Material name="81dd39f30c480873_yellow_mat" materialId="24" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_black_mat" materialId="25" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_galv_mat" materialId="26" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_rubber_mat" materialId="27" diffuseColor="1 1 1 1" specularColor="0.1 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_brasil_mat" materialId="28" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_headliner_mat" materialId="29" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_gauge_mat" materialId="30" diffuseColor="1 1 1 1" specularColor="0.5 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_red_mat" materialId="31" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_lightRed_mat" materialId="32" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_lightOrange_mat" materialId="33" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_lightGreen_mat" materialId="34" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_seat_mat" materialId="35" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_olive_mat" materialId="36" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="81dd39f30c480873_oliveDark_mat" materialId="37" diffuseColor="1 1 1 1" specularColor="0.25 0 0">
-      <Texture fileId="15"/>
-    </Material>
-    <Material name="515d5310885cfbda_tire_mat" materialId="38" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
-      <Texture fileId="12"/>
-    </Material>
-    <Material name="515d5310885cfbda_rim_mat" materialId="39" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="12"/>
-    </Material>
-    <Material name="515d5310885cfbda_black_mat" materialId="40" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="12"/>
-    </Material>
-    <Material name="515d5310885cfbda_galv_mat" materialId="41" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="12"/>
-    </Material>
-    <Material name="ab838cd401e23897_black_mat" materialId="42" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="18"/>
-    </Material>
-    <Material name="ab838cd401e23897_galv_mat" materialId="43" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="18"/>
-    </Material>
-    <Material name="26bcbf6d0cfc4a09_tire_mat" materialId="44" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
-      <Texture fileId="4"/>
-    </Material>
-    <Material name="26bcbf6d0cfc4a09_rim_mat" materialId="45" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="4"/>
-    </Material>
-    <Material name="26bcbf6d0cfc4a09_black_mat" materialId="46" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="4"/>
-    </Material>
-    <Material name="26bcbf6d0cfc4a09_galv_mat" materialId="47" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="4"/>
-    </Material>
-    <Material name="499f067fd7bfdaa4_black_mat" materialId="48" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="9"/>
-    </Material>
-    <Material name="499f067fd7bfdaa4_galv_mat" materialId="49" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="9"/>
-    </Material>
-    <Material name="209f8f0226737017_black_mat" materialId="50" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="2"/>
-    </Material>
-    <Material name="209f8f0226737017_galv_mat" materialId="51" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="2"/>
-    </Material>
-    <Material name="e37c399092980b61_galv_mat" materialId="52" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="22"/>
-    </Material>
-    <Material name="e37c399092980b61_red_mat" materialId="53" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="22"/>
-    </Material>
-    <Material name="e37c399092980b61_black_mat" materialId="54" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="22"/>
-    </Material>
-    <Material name="4a516a2bb7297529_black_mat" materialId="55" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="10"/>
-    </Material>
-    <Material name="4a516a2bb7297529_galv_mat" materialId="56" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="10"/>
-    </Material>
-    <Material name="4a516a2bb7297529_red_mat" materialId="57" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="10"/>
-    </Material>
-    <Material name="4c7559d3f325e698_red_mat" materialId="58" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="11"/>
-    </Material>
-    <Material name="4c7559d3f325e698_galv_mat" materialId="59" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="11"/>
-    </Material>
-    <Material name="4c7559d3f325e698_hose_mat" materialId="60" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
-      <Texture fileId="11"/>
-    </Material>
-    <Material name="4c7559d3f325e698_black_mat" materialId="61" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="11"/>
-    </Material>
-    <Material name="21209d61ff37c236_red_mat" materialId="62" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="3"/>
-    </Material>
-    <Material name="21209d61ff37c236_galv_mat" materialId="63" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="3"/>
-    </Material>
-    <Material name="21209d61ff37c236_black_mat" materialId="64" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="3"/>
-    </Material>
-    <Material name="21209d61ff37c236_hose_mat" materialId="65" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
-      <Texture fileId="3"/>
-    </Material>
-    <Material name="e655820780a474e1_red_mat" materialId="66" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="23"/>
-    </Material>
-    <Material name="e655820780a474e1_galv_mat" materialId="67" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="23"/>
-    </Material>
-    <Material name="e655820780a474e1_black_mat" materialId="68" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="23"/>
-    </Material>
-    <Material name="e655820780a474e1_hoseYellow_mat" materialId="69" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
-      <Texture fileId="23"/>
-    </Material>
-    <Material name="2eb612c83ac48507_red_mat" materialId="70" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="5"/>
-    </Material>
-    <Material name="2eb612c83ac48507_galv_mat" materialId="71" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="5"/>
-    </Material>
-    <Material name="3cfdd55e28ae59a1_red_mat" materialId="72" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="7"/>
-    </Material>
-    <Material name="3cfdd55e28ae59a1_galv_mat" materialId="73" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="7"/>
-    </Material>
-    <Material name="d1d18eb2f9caaf83_red_mat" materialId="74" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="20"/>
-    </Material>
-    <Material name="d1d18eb2f9caaf83_black_mat" materialId="75" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="20"/>
-    </Material>
-    <Material name="d1d18eb2f9caaf83_galv_mat" materialId="76" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="20"/>
-    </Material>
-    <Material name="631621952abd4366_galv_mat" materialId="77" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="14"/>
-    </Material>
-    <Material name="d99da43435076c8b_red_mat" materialId="78" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="21"/>
-    </Material>
-    <Material name="d99da43435076c8b_black_mat" materialId="79" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="21"/>
-    </Material>
-    <Material name="d99da43435076c8b_galv_mat" materialId="80" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="21"/>
-    </Material>
-    <Material name="3da5a0255615501d_galv_mat" materialId="81" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="87b47a426aafda7d_yellow_mat" materialId="24" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="8"/>
     </Material>
-    <Material name="373d0aa2d6eeedb7_yellow_mat" materialId="82" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
-      <Texture fileId="6"/>
+    <Material name="87b47a426aafda7d_black_mat" materialId="25" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="8"/>
     </Material>
-    <Material name="373d0aa2d6eeedb7_black_mat" materialId="83" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="6"/>
+    <Material name="87b47a426aafda7d_galv_mat" materialId="26" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="8"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_black_mat" materialId="84" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="19"/>
+    <Material name="87b47a426aafda7d_rubber_mat" materialId="27" diffuseColor="1 1 1 1" specularColor="0.1 0 0">
+      <Texture fileId="8"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_galv_mat" materialId="85" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="19"/>
+    <Material name="87b47a426aafda7d_brasil_mat" materialId="28" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="8"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_hose_mat" materialId="86" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
-      <Texture fileId="19"/>
+    <Material name="87b47a426aafda7d_headliner_mat" materialId="29" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
+      <Texture fileId="8"/>
     </Material>
-    <Material name="a691dd97ec57ac10_galv_mat" materialId="87" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="87b47a426aafda7d_gauge_mat" materialId="30" diffuseColor="1 1 1 1" specularColor="0.5 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_red_mat" materialId="31" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_lightRed_mat" materialId="32" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_lightOrange_mat" materialId="33" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_lightGreen_mat" materialId="34" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_seat_mat" materialId="35" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_olive_mat" materialId="36" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="87b47a426aafda7d_oliveDark_mat" materialId="37" diffuseColor="1 1 1 1" specularColor="0.25 0 0">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="9fec91fe549e36e5_tire_mat" materialId="38" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
+      <Texture fileId="12"/>
+    </Material>
+    <Material name="9fec91fe549e36e5_rim_mat" materialId="39" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="12"/>
+    </Material>
+    <Material name="9fec91fe549e36e5_black_mat" materialId="40" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="12"/>
+    </Material>
+    <Material name="9fec91fe549e36e5_galv_mat" materialId="41" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="12"/>
+    </Material>
+    <Material name="fc4322c32283728f_black_mat" materialId="42" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="24"/>
+    </Material>
+    <Material name="fc4322c32283728f_galv_mat" materialId="43" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="24"/>
+    </Material>
+    <Material name="bd3ab80f93eb1275_tire_mat" materialId="44" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
       <Texture fileId="17"/>
     </Material>
-    <Material name="a691dd97ec57ac10_black_mat" materialId="88" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="bd3ab80f93eb1275_rim_mat" materialId="45" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="17"/>
     </Material>
-    <Material name="a0e82a57474bb349_black_mat" materialId="89" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="16"/>
+    <Material name="bd3ab80f93eb1275_black_mat" materialId="46" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="17"/>
     </Material>
-    <Material name="a0e82a57474bb349_galv_mat" materialId="90" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="16"/>
+    <Material name="bd3ab80f93eb1275_galv_mat" materialId="47" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="17"/>
     </Material>
-    <Material name="1a4773b444ad27a6_galv_mat" materialId="91" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="cbb000a0436b3077_black_mat" materialId="48" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="18"/>
+    </Material>
+    <Material name="cbb000a0436b3077_galv_mat" materialId="49" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="18"/>
+    </Material>
+    <Material name="d675736dec80e360_black_mat" materialId="50" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="20"/>
+    </Material>
+    <Material name="d675736dec80e360_galv_mat" materialId="51" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="20"/>
+    </Material>
+    <Material name="31d3c3e8732daa26_galv_mat" materialId="52" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="3"/>
+    </Material>
+    <Material name="31d3c3e8732daa26_red_mat" materialId="53" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="3"/>
+    </Material>
+    <Material name="31d3c3e8732daa26_black_mat" materialId="54" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="3"/>
+    </Material>
+    <Material name="f956d390d6711297_black_mat" materialId="55" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="23"/>
+    </Material>
+    <Material name="f956d390d6711297_galv_mat" materialId="56" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="23"/>
+    </Material>
+    <Material name="f956d390d6711297_red_mat" materialId="57" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="23"/>
+    </Material>
+    <Material name="aadd2ffdfee82ae8_red_mat" materialId="58" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="14"/>
+    </Material>
+    <Material name="aadd2ffdfee82ae8_galv_mat" materialId="59" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="14"/>
+    </Material>
+    <Material name="aadd2ffdfee82ae8_hose_mat" materialId="60" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+      <Texture fileId="14"/>
+    </Material>
+    <Material name="aadd2ffdfee82ae8_black_mat" materialId="61" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="14"/>
+    </Material>
+    <Material name="98feda3edd67316c_red_mat" materialId="62" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="11"/>
+    </Material>
+    <Material name="98feda3edd67316c_galv_mat" materialId="63" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="11"/>
+    </Material>
+    <Material name="98feda3edd67316c_black_mat" materialId="64" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="11"/>
+    </Material>
+    <Material name="98feda3edd67316c_hose_mat" materialId="65" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+      <Texture fileId="11"/>
+    </Material>
+    <Material name="90bdd39fc5d578fe_red_mat" materialId="66" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="10"/>
+    </Material>
+    <Material name="90bdd39fc5d578fe_galv_mat" materialId="67" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="10"/>
+    </Material>
+    <Material name="90bdd39fc5d578fe_black_mat" materialId="68" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="10"/>
+    </Material>
+    <Material name="90bdd39fc5d578fe_hoseYellow_mat" materialId="69" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+      <Texture fileId="10"/>
+    </Material>
+    <Material name="58c165c2a6471973_red_mat" materialId="70" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="5"/>
+    </Material>
+    <Material name="58c165c2a6471973_galv_mat" materialId="71" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="5"/>
+    </Material>
+    <Material name="df3e2655541c4356_red_mat" materialId="72" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="21"/>
+    </Material>
+    <Material name="df3e2655541c4356_galv_mat" materialId="73" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="21"/>
+    </Material>
+    <Material name="024004650aefec13_red_mat" materialId="74" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="1"/>
     </Material>
-    <Material name="5bb9df921b6c0d8f_black_mat" materialId="92" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
-      <Texture fileId="13"/>
+    <Material name="024004650aefec13_black_mat" materialId="75" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="1"/>
     </Material>
-    <Material name="5bb9df921b6c0d8f_galv_mat" materialId="93" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="13"/>
+    <Material name="024004650aefec13_galv_mat" materialId="76" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="1"/>
     </Material>
-    <Material name="e99c48d7a5762f2e_galv_mat" materialId="94" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
-      <Texture fileId="24"/>
+    <Material name="b4b27e3c055bd257_galv_mat" materialId="77" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="16"/>
+    </Material>
+    <Material name="3c2a3da2dfc51838_red_mat" materialId="78" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="4"/>
+    </Material>
+    <Material name="3c2a3da2dfc51838_black_mat" materialId="79" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="4"/>
+    </Material>
+    <Material name="3c2a3da2dfc51838_galv_mat" materialId="80" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="4"/>
+    </Material>
+    <Material name="63d4025e36d32c5b_galv_mat" materialId="81" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="7"/>
+    </Material>
+    <Material name="130476c261b0207c_yellow_mat" materialId="82" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+      <Texture fileId="2"/>
+    </Material>
+    <Material name="130476c261b0207c_black_mat" materialId="83" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="2"/>
+    </Material>
+    <Material name="cf08ee5c7413820a_black_mat" materialId="84" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="19"/>
+    </Material>
+    <Material name="cf08ee5c7413820a_galv_mat" materialId="85" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="19"/>
+    </Material>
+    <Material name="cf08ee5c7413820a_hose_mat" materialId="86" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+      <Texture fileId="19"/>
+    </Material>
+    <Material name="616d473083dd8716_galv_mat" materialId="87" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="6"/>
+    </Material>
+    <Material name="616d473083dd8716_black_mat" materialId="88" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="6"/>
+    </Material>
+    <Material name="b0be5f87c2465602_black_mat" materialId="89" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="15"/>
+    </Material>
+    <Material name="b0be5f87c2465602_galv_mat" materialId="90" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="15"/>
+    </Material>
+    <Material name="87d851f8a0475558_galv_mat" materialId="91" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="9"/>
+    </Material>
+    <Material name="ed3104da76bcc36d_black_mat" materialId="92" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+      <Texture fileId="22"/>
+    </Material>
+    <Material name="ed3104da76bcc36d_galv_mat" materialId="93" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="22"/>
+    </Material>
+    <Material name="aa94f7dc94e29555_galv_mat" materialId="94" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+      <Texture fileId="13"/>
     </Material>
   </Materials>
   <Shapes>

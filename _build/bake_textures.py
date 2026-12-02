@@ -39,7 +39,7 @@ scene.cycles.samples = 48
 scene.render.bake.margin = 6
 if scene.world is None:
     scene.world = bpy.data.worlds.new("w")
-scene.world.light_settings.distance = 0.6   # AO-Reichweite in Metern
+scene.world.light_settings.distance = 0.9   # AO-Reichweite in Metern (2026-12-02: 0.6 -> 0.9, Nutzerwunsch staerker)
 
 
 def mat_for(name):
@@ -133,7 +133,7 @@ def compose(color, ao, seed):
     rng = np.random.default_rng(seed)
     h, w = ao.shape[:2]
     occ = np.clip(ao[:, :, 0], 0.0, 1.0)
-    shade = 0.30 + 0.70 * occ                                  # Ritzen dunkler, nie ganz schwarz
+    shade = 0.15 + 0.85 * np.power(occ, 1.5)                   # Ritzen deutlich dunkler, nie ganz schwarz (2026-12-02 verstaerkt)
     noise = blur(rng.standard_normal((h, w)).astype(np.float32), max(2, h // 64))
     noise = noise / (np.abs(noise).max() + 1e-6)
     dirt_mask = np.clip((0.75 - occ) / 0.45, 0, 1) * np.clip(0.6 + 0.6 * noise, 0, 1)
