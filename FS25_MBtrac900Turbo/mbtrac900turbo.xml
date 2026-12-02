@@ -7,11 +7,9 @@
         <specs>
             <power>90</power>
             <maxSpeed>40</maxSpeed>
-            <combination xmlFilename="$data/vehicles/claas/frontLoader140/frontLoader140.xml"/>
         </specs>
         <functions>
             <function>$l10n_function_tractor</function>
-            <function>$l10n_function_tractorFrontloader</function>
         </functions>
         <image>store_mbtrac900turbo.dds</image>
         <price>68000</price>
@@ -26,7 +24,7 @@
         <typeDesc>$l10n_typeDesc_tractor</typeDesc>
         <filename>mbtrac900turbo.i3d</filename>
         <sounds filename="$data/vehicles/claas/arion400/sounds/arion400.xml" volumeFactor="0.9"/>
-        <size width="2.3" length="5.2" height="3.1" lengthOffset="-0.1"/>
+        <size width="2.3" length="5.2" height="3.25" lengthOffset="-0.1"/>
         <components>
             <component centerOfMass="0 0.95 -0.15" solverIterationCount="30" mass="6400"/>
         </components>
@@ -57,15 +55,6 @@
             <ackermannSteering rotSpeed="40" rotMax="30" rotCenterWheel1="3" rotCenterWheel2="4"/>
         </ackermannSteeringConfigurations>
     </wheels>
-
-    <frontloaderConfigurations isYesNoOption="true">
-        <frontloaderConfiguration name="$l10n_configuration_valueNo" price="0"/>
-        <frontloaderConfiguration name="$l10n_configuration_valueYes" price="1500" isDefault="true">
-            <attacherJoint node="attacherJointFrontloader" jointType="attachableFrontloader" lowerTransLimit="0 0 0" lowerRotLimit="0 0 0" moveTime="2">
-                <schema position="0.8 0" rotation="0" invertX="true"/>
-            </attacherJoint>
-        </frontloaderConfiguration>
-    </frontloaderConfigurations>
 
     <enterable isTabbable="true">
         <enterReferenceNode node="mbtrac900_main_component1"/>
@@ -184,11 +173,30 @@
             </movingTool>
             <movingTool node="craneClawLeft" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="GRABBER_OPEN_CLOSE"/>
-                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-5" rotMax="45" rotationAxis="1" startRot="0"/>
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-5" rotMax="55" rotationAxis="1" startRot="0"/>
                 <dependentMovingTool node="craneClawRight" speedScale="-1"/>
             </movingTool>
             <movingTool node="craneClawRight">
-                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-45" rotMax="5" rotationAxis="1" startRot="0"/>
+                <rotation rotSpeed="60" rotAcceleration="200" rotMin="-55" rotMax="5" rotationAxis="1" startRot="0"/>
+            </movingTool>
+            <!-- Frontlader mit Polterschild (fest verbaut). ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen
+                 sind nicht gegen vehicle.xsd/Basisspiel geprueft; Icons vom Kran uebernommen. -->
+            <movingTool node="frontloaderArm" isConsumingPower="true">
+                <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
+                <dependentPart node="loaderCylLeftBody"/>
+                <dependentPart node="loaderCylRightBody"/>
+            </movingTool>
+            <movingTool node="frontloaderTool" isConsumingPower="true">
+                <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
+                <dependentPart node="tiltCylLeftBody"/>
+                <dependentPart node="tiltCylRightBody"/>
+            </movingTool>
+            <!-- Dachluke. ANNAHME: Achse AXIS_CRANE_TOOL3 nicht gegen das Basisspiel geprueft -->
+            <movingTool node="roofHatch">
+                <controls axis="AXIS_CRANE_TOOL3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                <rotation rotSpeed="40" rotAcceleration="120" rotMin="0" rotMax="70" rotationAxis="1" startRot="0"/>
             </movingTool>
             <!-- Rueckeschild -->
             <movingTool node="rearBlade" isConsumingPower="true">
@@ -206,6 +214,18 @@
             </movingPart>
             <movingPart node="knuckleCylBody" referenceFrame="craneArm1" referencePoint="knuckleCylRef">
                 <translatingPart node="knuckleCylRod"/>
+            </movingPart>
+            <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
+                <translatingPart node="loaderCylLeftRod"/>
+            </movingPart>
+            <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
+                <translatingPart node="tiltCylLeftRod"/>
+            </movingPart>
+            <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
+                <translatingPart node="loaderCylRightRod"/>
+            </movingPart>
+            <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
+                <translatingPart node="tiltCylRightRod"/>
             </movingPart>
         </movingParts>
     </cylindered>
@@ -231,73 +251,100 @@
         <i3dMapping id="mbtrac900_main_component1" node="0>"/>
         <i3dMapping id="mbtrac900_vis" node="0>0"/>
         <i3dMapping id="collisionCab" node="0>1"/>
-        <i3dMapping id="collisionDeck" node="0>2"/>
-        <i3dMapping id="collisionCage" node="0>3"/>
-        <i3dMapping id="exactFillRootNodeFuel" node="0>4"/>
-        <i3dMapping id="wheelFrontLeft" node="0>5"/>
-        <i3dMapping id="wheelFrontLeftVis" node="0>5|0"/>
-        <i3dMapping id="wheelFrontRight" node="0>6"/>
-        <i3dMapping id="wheelFrontRightVis" node="0>6|0"/>
-        <i3dMapping id="wheelBackLeft" node="0>7"/>
-        <i3dMapping id="wheelBackLeftVis" node="0>7|0"/>
-        <i3dMapping id="wheelBackRight" node="0>8"/>
-        <i3dMapping id="wheelBackRightVis" node="0>8|0"/>
-        <i3dMapping id="steeringBase" node="0>9"/>
-        <i3dMapping id="steeringWheel" node="0>9|0"/>
-        <i3dMapping id="playerSkin" node="0>10"/>
-        <i3dMapping id="exitPoint" node="0>11"/>
-        <i3dMapping id="indoorCamera" node="0>12"/>
-        <i3dMapping id="outdoorCameraTarget" node="0>13"/>
-        <i3dMapping id="outdoorCamera" node="0>13|0"/>
-        <i3dMapping id="cameraRaycastNode1" node="0>14"/>
-        <i3dMapping id="cameraRaycastNode2" node="0>15"/>
-        <i3dMapping id="cameraRaycastNode3" node="0>16"/>
-        <i3dMapping id="frontLight_left" node="0>17"/>
-        <i3dMapping id="rearLight_left" node="0>18"/>
-        <i3dMapping id="workLightFront_left" node="0>19"/>
-        <i3dMapping id="workLightBack_left" node="0>20"/>
-        <i3dMapping id="frontLight_right" node="0>21"/>
-        <i3dMapping id="rearLight_right" node="0>22"/>
-        <i3dMapping id="workLightFront_right" node="0>23"/>
-        <i3dMapping id="workLightBack_right" node="0>24"/>
-        <i3dMapping id="beaconLight" node="0>25"/>
-        <i3dMapping id="exhaustParticle" node="0>26"/>
-        <i3dMapping id="attacherJointFrontloader" node="0>27"/>
-        <i3dMapping id="attacherJointBackRot" node="0>28"/>
-        <i3dMapping id="attacherJointBack" node="0>28|0"/>
-        <i3dMapping id="trailerAttacherJointBack" node="0>29"/>
-        <i3dMapping id="ptoBack" node="0>30"/>
-        <i3dMapping id="rearBlade" node="0>31"/>
-        <i3dMapping id="rearBladeVis" node="0>31|0"/>
-        <i3dMapping id="collisionRearBlade" node="0>31|1"/>
-        <i3dMapping id="collisionRearBladeShelf" node="0>31|2"/>
-        <i3dMapping id="collisionWinch" node="0>31|3"/>
-        <i3dMapping id="craneRotY" node="0>32"/>
-        <i3dMapping id="craneColumnVis" node="0>32|0"/>
-        <i3dMapping id="craneArm1" node="0>32|1"/>
-        <i3dMapping id="craneArm1Vis" node="0>32|1|0"/>
-        <i3dMapping id="craneArm2" node="0>32|1|1"/>
-        <i3dMapping id="craneArm2Vis" node="0>32|1|1|0"/>
-        <i3dMapping id="craneRotator" node="0>32|1|1|1"/>
-        <i3dMapping id="craneRotatorVis" node="0>32|1|1|1|0"/>
-        <i3dMapping id="craneClawLeft" node="0>32|1|1|1|1"/>
-        <i3dMapping id="craneClawLeftVis" node="0>32|1|1|1|1|0"/>
-        <i3dMapping id="craneClawRight" node="0>32|1|1|1|2"/>
-        <i3dMapping id="craneClawRightVis" node="0>32|1|1|1|2|0"/>
-        <i3dMapping id="knuckleCylRef" node="0>32|1|1|2"/>
-        <i3dMapping id="liftCylLeftRef" node="0>32|1|2"/>
-        <i3dMapping id="liftCylRightRef" node="0>32|1|3"/>
-        <i3dMapping id="knuckleCylBody" node="0>32|1|4"/>
-        <i3dMapping id="knuckleCylBodyVis" node="0>32|1|4|0"/>
-        <i3dMapping id="knuckleCylRod" node="0>32|1|4|1"/>
-        <i3dMapping id="knuckleCylRodVis" node="0>32|1|4|1|0"/>
-        <i3dMapping id="liftCylLeftBody" node="0>32|2"/>
-        <i3dMapping id="liftCylLeftBodyVis" node="0>32|2|0"/>
-        <i3dMapping id="liftCylLeftRod" node="0>32|2|1"/>
-        <i3dMapping id="liftCylLeftRodVis" node="0>32|2|1|0"/>
-        <i3dMapping id="liftCylRightBody" node="0>32|3"/>
-        <i3dMapping id="liftCylRightBodyVis" node="0>32|3|0"/>
-        <i3dMapping id="liftCylRightRod" node="0>32|3|1"/>
-        <i3dMapping id="liftCylRightRodVis" node="0>32|3|1|0"/>
+        <i3dMapping id="collisionHood" node="0>2"/>
+        <i3dMapping id="collisionDeck" node="0>3"/>
+        <i3dMapping id="collisionCage" node="0>4"/>
+        <i3dMapping id="collisionWinch" node="0>5"/>
+        <i3dMapping id="exactFillRootNodeFuel" node="0>6"/>
+        <i3dMapping id="wheelFrontLeft" node="0>7"/>
+        <i3dMapping id="wheelFrontLeftVis" node="0>7|0"/>
+        <i3dMapping id="wheelFrontRight" node="0>8"/>
+        <i3dMapping id="wheelFrontRightVis" node="0>8|0"/>
+        <i3dMapping id="wheelBackLeft" node="0>9"/>
+        <i3dMapping id="wheelBackLeftVis" node="0>9|0"/>
+        <i3dMapping id="wheelBackRight" node="0>10"/>
+        <i3dMapping id="wheelBackRightVis" node="0>10|0"/>
+        <i3dMapping id="steeringBase" node="0>11"/>
+        <i3dMapping id="steeringWheel" node="0>11|0"/>
+        <i3dMapping id="playerSkin" node="0>12"/>
+        <i3dMapping id="exitPoint" node="0>13"/>
+        <i3dMapping id="indoorCamera" node="0>14"/>
+        <i3dMapping id="outdoorCameraTarget" node="0>15"/>
+        <i3dMapping id="outdoorCamera" node="0>15|0"/>
+        <i3dMapping id="cameraRaycastNode1" node="0>16"/>
+        <i3dMapping id="cameraRaycastNode2" node="0>17"/>
+        <i3dMapping id="cameraRaycastNode3" node="0>18"/>
+        <i3dMapping id="frontLight_left" node="0>19"/>
+        <i3dMapping id="rearLight_left" node="0>20"/>
+        <i3dMapping id="workLightFront_left" node="0>21"/>
+        <i3dMapping id="workLightBack_left" node="0>22"/>
+        <i3dMapping id="frontLight_right" node="0>23"/>
+        <i3dMapping id="rearLight_right" node="0>24"/>
+        <i3dMapping id="workLightFront_right" node="0>25"/>
+        <i3dMapping id="workLightBack_right" node="0>26"/>
+        <i3dMapping id="beaconLight" node="0>27"/>
+        <i3dMapping id="exhaustParticle" node="0>28"/>
+        <i3dMapping id="attacherJointBackRot" node="0>29"/>
+        <i3dMapping id="attacherJointBack" node="0>29|0"/>
+        <i3dMapping id="trailerAttacherJointBack" node="0>30"/>
+        <i3dMapping id="ptoBack" node="0>31"/>
+        <i3dMapping id="rearBlade" node="0>32"/>
+        <i3dMapping id="rearBladeVis" node="0>32|0"/>
+        <i3dMapping id="collisionRearBlade" node="0>32|1"/>
+        <i3dMapping id="craneRotY" node="0>33"/>
+        <i3dMapping id="craneColumnVis" node="0>33|0"/>
+        <i3dMapping id="craneArm1" node="0>33|1"/>
+        <i3dMapping id="craneArm1Vis" node="0>33|1|0"/>
+        <i3dMapping id="craneArm2" node="0>33|1|1"/>
+        <i3dMapping id="craneArm2Vis" node="0>33|1|1|0"/>
+        <i3dMapping id="craneRotator" node="0>33|1|1|1"/>
+        <i3dMapping id="craneRotatorVis" node="0>33|1|1|1|0"/>
+        <i3dMapping id="craneClawLeft" node="0>33|1|1|1|1"/>
+        <i3dMapping id="craneClawLeftVis" node="0>33|1|1|1|1|0"/>
+        <i3dMapping id="craneClawRight" node="0>33|1|1|1|2"/>
+        <i3dMapping id="craneClawRightVis" node="0>33|1|1|1|2|0"/>
+        <i3dMapping id="knuckleCylRef" node="0>33|1|1|2"/>
+        <i3dMapping id="liftCylLeftRef" node="0>33|1|2"/>
+        <i3dMapping id="liftCylRightRef" node="0>33|1|3"/>
+        <i3dMapping id="knuckleCylBody" node="0>33|1|4"/>
+        <i3dMapping id="knuckleCylBodyVis" node="0>33|1|4|0"/>
+        <i3dMapping id="knuckleCylRod" node="0>33|1|4|1"/>
+        <i3dMapping id="knuckleCylRodVis" node="0>33|1|4|1|0"/>
+        <i3dMapping id="liftCylLeftBody" node="0>33|2"/>
+        <i3dMapping id="liftCylLeftBodyVis" node="0>33|2|0"/>
+        <i3dMapping id="liftCylLeftRod" node="0>33|2|1"/>
+        <i3dMapping id="liftCylLeftRodVis" node="0>33|2|1|0"/>
+        <i3dMapping id="liftCylRightBody" node="0>33|3"/>
+        <i3dMapping id="liftCylRightBodyVis" node="0>33|3|0"/>
+        <i3dMapping id="liftCylRightRod" node="0>33|3|1"/>
+        <i3dMapping id="liftCylRightRodVis" node="0>33|3|1|0"/>
+        <i3dMapping id="roofHatch" node="0>34"/>
+        <i3dMapping id="roofHatchVis" node="0>34|0"/>
+        <i3dMapping id="frontloaderArm" node="0>35"/>
+        <i3dMapping id="frontloaderArmVis" node="0>35|0"/>
+        <i3dMapping id="frontloaderTool" node="0>35|1"/>
+        <i3dMapping id="frontloaderToolVis" node="0>35|1|0"/>
+        <i3dMapping id="collisionPolterschild" node="0>35|1|1"/>
+        <i3dMapping id="collisionPolterschildLip" node="0>35|1|2"/>
+        <i3dMapping id="tiltCylLeftRef" node="0>35|1|3"/>
+        <i3dMapping id="tiltCylRightRef" node="0>35|1|4"/>
+        <i3dMapping id="loaderCylLeftRef" node="0>35|2"/>
+        <i3dMapping id="tiltCylLeftBody" node="0>35|3"/>
+        <i3dMapping id="tiltCylLeftBodyVis" node="0>35|3|0"/>
+        <i3dMapping id="tiltCylLeftRod" node="0>35|3|1"/>
+        <i3dMapping id="tiltCylLeftRodVis" node="0>35|3|1|0"/>
+        <i3dMapping id="loaderCylRightRef" node="0>35|4"/>
+        <i3dMapping id="tiltCylRightBody" node="0>35|5"/>
+        <i3dMapping id="tiltCylRightBodyVis" node="0>35|5|0"/>
+        <i3dMapping id="tiltCylRightRod" node="0>35|5|1"/>
+        <i3dMapping id="tiltCylRightRodVis" node="0>35|5|1|0"/>
+        <i3dMapping id="loaderCylLeftBody" node="0>36"/>
+        <i3dMapping id="loaderCylLeftBodyVis" node="0>36|0"/>
+        <i3dMapping id="loaderCylLeftRod" node="0>36|1"/>
+        <i3dMapping id="loaderCylLeftRodVis" node="0>36|1|0"/>
+        <i3dMapping id="loaderCylRightBody" node="0>37"/>
+        <i3dMapping id="loaderCylRightBodyVis" node="0>37|0"/>
+        <i3dMapping id="loaderCylRightRod" node="0>37|1"/>
+        <i3dMapping id="loaderCylRightRodVis" node="0>37|1|0"/>
     </i3dMappings>
 </vehicle>

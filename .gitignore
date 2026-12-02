@@ -35,3 +35,4 @@ _build/blender_parts.json
 _build/*.blend
 _build/*.blend1
 _build/bake_cache/
+_build/referenz/
