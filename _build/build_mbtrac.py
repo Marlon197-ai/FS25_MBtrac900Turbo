@@ -48,6 +48,7 @@ MATERIALS = {
     "lightOrange": ((0.95, 0.45, 0.05), (0.70, 0.0, 0.0)),
     "hose":     ((0.05, 0.05, 0.05), (0.35, 0.0, 0.0)),      # Hydraulikschlaeuche schwarz
     "hoseYellow": ((0.90, 0.68, 0.04), (0.35, 0.0, 0.0)),    # gelbe Spiral-Schlauchschutze am Greifer (Nutzerfoto)
+    "decal":    ((1.0, 1.0, 1.0), (0.45, 0.0, 0.0)),        # Beschriftung: Farbe + Alpha aus decals_diffuse.dds
     "collision": ((1.0, 0.0, 1.0), (0.0, 0.0, 0.0)),
 }
 MAT_IDS = {name: i + 1 for i, name in enumerate(MATERIALS)}
@@ -122,11 +123,11 @@ class Mesh:
     def _part(self, mat):
         return self.parts.setdefault(mat, {"v": [], "t": []})
 
-    def quad(self, mat, p0, p1, p2, p3):
+    def quad(self, mat, p0, p1, p2, p3, uvs=((0, 0), (1, 0), (1, 1), (0, 1))):
         n = norm(cross(sub(p1, p0), sub(p3, p0)))
         part = self._part(mat)
         base = len(part["v"])
-        for p, uv in zip((p0, p1, p2, p3), ((0, 0), (1, 0), (1, 1), (0, 1))):
+        for p, uv in zip((p0, p1, p2, p3), uvs):
             part["v"].append((p, n, uv))
         part["t"].append((base, base + 1, base + 2))
         part["t"].append((base, base + 2, base + 3))
@@ -594,6 +595,80 @@ claw_l.add(Node("craneClawLeftVis", "Shape", mesh=bl("craneClawLeft"), attrs=SH)
 claw_r = rotator.add(Node("craneClawRight", t=(0, -0.38, -0.53)))
 claw_r.add(Node("craneClawRightVis", "Shape", mesh=bl("craneClawRight"), attrs=SH))
 
+# ---------------- Beschriftung (Decals): Schrift als Alpha-Textur auf flachen Quads knapp vor der Oberflaeche.
+# Lage nach Referenzfoto (Seitenansicht, Kabinenhoehe 1,69 m als Massstab). MIT blender_model.py ABGLEICHEN:
+# rearPanel aussen x = CAB_X - 0.005 + 0.03 = 0.875, z -0.62..-0.42, y 1.90..2.89; Haube flach x = HOOD_X = 0.45.
+# Schrift: Inter Bold (SIL OFL 1.1, liegt Blender bei); in die Textur gerastert, die Schriftdatei kommt nicht in den Mod.
+DECAL_FONT = r"C:\Program Files\Blender Foundation\Blender 5.3\5.3\datafiles\fonts\Inter.woff2"
+DECAL_INK = (22, 26, 14)                 # fast schwarz, leicht gruenlich wie auf dem Foto
+# name: (Zeilen, Hoehe einer Zeile in m, kursiv)
+DECAL_TEXTS = {
+    "cabMB":  (["MERCEDES-BENZ"], 0.062, False),
+    "hoodMB": (["MB trac", "900 turbo"], 0.066, True),
+}
+
+
+def make_decal_atlas():
+    """Rendert alle Schriftzuege untereinander in ein RGBA-Bild (1024 breit) -> {name: (uv-Rechteck, Seitenverhaeltnis)}."""
+    from PIL import Image, ImageDraw, ImageFont
+    px = 96                                   # Pixel je Zeilenhoehe
+    font = ImageFont.truetype(DECAL_FONT, px)
+    font.set_variation_by_name("Bold")
+    blocks = []
+    for name, (lines, _, italic) in DECAL_TEXTS.items():
+        w = max(int(font.getlength(t)) for t in lines) + 60
+        im = Image.new("L", (w, px * len(lines) + 20), 0)
+        d = ImageDraw.Draw(im)
+        for i, t in enumerate(lines):
+            d.text((30, 10 + i * px), t, font=font, fill=255)
+        if italic:                            # Scherung ~12 Grad nach rechts
+            sh = 0.21
+            im = im.transform((w + int(sh * im.height), im.height), Image.AFFINE,
+                              (1, sh, -sh * im.height, 0, 1, 0), Image.BICUBIC)
+        im = im.crop(im.getbbox())
+        blocks.append((name, im))
+    W = 1024
+    scale_ = min(1.0, (W - 8) / max(im.width for _, im in blocks))
+    blocks = [(n, im.resize((int(im.width * scale_), int(im.height * scale_)), Image.LANCZOS)) for n, im in blocks]
+    H = 1
+    while H < sum(im.height + 8 for _, im in blocks):
+        H *= 2
+    atlas = Image.new("RGBA", (W, H), DECAL_INK + (0,))
+    uv, y = {}, 4
+    for name, im in blocks:
+        layer = Image.new("RGBA", im.size, DECAL_INK + (255,))
+        layer.putalpha(im)
+        atlas.paste(layer, (4, y))
+        # UV: v=1 ist die oberste Bildzeile (im Editor geprueft, wie Blender)
+        uv[name] = ((4 / W, 1 - (y + im.height) / H, (4 + im.width) / W, 1 - y / H), im.width / im.height)
+        y += im.height + 8
+    return atlas, uv
+
+
+DECAL_ATLAS, DECAL_UV = make_decal_atlas()
+decal_m = Mesh()
+
+
+def decal(name, center, u, n, length=None):
+    """Schriftzug name mittig auf center; u = Leserichtung, n = Flaechennormale nach aussen."""
+    (u0, v0, u1, v1), aspect = DECAL_UV[name]
+    lines, line_h, _ = DECAL_TEXTS[name]
+    h = line_h * len(lines) * 1.05
+    L = length or h * aspect
+    v = cross(n, u)                            # Buchstaben-"oben"; so zeigt die Quad-Normale nach aussen
+    a, b = scale(u, L / 2), scale(v, h / 2)
+    c = center
+    decal_m.quad("decal", sub(sub(c, a), b), sub(add(c, a), b), add(add(c, a), b), add(sub(c, a), b),
+                 uvs=((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+
+
+for s in (1, -1):
+    # "MERCEDES-BENZ" senkrecht am hinteren Seitenblech, von unten nach oben lesbar (Foto: y 1,95..2,73)
+    decal("cabMB", (s * 0.879, 2.34, -0.52), (0, 1, 0), (s, 0, 0))
+    # "MB trac / 900 turbo" an der Haubenseite, hinter dem Haubengriff (z 1,52..1,74 frei gelassen)
+    decal("hoodMB", (s * 0.454, 1.68, 1.25), (0, 0, -s), (s, 0, 0))
+root.add(Node("decalsVis", "Shape", mesh=decal_m, attrs={"castsShadows": "false", "receiveShadows": "true"}))
+
 # ---------------- Dachluke zum Aufklappen (Scharnier vorn), MIT blender_model.py RH_*/HY/HZ ABGLEICHEN
 roof_hatch = root.add(Node("roofHatch", t=(0, 2.89 + 0.12 + 0.03, -0.10 + 0.32)))
 roof_hatch.add(Node("roofHatchVis", "Shape", mesh=bl("roofHatch"), attrs=SH))
@@ -694,8 +769,8 @@ BAKE_SRC = os.path.join(BUILD_DIR, "bake_textures.py")
 BAKE_CACHE = os.path.join(BUILD_DIR, "bake_cache")
 TEXTURE_TOOL = os.environ.get("GIANTS_TEXTURE_TOOL",
                               r"C:\Program Files\GIANTS Software\GIANTS_Editor_10.0.14\tools\textureTool.exe")
-NO_BAKE = {"glass"}
-_bake_salt = open(BAKE_SRC, "rb").read() + json.dumps(MATERIALS, sort_keys=True).encode()
+NO_BAKE = {"glass", "decal"}
+_bake_salt = open(BAKE_SRC, "rb").read() + json.dumps({k: v for k, v in MATERIALS.items() if k != "decal"}, sort_keys=True).encode()  # Decal backt nicht
 
 
 def shape_key(mesh):
@@ -706,7 +781,7 @@ def shape_key(mesh):
 BAKE_KEY = {}        # Knotenname -> Schluessel
 _todo = {}
 for _n, _p in nodes:
-    if _n.kind != "Shape" or _n.attrs.get("nonRenderable") == "true":
+    if _n.kind != "Shape" or _n.attrs.get("nonRenderable") == "true" or _n.name == "decalsVis":
         continue
     _k = shape_key(_n.mesh)
     BAKE_KEY[_n.name] = _k
@@ -750,15 +825,33 @@ TEX_OUT = os.path.join(OUT, "textures")
 os.makedirs(TEX_OUT, exist_ok=True)
 _used = {k for k, _, size in BAKED.values() if size}
 for _f in os.listdir(TEX_OUT):
-    if _f.split("_")[0] not in _used:
+    if _f.split("_")[0] not in _used and not _f.startswith("decals"):
         os.remove(os.path.join(TEX_OUT, _f))
 for _k in _used:
     _dst = os.path.join(TEX_OUT, _k + "_diffuse.dds")
     if not os.path.exists(_dst):
         shutil.copyfile(os.path.join(BAKE_CACHE, _k + "_diffuse.dds"), _dst)
 
+# Beschriftungs-Atlas: PNG -> DDS (BC7 mit Alpha) per textureTool, Cache ueber den Bildinhalt
+_dk = "decals" + hashlib.sha1(DECAL_ATLAS.tobytes()).hexdigest()[:10]
+_dpng = os.path.join(BAKE_CACHE, _dk + "_diffuse.png")
+if not os.path.exists(_dpng[:-4] + ".dds"):
+    os.makedirs(BAKE_CACHE, exist_ok=True)
+    DECAL_ATLAS.save(_dpng)
+    try:
+        subprocess.run([TEXTURE_TOOL, _dpng], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=90)
+    except subprocess.TimeoutExpired:
+        pass
+    if not os.path.exists(_dpng[:-4] + ".dds"):
+        sys.exit("textureTool hat keine DDS erzeugt: " + _dpng)
+for _f in os.listdir(TEX_OUT):
+    if _f.startswith("decals") and not _f.startswith(_dk):
+        os.remove(os.path.join(TEX_OUT, _f))
+shutil.copyfile(_dpng[:-4] + ".dds", os.path.join(TEX_OUT, _dk + "_diffuse.dds"))
+
 # Materialien je (Textur, Grundmaterial); Datei-IDs je Textur
 FILE_IDS = {k: i + 1 for i, k in enumerate(sorted(_used))}
+FILE_IDS[_dk] = len(FILE_IDS) + 1
 TEX_MAT_IDS = {}     # (Schluessel, Grundmaterial) -> materialId
 _next_mat = [len(MATERIALS) + 1]
 
@@ -859,10 +952,13 @@ write_node(root, 2, (0, 0, 0), rot_matrix(0, 0, 0))
 mat_lines = []
 for name, (col, spec) in MATERIALS.items():
     alpha = ALPHA.get(name)
-    extra = ' alphaBlending="true"' if alpha is not None else ""
+    extra = ' alphaBlending="true"' if alpha is not None or name == "decal" else ""
     mat_lines.append(f'    <Material name="{name}_mat" materialId="{MAT_IDS[name]}" '
                      f'diffuseColor="{fmt(col)} {fmt((alpha if alpha is not None else 1,))}" '
-                     f'specularColor="{fmt(spec)}"{extra}/>')
+                     f'specularColor="{fmt(spec)}"{extra}' + ('/>' if name != "decal" else '>'))
+    if name == "decal":
+        mat_lines.append(f'      <Texture fileId="{FILE_IDS[_dk]}"/>')
+        mat_lines.append('    </Material>')
 # Texturierte Materialien: Farbe kommt aus der Textur, Glanz/Metall aus dem Grundmaterial.
 # <Texture fileId> im GIANTS Editor 10.0.14 geprueft (getMaterialDiffuseMapFilename, 2026-11-30).
 for (key, name), mid in sorted(TEX_MAT_IDS.items(), key=lambda kv: kv[1]):

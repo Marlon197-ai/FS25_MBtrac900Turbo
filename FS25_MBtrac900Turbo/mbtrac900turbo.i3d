@@ -28,6 +28,7 @@
     <File fileId="22" filename="textures/e37c399092980b61_diffuse.dds"/>
     <File fileId="23" filename="textures/e655820780a474e1_diffuse.dds"/>
     <File fileId="24" filename="textures/e99c48d7a5762f2e_diffuse.dds"/>
+    <File fileId="25" filename="textures/decals55e33c3205_diffuse.dds"/>
   </Files>
   <Materials>
     <Material name="yellow_mat" materialId="1" diffuseColor="0.6 0.72 0.05 1" specularColor="0.45 0 0"/>
@@ -51,218 +52,221 @@
     <Material name="lightOrange_mat" materialId="19" diffuseColor="0.95 0.45 0.05 1" specularColor="0.7 0 0"/>
     <Material name="hose_mat" materialId="20" diffuseColor="0.05 0.05 0.05 1" specularColor="0.35 0 0"/>
     <Material name="hoseYellow_mat" materialId="21" diffuseColor="0.9 0.68 0.04 1" specularColor="0.35 0 0"/>
-    <Material name="collision_mat" materialId="22" diffuseColor="1 0 1 1" specularColor="0 0 0"/>
-    <Material name="81dd39f30c480873_yellow_mat" materialId="23" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="decal_mat" materialId="22" diffuseColor="1 1 1 1" specularColor="0.45 0 0" alphaBlending="true">
+      <Texture fileId="25"/>
+    </Material>
+    <Material name="collision_mat" materialId="23" diffuseColor="1 0 1 1" specularColor="0 0 0"/>
+    <Material name="81dd39f30c480873_yellow_mat" materialId="24" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_black_mat" materialId="24" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="81dd39f30c480873_black_mat" materialId="25" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_galv_mat" materialId="25" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="81dd39f30c480873_galv_mat" materialId="26" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_rubber_mat" materialId="26" diffuseColor="1 1 1 1" specularColor="0.1 0 0">
+    <Material name="81dd39f30c480873_rubber_mat" materialId="27" diffuseColor="1 1 1 1" specularColor="0.1 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_brasil_mat" materialId="27" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="81dd39f30c480873_brasil_mat" materialId="28" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_headliner_mat" materialId="28" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
+    <Material name="81dd39f30c480873_headliner_mat" materialId="29" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_gauge_mat" materialId="29" diffuseColor="1 1 1 1" specularColor="0.5 0 0">
+    <Material name="81dd39f30c480873_gauge_mat" materialId="30" diffuseColor="1 1 1 1" specularColor="0.5 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_red_mat" materialId="30" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="81dd39f30c480873_red_mat" materialId="31" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_lightRed_mat" materialId="31" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+    <Material name="81dd39f30c480873_lightRed_mat" materialId="32" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_lightOrange_mat" materialId="32" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+    <Material name="81dd39f30c480873_lightOrange_mat" materialId="33" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_lightGreen_mat" materialId="33" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
+    <Material name="81dd39f30c480873_lightGreen_mat" materialId="34" diffuseColor="1 1 1 1" specularColor="0.7 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_seat_mat" materialId="34" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
+    <Material name="81dd39f30c480873_seat_mat" materialId="35" diffuseColor="1 1 1 1" specularColor="0.2 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_olive_mat" materialId="35" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+    <Material name="81dd39f30c480873_olive_mat" materialId="36" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="81dd39f30c480873_oliveDark_mat" materialId="36" diffuseColor="1 1 1 1" specularColor="0.25 0 0">
+    <Material name="81dd39f30c480873_oliveDark_mat" materialId="37" diffuseColor="1 1 1 1" specularColor="0.25 0 0">
       <Texture fileId="15"/>
     </Material>
-    <Material name="515d5310885cfbda_tire_mat" materialId="37" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
+    <Material name="515d5310885cfbda_tire_mat" materialId="38" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
       <Texture fileId="12"/>
     </Material>
-    <Material name="515d5310885cfbda_rim_mat" materialId="38" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="515d5310885cfbda_rim_mat" materialId="39" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="12"/>
     </Material>
-    <Material name="515d5310885cfbda_black_mat" materialId="39" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="515d5310885cfbda_black_mat" materialId="40" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="12"/>
     </Material>
-    <Material name="515d5310885cfbda_galv_mat" materialId="40" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="515d5310885cfbda_galv_mat" materialId="41" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="12"/>
     </Material>
-    <Material name="ab838cd401e23897_black_mat" materialId="41" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="ab838cd401e23897_black_mat" materialId="42" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="18"/>
     </Material>
-    <Material name="ab838cd401e23897_galv_mat" materialId="42" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="ab838cd401e23897_galv_mat" materialId="43" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="18"/>
     </Material>
-    <Material name="26bcbf6d0cfc4a09_tire_mat" materialId="43" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
+    <Material name="26bcbf6d0cfc4a09_tire_mat" materialId="44" diffuseColor="1 1 1 1" specularColor="0.15 0 0">
       <Texture fileId="4"/>
     </Material>
-    <Material name="26bcbf6d0cfc4a09_rim_mat" materialId="44" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="26bcbf6d0cfc4a09_rim_mat" materialId="45" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="4"/>
     </Material>
-    <Material name="26bcbf6d0cfc4a09_black_mat" materialId="45" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="26bcbf6d0cfc4a09_black_mat" materialId="46" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="4"/>
     </Material>
-    <Material name="26bcbf6d0cfc4a09_galv_mat" materialId="46" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="26bcbf6d0cfc4a09_galv_mat" materialId="47" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="4"/>
     </Material>
-    <Material name="499f067fd7bfdaa4_black_mat" materialId="47" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="499f067fd7bfdaa4_black_mat" materialId="48" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="9"/>
     </Material>
-    <Material name="499f067fd7bfdaa4_galv_mat" materialId="48" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="499f067fd7bfdaa4_galv_mat" materialId="49" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="9"/>
     </Material>
-    <Material name="209f8f0226737017_black_mat" materialId="49" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="209f8f0226737017_black_mat" materialId="50" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="2"/>
     </Material>
-    <Material name="209f8f0226737017_galv_mat" materialId="50" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="209f8f0226737017_galv_mat" materialId="51" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="2"/>
     </Material>
-    <Material name="e37c399092980b61_galv_mat" materialId="51" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="e37c399092980b61_galv_mat" materialId="52" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="22"/>
     </Material>
-    <Material name="e37c399092980b61_red_mat" materialId="52" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="e37c399092980b61_red_mat" materialId="53" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="22"/>
     </Material>
-    <Material name="e37c399092980b61_black_mat" materialId="53" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="e37c399092980b61_black_mat" materialId="54" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="22"/>
     </Material>
-    <Material name="4a516a2bb7297529_black_mat" materialId="54" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="4a516a2bb7297529_black_mat" materialId="55" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="10"/>
     </Material>
-    <Material name="4a516a2bb7297529_galv_mat" materialId="55" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="4a516a2bb7297529_galv_mat" materialId="56" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="10"/>
     </Material>
-    <Material name="4a516a2bb7297529_red_mat" materialId="56" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="4a516a2bb7297529_red_mat" materialId="57" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="10"/>
     </Material>
-    <Material name="4c7559d3f325e698_red_mat" materialId="57" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="4c7559d3f325e698_red_mat" materialId="58" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="11"/>
     </Material>
-    <Material name="4c7559d3f325e698_galv_mat" materialId="58" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="4c7559d3f325e698_galv_mat" materialId="59" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="11"/>
     </Material>
-    <Material name="4c7559d3f325e698_hose_mat" materialId="59" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+    <Material name="4c7559d3f325e698_hose_mat" materialId="60" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
       <Texture fileId="11"/>
     </Material>
-    <Material name="4c7559d3f325e698_black_mat" materialId="60" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="4c7559d3f325e698_black_mat" materialId="61" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="11"/>
     </Material>
-    <Material name="21209d61ff37c236_red_mat" materialId="61" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="21209d61ff37c236_red_mat" materialId="62" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="3"/>
     </Material>
-    <Material name="21209d61ff37c236_galv_mat" materialId="62" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="21209d61ff37c236_galv_mat" materialId="63" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="3"/>
     </Material>
-    <Material name="21209d61ff37c236_black_mat" materialId="63" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="21209d61ff37c236_black_mat" materialId="64" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="3"/>
     </Material>
-    <Material name="21209d61ff37c236_hose_mat" materialId="64" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+    <Material name="21209d61ff37c236_hose_mat" materialId="65" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
       <Texture fileId="3"/>
     </Material>
-    <Material name="e655820780a474e1_red_mat" materialId="65" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="e655820780a474e1_red_mat" materialId="66" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="23"/>
     </Material>
-    <Material name="e655820780a474e1_galv_mat" materialId="66" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="e655820780a474e1_galv_mat" materialId="67" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="23"/>
     </Material>
-    <Material name="e655820780a474e1_black_mat" materialId="67" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="e655820780a474e1_black_mat" materialId="68" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="23"/>
     </Material>
-    <Material name="e655820780a474e1_hoseYellow_mat" materialId="68" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+    <Material name="e655820780a474e1_hoseYellow_mat" materialId="69" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
       <Texture fileId="23"/>
     </Material>
-    <Material name="2eb612c83ac48507_red_mat" materialId="69" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="2eb612c83ac48507_red_mat" materialId="70" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="5"/>
     </Material>
-    <Material name="2eb612c83ac48507_galv_mat" materialId="70" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="2eb612c83ac48507_galv_mat" materialId="71" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="5"/>
     </Material>
-    <Material name="3cfdd55e28ae59a1_red_mat" materialId="71" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="3cfdd55e28ae59a1_red_mat" materialId="72" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="7"/>
     </Material>
-    <Material name="3cfdd55e28ae59a1_galv_mat" materialId="72" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="3cfdd55e28ae59a1_galv_mat" materialId="73" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="7"/>
     </Material>
-    <Material name="d1d18eb2f9caaf83_red_mat" materialId="73" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="d1d18eb2f9caaf83_red_mat" materialId="74" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="20"/>
     </Material>
-    <Material name="d1d18eb2f9caaf83_black_mat" materialId="74" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="d1d18eb2f9caaf83_black_mat" materialId="75" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="20"/>
     </Material>
-    <Material name="d1d18eb2f9caaf83_galv_mat" materialId="75" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="d1d18eb2f9caaf83_galv_mat" materialId="76" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="20"/>
     </Material>
-    <Material name="631621952abd4366_galv_mat" materialId="76" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="631621952abd4366_galv_mat" materialId="77" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="14"/>
     </Material>
-    <Material name="d99da43435076c8b_red_mat" materialId="77" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="d99da43435076c8b_red_mat" materialId="78" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="21"/>
     </Material>
-    <Material name="d99da43435076c8b_black_mat" materialId="78" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="d99da43435076c8b_black_mat" materialId="79" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="21"/>
     </Material>
-    <Material name="d99da43435076c8b_galv_mat" materialId="79" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="d99da43435076c8b_galv_mat" materialId="80" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="21"/>
     </Material>
-    <Material name="3da5a0255615501d_galv_mat" materialId="80" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="3da5a0255615501d_galv_mat" materialId="81" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="8"/>
     </Material>
-    <Material name="373d0aa2d6eeedb7_yellow_mat" materialId="81" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
+    <Material name="373d0aa2d6eeedb7_yellow_mat" materialId="82" diffuseColor="1 1 1 1" specularColor="0.45 0 0">
       <Texture fileId="6"/>
     </Material>
-    <Material name="373d0aa2d6eeedb7_black_mat" materialId="82" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="373d0aa2d6eeedb7_black_mat" materialId="83" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="6"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_black_mat" materialId="83" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="b6765ffb16c5e16d_black_mat" materialId="84" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="19"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_galv_mat" materialId="84" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="b6765ffb16c5e16d_galv_mat" materialId="85" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="19"/>
     </Material>
-    <Material name="b6765ffb16c5e16d_hose_mat" materialId="85" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
+    <Material name="b6765ffb16c5e16d_hose_mat" materialId="86" diffuseColor="1 1 1 1" specularColor="0.35 0 0">
       <Texture fileId="19"/>
     </Material>
-    <Material name="a691dd97ec57ac10_galv_mat" materialId="86" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="a691dd97ec57ac10_galv_mat" materialId="87" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="17"/>
     </Material>
-    <Material name="a691dd97ec57ac10_black_mat" materialId="87" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="a691dd97ec57ac10_black_mat" materialId="88" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="17"/>
     </Material>
-    <Material name="a0e82a57474bb349_black_mat" materialId="88" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="a0e82a57474bb349_black_mat" materialId="89" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="16"/>
     </Material>
-    <Material name="a0e82a57474bb349_galv_mat" materialId="89" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="a0e82a57474bb349_galv_mat" materialId="90" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="16"/>
     </Material>
-    <Material name="1a4773b444ad27a6_galv_mat" materialId="90" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="1a4773b444ad27a6_galv_mat" materialId="91" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="1"/>
     </Material>
-    <Material name="5bb9df921b6c0d8f_black_mat" materialId="91" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
+    <Material name="5bb9df921b6c0d8f_black_mat" materialId="92" diffuseColor="1 1 1 1" specularColor="0.3 0 0">
       <Texture fileId="13"/>
     </Material>
-    <Material name="5bb9df921b6c0d8f_galv_mat" materialId="92" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="5bb9df921b6c0d8f_galv_mat" materialId="93" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="13"/>
     </Material>
-    <Material name="e99c48d7a5762f2e_galv_mat" materialId="93" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
+    <Material name="e99c48d7a5762f2e_galv_mat" materialId="94" diffuseColor="1 1 1 1" specularColor="0.55 0.8 0">
       <Texture fileId="24"/>
     </Material>
   </Materials>
@@ -192143,7 +192147,40 @@
         <Subset firstVertex="0" numVertices="156" firstIndex="0" numIndices="312"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="roofHatchVis" shapeId="32">
+    <IndexedTriangleSet name="decalsVis" shapeId="32">
+      <Vertices count="16" normal="true" uv0="true">
+        <v p="0.879 1.9616 -0.5525" n="1 0 0" t0="0.0039 0.7031"/>
+        <v p="0.879 2.7184 -0.5525" n="1 0 0" t0="0.8213 0.7031"/>
+        <v p="0.879 2.7184 -0.4874" n="1 0 0" t0="0.8213 0.9844"/>
+        <v p="0.879 1.9616 -0.4874" n="1 0 0" t0="0.0039 0.9844"/>
+        <v p="0.454 1.6107 1.4373" n="1 0 0" t0="0.0039 0.0156"/>
+        <v p="0.454 1.6107 1.0627" n="1 0 0" t0="0.4473 0.0156"/>
+        <v p="0.454 1.7493 1.0627" n="1 0 0" t0="0.4473 0.6719"/>
+        <v p="0.454 1.7493 1.4373" n="1 0 0" t0="0.0039 0.6719"/>
+        <v p="-0.879 1.9616 -0.4874" n="-1 0 0" t0="0.0039 0.7031"/>
+        <v p="-0.879 2.7184 -0.4874" n="-1 0 0" t0="0.8213 0.7031"/>
+        <v p="-0.879 2.7184 -0.5525" n="-1 0 0" t0="0.8213 0.9844"/>
+        <v p="-0.879 1.9616 -0.5525" n="-1 0 0" t0="0.0039 0.9844"/>
+        <v p="-0.454 1.6107 1.0627" n="-1 0 0" t0="0.0039 0.0156"/>
+        <v p="-0.454 1.6107 1.4373" n="-1 0 0" t0="0.4473 0.0156"/>
+        <v p="-0.454 1.7493 1.4373" n="-1 0 0" t0="0.4473 0.6719"/>
+        <v p="-0.454 1.7493 1.0627" n="-1 0 0" t0="0.0039 0.6719"/>
+      </Vertices>
+      <Triangles count="8">
+        <t vi="0 1 2"/>
+        <t vi="0 2 3"/>
+        <t vi="4 5 6"/>
+        <t vi="4 6 7"/>
+        <t vi="8 9 10"/>
+        <t vi="8 10 11"/>
+        <t vi="12 13 14"/>
+        <t vi="12 14 15"/>
+      </Triangles>
+      <Subsets count="1">
+        <Subset firstVertex="0" numVertices="16" firstIndex="0" numIndices="24"/>
+      </Subsets>
+    </IndexedTriangleSet>
+    <IndexedTriangleSet name="roofHatchVis" shapeId="33">
       <Vertices count="690" normal="true" uv0="true">
         <v p="-0.338 -0.003 -0.63" n="0 0 -1" t0="0.9699 0.0097"/>
         <v p="-0.338 -0.009 -0.6284" n="0 -0.4998 -0.8662" t0="0.9654 0.0097"/>
@@ -193607,7 +193644,7 @@
         <Subset firstVertex="299" numVertices="391" firstIndex="1128" numIndices="1164"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="frontloaderArmVis" shapeId="33">
+    <IndexedTriangleSet name="frontloaderArmVis" shapeId="34">
       <Vertices count="1568" normal="true" uv0="true">
         <v p="0.565 0.067 0.035" n="-1 0 0" t0="0.0648 0.1654"/>
         <v p="0.5679 0.0735 0.0374" n="-0.7039 0.6619 0.2576" t0="0.0625 0.1668"/>
@@ -196598,7 +196635,7 @@
         <Subset firstVertex="1254" numVertices="314" firstIndex="3180" numIndices="1056"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="frontloaderToolVis" shapeId="34">
+    <IndexedTriangleSet name="frontloaderToolVis" shapeId="35">
       <Vertices count="2378" normal="true" uv0="true">
         <v p="-0.775 -0.696 0.224" n="-1 0 0" t0="0.8952 0.2823"/>
         <v p="-0.7738 -0.696 0.2212" n="-0.7071 0 -0.7071" t0="0.8944 0.2823"/>
@@ -201738,7 +201775,7 @@
         <Subset firstVertex="1639" numVertices="739" firstIndex="5700" numIndices="2556"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="collisionPolterschild" shapeId="35">
+    <IndexedTriangleSet name="collisionPolterschild" shapeId="36">
       <Vertices count="24" normal="true" uv0="true">
         <v p="-0.775 -0.7 0.265" n="0 0 1" t0="0 0"/>
         <v p="0.775 -0.7 0.265" n="0 0 1" t0="1 0"/>
@@ -201783,7 +201820,7 @@
         <Subset firstVertex="0" numVertices="24" firstIndex="0" numIndices="36"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="collisionPolterschildLip" shapeId="36">
+    <IndexedTriangleSet name="collisionPolterschildLip" shapeId="37">
       <Vertices count="24" normal="true" uv0="true">
         <v p="-0.775 -0.705 0.42" n="0 0 1" t0="0 0"/>
         <v p="0.775 -0.705 0.42" n="0 0 1" t0="1 0"/>
@@ -201828,7 +201865,7 @@
         <Subset firstVertex="0" numVertices="24" firstIndex="0" numIndices="36"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="tiltCylLeftBodyVis" shapeId="37">
+    <IndexedTriangleSet name="tiltCylLeftBodyVis" shapeId="38">
       <Vertices count="532" normal="true" uv0="true">
         <v p="-0.045 0.0338 0" n="0 1 0" t0="0.4768 0.2309"/>
         <v p="0.045 0.0338 0" n="0 1 0" t0="0.4768 0.2951"/>
@@ -202798,7 +202835,7 @@
         <Subset firstVertex="436" numVertices="96" firstIndex="1116" numIndices="168"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="tiltCylLeftRodVis" shapeId="38">
+    <IndexedTriangleSet name="tiltCylLeftRodVis" shapeId="39">
       <Vertices count="144" normal="true" uv0="true">
         <v p="0 0.022 -0.6" n="0 1 0" t0="0.8331 0.9936"/>
         <v p="0 0.022 -0.03" n="0 1 0" t0="0.8331 0.0094"/>
@@ -203055,7 +203092,7 @@
         <Subset firstVertex="0" numVertices="144" firstIndex="0" numIndices="312"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="tiltCylRightBodyVis" shapeId="39">
+    <IndexedTriangleSet name="tiltCylRightBodyVis" shapeId="40">
       <Vertices count="532" normal="true" uv0="true">
         <v p="-0.045 0.0338 0" n="0 1 0" t0="0.4768 0.2309"/>
         <v p="0.045 0.0338 0" n="0 1 0" t0="0.4768 0.2951"/>
@@ -204025,7 +204062,7 @@
         <Subset firstVertex="436" numVertices="96" firstIndex="1116" numIndices="168"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="tiltCylRightRodVis" shapeId="40">
+    <IndexedTriangleSet name="tiltCylRightRodVis" shapeId="41">
       <Vertices count="144" normal="true" uv0="true">
         <v p="0 0.022 -0.6" n="0 1 0" t0="0.8331 0.9936"/>
         <v p="0 0.022 -0.03" n="0 1 0" t0="0.8331 0.0094"/>
@@ -204282,7 +204319,7 @@
         <Subset firstVertex="0" numVertices="144" firstIndex="0" numIndices="312"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="loaderCylLeftBodyVis" shapeId="41">
+    <IndexedTriangleSet name="loaderCylLeftBodyVis" shapeId="42">
       <Vertices count="534" normal="true" uv0="true">
         <v p="-0.045 0.0375 0" n="0 1 0" t0="0.7603 0.3628"/>
         <v p="0.045 0.0375 0" n="0 1 0" t0="0.7603 0.4975"/>
@@ -205254,7 +205291,7 @@
         <Subset firstVertex="438" numVertices="96" firstIndex="1116" numIndices="168"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="loaderCylLeftRodVis" shapeId="42">
+    <IndexedTriangleSet name="loaderCylLeftRodVis" shapeId="43">
       <Vertices count="144" normal="true" uv0="true">
         <v p="0 0.025 -0.56" n="0 1 0" t0="0.0409 0.9928"/>
         <v p="0 0.025 -0.03" n="0 1 0" t0="0.0409 0.0072"/>
@@ -205511,7 +205548,7 @@
         <Subset firstVertex="0" numVertices="144" firstIndex="0" numIndices="312"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="loaderCylRightBodyVis" shapeId="43">
+    <IndexedTriangleSet name="loaderCylRightBodyVis" shapeId="44">
       <Vertices count="534" normal="true" uv0="true">
         <v p="-0.045 0.0375 0" n="0 1 0" t0="0.7603 0.3628"/>
         <v p="0.045 0.0375 0" n="0 1 0" t0="0.7603 0.4975"/>
@@ -206483,7 +206520,7 @@
         <Subset firstVertex="438" numVertices="96" firstIndex="1116" numIndices="168"/>
       </Subsets>
     </IndexedTriangleSet>
-    <IndexedTriangleSet name="loaderCylRightRodVis" shapeId="44">
+    <IndexedTriangleSet name="loaderCylRightRodVis" shapeId="45">
       <Vertices count="144" normal="true" uv0="true">
         <v p="0 0.025 -0.56" n="0 1 0" t0="0.0409 0.9928"/>
         <v p="0 0.025 -0.03" n="0 1 0" t0="0.0409 0.0072"/>
@@ -206743,32 +206780,32 @@
   </Shapes>
   <Dynamics/>
   <Scene>
-    <Shape name="mbtrac900_main_component1" nodeId="1" shapeId="1" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" dynamic="true" compound="true" solverIterationCount="20">
-      <Shape name="mbtrac900_vis" nodeId="2" shapeId="2" materialIds="10 23 24 25 26 27 28 29 30 31 32 33 34 35 36" castsShadows="true" receiveShadows="true" clipDistance="300"/>
-      <Shape name="collisionCab" nodeId="3" shapeId="3" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-      <Shape name="collisionHood" nodeId="4" shapeId="4" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-      <Shape name="collisionDeck" nodeId="5" shapeId="5" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-      <Shape name="collisionCage" nodeId="6" shapeId="6" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-      <Shape name="collisionWinch" nodeId="7" shapeId="7" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-      <Shape name="exactFillRootNodeFuel" nodeId="8" translation="0.73 0.88 0" shapeId="8" materialIds="22" collision="true" compoundChild="true" nonRenderable="true" castsShadows="false" receiveShadows="false" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" density="0.0001"/>
+    <Shape name="mbtrac900_main_component1" nodeId="1" shapeId="1" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" dynamic="true" compound="true" solverIterationCount="20">
+      <Shape name="mbtrac900_vis" nodeId="2" shapeId="2" materialIds="10 24 25 26 27 28 29 30 31 32 33 34 35 36 37" castsShadows="true" receiveShadows="true" clipDistance="300"/>
+      <Shape name="collisionCab" nodeId="3" shapeId="3" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+      <Shape name="collisionHood" nodeId="4" shapeId="4" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+      <Shape name="collisionDeck" nodeId="5" shapeId="5" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+      <Shape name="collisionCage" nodeId="6" shapeId="6" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+      <Shape name="collisionWinch" nodeId="7" shapeId="7" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+      <Shape name="exactFillRootNodeFuel" nodeId="8" translation="0.73 0.88 0" shapeId="8" materialIds="23" collision="true" compoundChild="true" nonRenderable="true" castsShadows="false" receiveShadows="false" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" density="0.0001"/>
       <TransformGroup name="wheelFrontLeft" nodeId="9" translation="0.85 0.66 1.2">
-        <Shape name="wheelFrontLeftVis" nodeId="10" shapeId="9" materialIds="37 38 39 40" castsShadows="true" receiveShadows="true"/>
-        <Shape name="wheelFrontLeftHub" nodeId="11" shapeId="10" materialIds="41 42" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelFrontLeftVis" nodeId="10" shapeId="9" materialIds="38 39 40 41" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelFrontLeftHub" nodeId="11" shapeId="10" materialIds="42 43" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <TransformGroup name="wheelFrontRight" nodeId="12" translation="-0.85 0.66 1.2">
-        <Shape name="wheelFrontRightVis" nodeId="13" shapeId="11" materialIds="43 44 45 46" castsShadows="true" receiveShadows="true"/>
-        <Shape name="wheelFrontRightHub" nodeId="14" shapeId="12" materialIds="47 48" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelFrontRightVis" nodeId="13" shapeId="11" materialIds="44 45 46 47" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelFrontRightHub" nodeId="14" shapeId="12" materialIds="48 49" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <TransformGroup name="wheelBackLeft" nodeId="15" translation="0.85 0.66 -1.2">
-        <Shape name="wheelBackLeftVis" nodeId="16" shapeId="13" materialIds="37 38 39 40" castsShadows="true" receiveShadows="true"/>
-        <Shape name="wheelBackLeftHub" nodeId="17" shapeId="14" materialIds="41 42" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelBackLeftVis" nodeId="16" shapeId="13" materialIds="38 39 40 41" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelBackLeftHub" nodeId="17" shapeId="14" materialIds="42 43" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <TransformGroup name="wheelBackRight" nodeId="18" translation="-0.85 0.66 -1.2">
-        <Shape name="wheelBackRightVis" nodeId="19" shapeId="15" materialIds="43 44 45 46" castsShadows="true" receiveShadows="true"/>
-        <Shape name="wheelBackRightHub" nodeId="20" shapeId="16" materialIds="47 48" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelBackRightVis" nodeId="19" shapeId="15" materialIds="44 45 46 47" castsShadows="true" receiveShadows="true"/>
+        <Shape name="wheelBackRightHub" nodeId="20" shapeId="16" materialIds="48 49" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <TransformGroup name="steeringBase" nodeId="21" translation="0 2.02 0.24" rotation="-32 0 0">
-        <Shape name="steeringWheel" nodeId="22" shapeId="17" materialIds="49 50" castsShadows="true" receiveShadows="true"/>
+        <Shape name="steeringWheel" nodeId="22" shapeId="17" materialIds="50 51" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <TransformGroup name="playerSkin" nodeId="23" translation="0 1.66 -0.22"/>
       <TransformGroup name="exitPoint" nodeId="24" translation="1.6 0.1 0.1"/>
@@ -206795,22 +206832,22 @@
       <TransformGroup name="trailerAttacherJointBack" nodeId="43" translation="0 0.72 -2.26" rotation="0 180 0"/>
       <TransformGroup name="ptoBack" nodeId="44" translation="0 0.62 -2.15" rotation="0 180 0"/>
       <TransformGroup name="rearBlade" nodeId="45" translation="0 0.95 -2.25">
-        <Shape name="rearBladeVis" nodeId="46" shapeId="18" materialIds="51 52 53" castsShadows="true" receiveShadows="true"/>
-        <Shape name="collisionRearBlade" nodeId="47" shapeId="19" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+        <Shape name="rearBladeVis" nodeId="46" shapeId="18" materialIds="52 53 54" castsShadows="true" receiveShadows="true"/>
+        <Shape name="collisionRearBlade" nodeId="47" shapeId="19" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
       </TransformGroup>
       <TransformGroup name="craneRotY" nodeId="48" translation="0 1.8 -1.55">
-        <Shape name="craneColumnVis" nodeId="49" shapeId="20" materialIds="54 55 56" castsShadows="true" receiveShadows="true"/>
+        <Shape name="craneColumnVis" nodeId="49" shapeId="20" materialIds="55 56 57" castsShadows="true" receiveShadows="true"/>
         <TransformGroup name="craneArm1" nodeId="50" translation="0 0.68 0">
-          <Shape name="craneArm1Vis" nodeId="51" shapeId="21" materialIds="57 58 59 60" castsShadows="true" receiveShadows="true"/>
+          <Shape name="craneArm1Vis" nodeId="51" shapeId="21" materialIds="58 59 60 61" castsShadows="true" receiveShadows="true"/>
           <TransformGroup name="craneArm2" nodeId="52" translation="0 0 -2.22">
-            <Shape name="craneArm2Vis" nodeId="53" shapeId="22" materialIds="61 62 63 64" castsShadows="true" receiveShadows="true"/>
+            <Shape name="craneArm2Vis" nodeId="53" shapeId="22" materialIds="62 63 64 65" castsShadows="true" receiveShadows="true"/>
             <TransformGroup name="craneRotator" nodeId="54" translation="0 0 -2.05">
-              <Shape name="craneRotatorVis" nodeId="55" shapeId="23" materialIds="65 66 67 68" castsShadows="true" receiveShadows="true"/>
+              <Shape name="craneRotatorVis" nodeId="55" shapeId="23" materialIds="66 67 68 69" castsShadows="true" receiveShadows="true"/>
               <TransformGroup name="craneClawLeft" nodeId="56" translation="0 0.38 -0.53">
-                <Shape name="craneClawLeftVis" nodeId="57" shapeId="24" materialIds="69 70" castsShadows="true" receiveShadows="true"/>
+                <Shape name="craneClawLeftVis" nodeId="57" shapeId="24" materialIds="70 71" castsShadows="true" receiveShadows="true"/>
               </TransformGroup>
               <TransformGroup name="craneClawRight" nodeId="58" translation="0 -0.38 -0.53">
-                <Shape name="craneClawRightVis" nodeId="59" shapeId="25" materialIds="71 72" castsShadows="true" receiveShadows="true"/>
+                <Shape name="craneClawRightVis" nodeId="59" shapeId="25" materialIds="72 73" castsShadows="true" receiveShadows="true"/>
               </TransformGroup>
             </TransformGroup>
             <TransformGroup name="knuckleCylRef" nodeId="60" translation="0 0.2 0.3"/>
@@ -206818,62 +206855,63 @@
           <TransformGroup name="liftCylLeftRef" nodeId="61" translation="0.29 -0.17 -0.55"/>
           <TransformGroup name="liftCylRightRef" nodeId="62" translation="-0.29 -0.17 -0.55"/>
           <TransformGroup name="knuckleCylBody" nodeId="63" translation="0 0.3 -0.5" rotation="175.9717 0 0">
-            <Shape name="knuckleCylBodyVis" nodeId="64" shapeId="26" materialIds="73 74 75" castsShadows="true" receiveShadows="true"/>
+            <Shape name="knuckleCylBodyVis" nodeId="64" shapeId="26" materialIds="74 75 76" castsShadows="true" receiveShadows="true"/>
             <TransformGroup name="knuckleCylRod" nodeId="65" translation="0 0 1.4235">
-              <Shape name="knuckleCylRodVis" nodeId="66" shapeId="27" materialIds="76" castsShadows="true" receiveShadows="true"/>
+              <Shape name="knuckleCylRodVis" nodeId="66" shapeId="27" materialIds="77" castsShadows="true" receiveShadows="true"/>
             </TransformGroup>
           </TransformGroup>
         </TransformGroup>
         <TransformGroup name="liftCylLeftBody" nodeId="67" translation="0.29 0.14 0.28" rotation="-155.9735 0 0">
-          <Shape name="liftCylLeftBodyVis" nodeId="68" shapeId="28" materialIds="77 78 79" castsShadows="true" receiveShadows="true"/>
+          <Shape name="liftCylLeftBodyVis" nodeId="68" shapeId="28" materialIds="78 79 80" castsShadows="true" receiveShadows="true"/>
           <TransformGroup name="liftCylLeftRod" nodeId="69" translation="0 0 0.9087">
-            <Shape name="liftCylLeftRodVis" nodeId="70" shapeId="29" materialIds="80" castsShadows="true" receiveShadows="true"/>
+            <Shape name="liftCylLeftRodVis" nodeId="70" shapeId="29" materialIds="81" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
         <TransformGroup name="liftCylRightBody" nodeId="71" translation="-0.29 0.14 0.28" rotation="-155.9735 0 0">
-          <Shape name="liftCylRightBodyVis" nodeId="72" shapeId="30" materialIds="77 78 79" castsShadows="true" receiveShadows="true"/>
+          <Shape name="liftCylRightBodyVis" nodeId="72" shapeId="30" materialIds="78 79 80" castsShadows="true" receiveShadows="true"/>
           <TransformGroup name="liftCylRightRod" nodeId="73" translation="0 0 0.9087">
-            <Shape name="liftCylRightRodVis" nodeId="74" shapeId="31" materialIds="80" castsShadows="true" receiveShadows="true"/>
+            <Shape name="liftCylRightRodVis" nodeId="74" shapeId="31" materialIds="81" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="roofHatch" nodeId="75" translation="0 3.04 0.22">
-        <Shape name="roofHatchVis" nodeId="76" shapeId="32" materialIds="81 82" castsShadows="true" receiveShadows="true"/>
+      <Shape name="decalsVis" nodeId="75" shapeId="32" materialIds="22" castsShadows="false" receiveShadows="true"/>
+      <TransformGroup name="roofHatch" nodeId="76" translation="0 3.04 0.22">
+        <Shape name="roofHatchVis" nodeId="77" shapeId="33" materialIds="82 83" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
-      <TransformGroup name="frontloaderArm" nodeId="77" translation="0 1.85 0.85">
-        <Shape name="frontloaderArmVis" nodeId="78" shapeId="33" materialIds="83 84 85" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="frontloaderTool" nodeId="79" translation="0 -1.1 1.5">
-          <Shape name="frontloaderToolVis" nodeId="80" shapeId="34" materialIds="86 87" castsShadows="true" receiveShadows="true"/>
-          <Shape name="collisionPolterschild" nodeId="81" shapeId="35" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-          <Shape name="collisionPolterschildLip" nodeId="82" shapeId="36" materialIds="22" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
-          <TransformGroup name="tiltCylLeftRef" nodeId="83" translation="0.6 0.3 -0.08"/>
-          <TransformGroup name="tiltCylRightRef" nodeId="84" translation="-0.6 0.3 -0.08"/>
+      <TransformGroup name="frontloaderArm" nodeId="78" translation="0 1.85 0.85">
+        <Shape name="frontloaderArmVis" nodeId="79" shapeId="34" materialIds="84 85 86" castsShadows="true" receiveShadows="true"/>
+        <TransformGroup name="frontloaderTool" nodeId="80" translation="0 -1.1 1.5">
+          <Shape name="frontloaderToolVis" nodeId="81" shapeId="35" materialIds="87 88" castsShadows="true" receiveShadows="true"/>
+          <Shape name="collisionPolterschild" nodeId="82" shapeId="36" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+          <Shape name="collisionPolterschildLip" nodeId="83" shapeId="37" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
+          <TransformGroup name="tiltCylLeftRef" nodeId="84" translation="0.6 0.3 -0.08"/>
+          <TransformGroup name="tiltCylRightRef" nodeId="85" translation="-0.6 0.3 -0.08"/>
         </TransformGroup>
-        <TransformGroup name="loaderCylLeftRef" nodeId="85" translation="0.525 -0.4 0.75"/>
-        <TransformGroup name="tiltCylLeftBody" nodeId="86" translation="0.6 -0.08 0.62" rotation="41.9872 0 0">
-          <Shape name="tiltCylLeftBodyVis" nodeId="87" shapeId="37" materialIds="88 89" castsShadows="true" receiveShadows="true"/>
-          <TransformGroup name="tiltCylLeftRod" nodeId="88" translation="0 0 1.0763">
-            <Shape name="tiltCylLeftRodVis" nodeId="89" shapeId="38" materialIds="90" castsShadows="true" receiveShadows="true"/>
+        <TransformGroup name="loaderCylLeftRef" nodeId="86" translation="0.525 -0.4 0.75"/>
+        <TransformGroup name="tiltCylLeftBody" nodeId="87" translation="0.6 -0.08 0.62" rotation="41.9872 0 0">
+          <Shape name="tiltCylLeftBodyVis" nodeId="88" shapeId="38" materialIds="89 90" castsShadows="true" receiveShadows="true"/>
+          <TransformGroup name="tiltCylLeftRod" nodeId="89" translation="0 0 1.0763">
+            <Shape name="tiltCylLeftRodVis" nodeId="90" shapeId="39" materialIds="91" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
-        <TransformGroup name="loaderCylRightRef" nodeId="90" translation="-0.525 -0.4 0.75"/>
-        <TransformGroup name="tiltCylRightBody" nodeId="91" translation="-0.6 -0.08 0.62" rotation="41.9872 0 0">
-          <Shape name="tiltCylRightBodyVis" nodeId="92" shapeId="39" materialIds="88 89" castsShadows="true" receiveShadows="true"/>
-          <TransformGroup name="tiltCylRightRod" nodeId="93" translation="0 0 1.0763">
-            <Shape name="tiltCylRightRodVis" nodeId="94" shapeId="40" materialIds="90" castsShadows="true" receiveShadows="true"/>
+        <TransformGroup name="loaderCylRightRef" nodeId="91" translation="-0.525 -0.4 0.75"/>
+        <TransformGroup name="tiltCylRightBody" nodeId="92" translation="-0.6 -0.08 0.62" rotation="41.9872 0 0">
+          <Shape name="tiltCylRightBodyVis" nodeId="93" shapeId="40" materialIds="89 90" castsShadows="true" receiveShadows="true"/>
+          <TransformGroup name="tiltCylRightRod" nodeId="94" translation="0 0 1.0763">
+            <Shape name="tiltCylRightRodVis" nodeId="95" shapeId="41" materialIds="91" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="loaderCylLeftBody" nodeId="95" translation="0.525 1.15 1" rotation="-26.5651 0 0">
-        <Shape name="loaderCylLeftBodyVis" nodeId="96" shapeId="41" materialIds="91 92" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="loaderCylLeftRod" nodeId="97" translation="0 0 0.6708">
-          <Shape name="loaderCylLeftRodVis" nodeId="98" shapeId="42" materialIds="93" castsShadows="true" receiveShadows="true"/>
+      <TransformGroup name="loaderCylLeftBody" nodeId="96" translation="0.525 1.15 1" rotation="-26.5651 0 0">
+        <Shape name="loaderCylLeftBodyVis" nodeId="97" shapeId="42" materialIds="92 93" castsShadows="true" receiveShadows="true"/>
+        <TransformGroup name="loaderCylLeftRod" nodeId="98" translation="0 0 0.6708">
+          <Shape name="loaderCylLeftRodVis" nodeId="99" shapeId="43" materialIds="94" castsShadows="true" receiveShadows="true"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="loaderCylRightBody" nodeId="99" translation="-0.525 1.15 1" rotation="-26.5651 0 0">
-        <Shape name="loaderCylRightBodyVis" nodeId="100" shapeId="43" materialIds="91 92" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="loaderCylRightRod" nodeId="101" translation="0 0 0.6708">
-          <Shape name="loaderCylRightRodVis" nodeId="102" shapeId="44" materialIds="93" castsShadows="true" receiveShadows="true"/>
+      <TransformGroup name="loaderCylRightBody" nodeId="100" translation="-0.525 1.15 1" rotation="-26.5651 0 0">
+        <Shape name="loaderCylRightBodyVis" nodeId="101" shapeId="44" materialIds="92 93" castsShadows="true" receiveShadows="true"/>
+        <TransformGroup name="loaderCylRightRod" nodeId="102" translation="0 0 0.6708">
+          <Shape name="loaderCylRightRodVis" nodeId="103" shapeId="45" materialIds="94" castsShadows="true" receiveShadows="true"/>
         </TransformGroup>
       </TransformGroup>
     </Shape>

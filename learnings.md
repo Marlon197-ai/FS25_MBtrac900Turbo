@@ -83,3 +83,14 @@ und für jeden, der am Generator weiterbaut.
   (Welt minus Scharnierpunkt). Steuerachse AXIS_CRANE_TOOL3 ist eine ANNAHME.
 - **Dachhöhe ändern** betrifft beide Dateien: CAB_ROOF/CAGE_TOP/EX_TOP (Blender) und ROOF_IN, Licht-, Beacon-,
   Raycast-, Partikel-Knoten, Käfig-Kollision und `<size height>` (Generator).
+
+## Nachtrag (2026-12-02): Beschriftung
+
+- **Decals:** eigene Shape `decalsVis` (nicht gebacken) mit Material `decal`: `alphaBlending="true"` + `<Texture>`
+  auf einem RGBA-Atlas. Im Editor geprüft (alphaBlended=true, Textur hängt). Quads 3–4 mm vor der Fläche.
+- **Atlas:** Pillow rendert den Text; `textureTool.exe` macht aus RGBA-PNG automatisch BC7 (DXGI 98) mit Alpha.
+- **Schrift:** Inter Bold (SIL OFL 1.1, liegt Blender bei). Nur gerastert im Mod, die Schriftdatei wird nicht verteilt.
+- **Leserichtung:** u = Leserichtung, Buchstaben-oben v = n × u, dann zeigt die Quad-Normale nach außen
+  und die Schrift ist nicht gespiegelt. Senkrechter Schriftzug: u = +y auf beiden Seiten.
+- **Neues Material ohne Neubacken:** Material aus dem Bake-Salt ausnehmen (sonst werden alle Texturen neu gebacken).
+- Haubengriff sitzt bei z 1,52–1,74 / y 1,70 → Haubenschriftzug weiter hinten (z ≈ 1,05–1,45) als auf dem Foto.
