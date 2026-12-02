@@ -111,3 +111,16 @@ und für jeden, der am Generator weiterbaut.
   das Spiel setzt Shader-Parameter `colorScale` → Material braucht `$data/shaders/vehicleShader.xml` (customShaderId).
   Basisspiel: Texture = white_diffuse, Farbe aus colorScale, AO/Masken in Glossmap (vmask). Slot-Name steht am Subset
   (`materialSlotName="…"`, Beispiel-i3d im Netz). Wie unsere gebackene Textur mit dem vehicleShader zusammenspielt: ungeprüft.
+
+## Ingame-Test 2026-12-02: schwebt / faehrt nicht / Lader tot
+- `translation#transMin/transMax/startTrans` und `rotation#rotMin/rotMax/startRot` sind ABSOLUTE Knotenwerte
+  (Cylindered.lua: `tool.curTrans[axis] = tool.startTrans`). Rueckeschild hatte startTrans=0.4 bei Knoten-y 0.95
+  -> Schild 50 cm im Boden, Trac hinten aufgebockt. Fix: transMin/Max/startTrans = 0.95/1.40/1.35.
+- Grundstellung beweglicher Teile direkt in die i3d schreiben (= startRot/startTrans), damit nichts den Boden
+  beruehrt, falls movingTools nicht geladen werden.
+- `cylinderedConfigurations`: ohne gespeicherte Konfiguration (alter Spielstand) nimmt Cylindered Index 1
+  -> Standardvariante zuerst auflisten.
+- Parallelfuehrung Frontlader: `<dependentMovingTool node="frontloaderTool" speedScale="-armSpeed/toolSpeed"/>`
+  am Arm (externalMove = speedScale * move).
+- log.txt: "Wheel shape not found ... wheelShapeIndex 65-68" nur im ersten Frame nach dem Laden,
+  zeitgleich mit "Non-cpu collision mesh ... cooked at runtime" (Textformat-i3d ohne .i3d.shapes). Offen, ob relevant.

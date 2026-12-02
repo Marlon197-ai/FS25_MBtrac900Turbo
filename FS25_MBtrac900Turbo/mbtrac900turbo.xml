@@ -153,7 +153,76 @@
         <!-- Shop-Auswahl Frontlader (Format aus FS25-LUADOC: Cylindered.onLoad laedt die festen movingTools/-Parts
              UND die von cylinderedConfiguration(n); objectChange gilt fuer alle Konfigurationsarten).
              ANNAHME (im Spiel testen): compoundChildActive="false" + rigidBodyTypeActive="None" entfernt die Kollision. -->
+        <!-- Reihenfolge: Standard (mit Polterschild) zuerst. Cylindered.onLoad nimmt ohne gesetzte Konfiguration
+             (z. B. Fahrzeug aus einem alten Spielstand) Index 1 - das muss der voll bedienbare Lader sein. -->
         <cylinderedConfigurations title="Frontlader">
+            <cylinderedConfiguration name="Frontlader mit Polterschild" price="6500" isDefault="true">
+                <!-- ANNAHME: AXIS_FRONTLOADER_ARM/_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
+                <movingTools>
+                    <movingTool node="frontloaderArm" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-12"/>
+                        <dependentMovingTool node="frontloaderTool" speedScale="-0.6"/>
+                        <dependentPart node="loaderCylLeftBody"/>
+                        <dependentPart node="loaderCylRightBody"/>
+                    </movingTool>
+                    <movingTool node="frontloaderTool" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                        <rotation rotSpeed="30" rotAcceleration="100" rotMin="-40" rotMax="60" rotationAxis="1" startRot="12"/>
+                        <dependentPart node="tiltCylLeftBody"/>
+                        <dependentPart node="tiltCylRightBody"/>
+                    </movingTool>
+                </movingTools>
+                <movingParts>
+                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
+                        <translatingPart node="loaderCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
+                        <translatingPart node="tiltCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
+                        <translatingPart node="loaderCylRightRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
+                        <translatingPart node="tiltCylRightRod"/>
+                    </movingPart>
+                </movingParts>
+            </cylinderedConfiguration>
+            <cylinderedConfiguration name="Frontlader ohne Schild" price="4500">
+                <objectChange node="polterschildVis" visibilityActive="false"/>
+                <objectChange node="collisionPolterschild" compoundChildActive="false" rigidBodyTypeActive="None"/>
+                <objectChange node="collisionPolterschildLip" compoundChildActive="false" rigidBodyTypeActive="None"/>
+                <!-- ANNAHME: AXIS_FRONTLOADER_ARM/_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
+                <movingTools>
+                    <movingTool node="frontloaderArm" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-12"/>
+                        <dependentMovingTool node="frontloaderTool" speedScale="-0.6"/>
+                        <dependentPart node="loaderCylLeftBody"/>
+                        <dependentPart node="loaderCylRightBody"/>
+                    </movingTool>
+                    <movingTool node="frontloaderTool" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                        <rotation rotSpeed="30" rotAcceleration="100" rotMin="-40" rotMax="60" rotationAxis="1" startRot="12"/>
+                        <dependentPart node="tiltCylLeftBody"/>
+                        <dependentPart node="tiltCylRightBody"/>
+                    </movingTool>
+                </movingTools>
+                <movingParts>
+                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
+                        <translatingPart node="loaderCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
+                        <translatingPart node="tiltCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
+                        <translatingPart node="loaderCylRightRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
+                        <translatingPart node="tiltCylRightRod"/>
+                    </movingPart>
+                </movingParts>
+            </cylinderedConfiguration>
             <cylinderedConfiguration name="ohne Frontlader" price="0">
                 <objectChange node="frontloaderArm" visibilityActive="false"/>
                 <objectChange node="loaderConsole" visibilityActive="false"/>
@@ -161,71 +230,6 @@
                 <objectChange node="loaderCylRightBody" visibilityActive="false"/>
                 <objectChange node="collisionPolterschild" compoundChildActive="false" rigidBodyTypeActive="None"/>
                 <objectChange node="collisionPolterschildLip" compoundChildActive="false" rigidBodyTypeActive="None"/>
-            </cylinderedConfiguration>
-            <cylinderedConfiguration name="Frontlader ohne Schild" price="4500">
-                <objectChange node="polterschildVis" visibilityActive="false"/>
-                <objectChange node="collisionPolterschild" compoundChildActive="false" rigidBodyTypeActive="None"/>
-                <objectChange node="collisionPolterschildLip" compoundChildActive="false" rigidBodyTypeActive="None"/>
-                <!-- ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
-                <movingTools>
-                    <movingTool node="frontloaderArm" isConsumingPower="true">
-                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
-                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
-                        <dependentPart node="loaderCylLeftBody"/>
-                        <dependentPart node="loaderCylRightBody"/>
-                    </movingTool>
-                    <movingTool node="frontloaderTool" isConsumingPower="true">
-                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
-                        <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
-                        <dependentPart node="tiltCylLeftBody"/>
-                        <dependentPart node="tiltCylRightBody"/>
-                    </movingTool>
-                </movingTools>
-                <movingParts>
-                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
-                        <translatingPart node="loaderCylLeftRod"/>
-                    </movingPart>
-                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
-                        <translatingPart node="tiltCylLeftRod"/>
-                    </movingPart>
-                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
-                        <translatingPart node="loaderCylRightRod"/>
-                    </movingPart>
-                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
-                        <translatingPart node="tiltCylRightRod"/>
-                    </movingPart>
-                </movingParts>
-            </cylinderedConfiguration>
-            <cylinderedConfiguration name="Frontlader mit Polterschild" price="6500" isDefault="true">
-                <!-- ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
-                <movingTools>
-                    <movingTool node="frontloaderArm" isConsumingPower="true">
-                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
-                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
-                        <dependentPart node="loaderCylLeftBody"/>
-                        <dependentPart node="loaderCylRightBody"/>
-                    </movingTool>
-                    <movingTool node="frontloaderTool" isConsumingPower="true">
-                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
-                        <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
-                        <dependentPart node="tiltCylLeftBody"/>
-                        <dependentPart node="tiltCylRightBody"/>
-                    </movingTool>
-                </movingTools>
-                <movingParts>
-                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
-                        <translatingPart node="loaderCylLeftRod"/>
-                    </movingPart>
-                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
-                        <translatingPart node="tiltCylLeftRod"/>
-                    </movingPart>
-                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
-                        <translatingPart node="loaderCylRightRod"/>
-                    </movingPart>
-                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
-                        <translatingPart node="tiltCylRightRod"/>
-                    </movingPart>
-                </movingParts>
             </cylinderedConfiguration>
         </cylinderedConfigurations>
         <movingTools>
@@ -266,7 +270,7 @@
             <!-- Rueckeschild -->
             <movingTool node="rearBlade" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
-                <translation transSpeed="0.25" transAcceleration="1" transMin="0" transMax="0.45" translationAxis="2" startTrans="0.4"/>
+                <translation transSpeed="0.25" transAcceleration="1" transMin="0.95" transMax="1.40" translationAxis="2" startTrans="1.35"/>
             </movingTool>
         </movingTools>
         <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->

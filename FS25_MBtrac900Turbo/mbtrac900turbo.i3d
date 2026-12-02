@@ -206966,7 +206966,7 @@
       </TransformGroup>
       <TransformGroup name="trailerAttacherJointBack" nodeId="43" translation="0 0.72 -2.26" rotation="0 180 0"/>
       <TransformGroup name="ptoBack" nodeId="44" translation="0 0.62 -2.15" rotation="0 180 0"/>
-      <TransformGroup name="rearBlade" nodeId="45" translation="0 0.95 -2.25">
+      <TransformGroup name="rearBlade" nodeId="45" translation="0 1.35 -2.25">
         <Shape name="rearBladeVis" nodeId="46" shapeId="18" materialIds="52 53 54" castsShadows="true" receiveShadows="true"/>
         <Shape name="collisionRearBlade" nodeId="47" shapeId="19" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
       </TransformGroup>
@@ -207014,9 +207014,9 @@
         <Shape name="roofHatchVis" nodeId="77" shapeId="33" materialIds="82 83" castsShadows="true" receiveShadows="true"/>
       </TransformGroup>
       <Shape name="roofHatchBase" nodeId="78" shapeId="34" materialIds="84 85" castsShadows="true" receiveShadows="true"/>
-      <TransformGroup name="frontloaderArm" nodeId="79" translation="0 1.85 0.85">
+      <TransformGroup name="frontloaderArm" nodeId="79" translation="0 1.85 0.85" rotation="-12 0 0">
         <Shape name="frontloaderArmVis" nodeId="80" shapeId="35" materialIds="86 87 88" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="frontloaderTool" nodeId="81" translation="0 -1.1 1.5">
+        <TransformGroup name="frontloaderTool" nodeId="81" translation="0 -1.1 1.5" rotation="12 0 0">
           <Shape name="frontloaderToolVis" nodeId="82" shapeId="36" materialIds="89 90" castsShadows="true" receiveShadows="true"/>
           <Shape name="polterschildVis" nodeId="83" shapeId="37" materialIds="91 92" castsShadows="true" receiveShadows="true"/>
           <Shape name="collisionPolterschild" nodeId="84" shapeId="38" materialIds="23" collision="true" nonRenderable="true" castsShadows="false" receiveShadows="false" density="1" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" compoundChild="true"/>
@@ -207025,30 +207025,30 @@
           <TransformGroup name="tiltCylRightRef" nodeId="87" translation="-0.6 0.3 -0.08"/>
         </TransformGroup>
         <TransformGroup name="loaderCylLeftRef" nodeId="88" translation="0.525 -0.4 0.75"/>
-        <TransformGroup name="tiltCylLeftBody" nodeId="89" translation="0.6 -0.08 0.62" rotation="41.9872 0 0">
+        <TransformGroup name="tiltCylLeftBody" nodeId="89" translation="0.6 -0.08 0.62" rotation="39.405 0 0">
           <Shape name="tiltCylLeftBodyVis" nodeId="90" shapeId="40" materialIds="93 94" castsShadows="true" receiveShadows="true"/>
-          <TransformGroup name="tiltCylLeftRod" nodeId="91" translation="0 0 1.0763">
+          <TransformGroup name="tiltCylLeftRod" nodeId="91" translation="0 0 1.1183">
             <Shape name="tiltCylLeftRodVis" nodeId="92" shapeId="41" materialIds="95" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
         <TransformGroup name="loaderCylRightRef" nodeId="93" translation="-0.525 -0.4 0.75"/>
-        <TransformGroup name="tiltCylRightBody" nodeId="94" translation="-0.6 -0.08 0.62" rotation="41.9872 0 0">
+        <TransformGroup name="tiltCylRightBody" nodeId="94" translation="-0.6 -0.08 0.62" rotation="39.405 0 0">
           <Shape name="tiltCylRightBodyVis" nodeId="95" shapeId="42" materialIds="93 94" castsShadows="true" receiveShadows="true"/>
-          <TransformGroup name="tiltCylRightRod" nodeId="96" translation="0 0 1.0763">
+          <TransformGroup name="tiltCylRightRod" nodeId="96" translation="0 0 1.1183">
             <Shape name="tiltCylRightRodVis" nodeId="97" shapeId="43" materialIds="95" castsShadows="true" receiveShadows="true"/>
           </TransformGroup>
         </TransformGroup>
       </TransformGroup>
       <Shape name="loaderConsole" nodeId="98" shapeId="44" materialIds="96" castsShadows="true" receiveShadows="true"/>
-      <TransformGroup name="loaderCylLeftBody" nodeId="99" translation="0.525 1.15 1" rotation="-26.5651 0 0">
+      <TransformGroup name="loaderCylLeftBody" nodeId="99" translation="0.525 1.15 1" rotation="-34.8726 0 0">
         <Shape name="loaderCylLeftBodyVis" nodeId="100" shapeId="45" materialIds="97 98" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="loaderCylLeftRod" nodeId="101" translation="0 0 0.6708">
+        <TransformGroup name="loaderCylLeftRod" nodeId="101" translation="0 0 0.8127">
           <Shape name="loaderCylLeftRodVis" nodeId="102" shapeId="46" materialIds="99" castsShadows="true" receiveShadows="true"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="loaderCylRightBody" nodeId="103" translation="-0.525 1.15 1" rotation="-26.5651 0 0">
+      <TransformGroup name="loaderCylRightBody" nodeId="103" translation="-0.525 1.15 1" rotation="-34.8726 0 0">
         <Shape name="loaderCylRightBodyVis" nodeId="104" shapeId="47" materialIds="97 98" castsShadows="true" receiveShadows="true"/>
-        <TransformGroup name="loaderCylRightRod" nodeId="105" translation="0 0 0.6708">
+        <TransformGroup name="loaderCylRightRod" nodeId="105" translation="0 0 0.8127">
           <Shape name="loaderCylRightRodVis" nodeId="106" shapeId="48" materialIds="99" castsShadows="true" receiveShadows="true"/>
         </TransformGroup>
       </TransformGroup>
