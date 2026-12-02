@@ -150,6 +150,84 @@
     </powerTakeOffs>
 
     <cylindered>
+        <!-- Shop-Auswahl Frontlader (Format aus FS25-LUADOC: Cylindered.onLoad laedt die festen movingTools/-Parts
+             UND die von cylinderedConfiguration(n); objectChange gilt fuer alle Konfigurationsarten).
+             ANNAHME (im Spiel testen): compoundChildActive="false" + rigidBodyTypeActive="None" entfernt die Kollision. -->
+        <cylinderedConfigurations title="Frontlader">
+            <cylinderedConfiguration name="ohne Frontlader" price="0">
+                <objectChange node="frontloaderArm" visibilityActive="false"/>
+                <objectChange node="loaderConsole" visibilityActive="false"/>
+                <objectChange node="loaderCylLeftBody" visibilityActive="false"/>
+                <objectChange node="loaderCylRightBody" visibilityActive="false"/>
+                <objectChange node="collisionPolterschild" compoundChildActive="false" rigidBodyTypeActive="None"/>
+                <objectChange node="collisionPolterschildLip" compoundChildActive="false" rigidBodyTypeActive="None"/>
+            </cylinderedConfiguration>
+            <cylinderedConfiguration name="Frontlader ohne Schild" price="4500">
+                <objectChange node="polterschildVis" visibilityActive="false"/>
+                <objectChange node="collisionPolterschild" compoundChildActive="false" rigidBodyTypeActive="None"/>
+                <objectChange node="collisionPolterschildLip" compoundChildActive="false" rigidBodyTypeActive="None"/>
+                <!-- ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
+                <movingTools>
+                    <movingTool node="frontloaderArm" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
+                        <dependentPart node="loaderCylLeftBody"/>
+                        <dependentPart node="loaderCylRightBody"/>
+                    </movingTool>
+                    <movingTool node="frontloaderTool" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                        <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
+                        <dependentPart node="tiltCylLeftBody"/>
+                        <dependentPart node="tiltCylRightBody"/>
+                    </movingTool>
+                </movingTools>
+                <movingParts>
+                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
+                        <translatingPart node="loaderCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
+                        <translatingPart node="tiltCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
+                        <translatingPart node="loaderCylRightRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
+                        <translatingPart node="tiltCylRightRod"/>
+                    </movingPart>
+                </movingParts>
+            </cylinderedConfiguration>
+            <cylinderedConfiguration name="Frontlader mit Polterschild" price="6500" isDefault="true">
+                <!-- ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
+                <movingTools>
+                    <movingTool node="frontloaderArm" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
+                        <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
+                        <dependentPart node="loaderCylLeftBody"/>
+                        <dependentPart node="loaderCylRightBody"/>
+                    </movingTool>
+                    <movingTool node="frontloaderTool" isConsumingPower="true">
+                        <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
+                        <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
+                        <dependentPart node="tiltCylLeftBody"/>
+                        <dependentPart node="tiltCylRightBody"/>
+                    </movingTool>
+                </movingTools>
+                <movingParts>
+                    <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
+                        <translatingPart node="loaderCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
+                        <translatingPart node="tiltCylLeftRod"/>
+                    </movingPart>
+                    <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
+                        <translatingPart node="loaderCylRightRod"/>
+                    </movingPart>
+                    <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
+                        <translatingPart node="tiltCylRightRod"/>
+                    </movingPart>
+                </movingParts>
+            </cylinderedConfiguration>
+        </cylinderedConfigurations>
         <movingTools>
             <!-- Forstkran -->
             <movingTool node="craneRotY" isConsumingPower="true">
@@ -179,21 +257,8 @@
             <movingTool node="craneClawRight">
                 <rotation rotSpeed="60" rotAcceleration="200" rotMin="-55" rotMax="5" rotationAxis="1" startRot="0"/>
             </movingTool>
-            <!-- Frontlader mit Polterschild (fest verbaut). ANNAHME: AXIS_FRONTLOADER_TOOL und die Icon-Namen
-                 sind nicht gegen vehicle.xsd/Basisspiel geprueft; Icons vom Kran uebernommen. -->
-            <movingTool node="frontloaderArm" isConsumingPower="true">
-                <controls axis="AXIS_FRONTLOADER_ARM" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
-                <rotation rotSpeed="18" rotAcceleration="60" rotMin="-45" rotMax="3" rotationAxis="1" startRot="-8"/>
-                <dependentPart node="loaderCylLeftBody"/>
-                <dependentPart node="loaderCylRightBody"/>
-            </movingTool>
-            <movingTool node="frontloaderTool" isConsumingPower="true">
-                <controls axis="AXIS_FRONTLOADER_TOOL" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
-                <rotation rotSpeed="30" rotAcceleration="80" rotMin="-40" rotMax="60" rotationAxis="1" startRot="8"/>
-                <dependentPart node="tiltCylLeftBody"/>
-                <dependentPart node="tiltCylRightBody"/>
-            </movingTool>
-            <!-- Dachluke. ANNAHME: Achse AXIS_CRANE_TOOL3 nicht gegen das Basisspiel geprueft -->
+            <!-- Dachluke. ANNAHME: Achse AXIS_CRANE_TOOL3 nicht gegen das Basisspiel geprueft.
+                 Bei "ohne Dachluke" bleibt das Werkzeug bedienbar, bewegt aber nur einen unsichtbaren Knoten. -->
             <movingTool node="roofHatch">
                 <controls axis="AXIS_CRANE_TOOL3" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM2_ROTATE_X"/>
                 <rotation rotSpeed="40" rotAcceleration="120" rotMin="0" rotMax="70" rotationAxis="1" startRot="0"/>
@@ -215,20 +280,17 @@
             <movingPart node="knuckleCylBody" referenceFrame="craneArm1" referencePoint="knuckleCylRef">
                 <translatingPart node="knuckleCylRod"/>
             </movingPart>
-            <movingPart node="loaderCylLeftBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylLeftRef">
-                <translatingPart node="loaderCylLeftRod"/>
-            </movingPart>
-            <movingPart node="tiltCylLeftBody" referenceFrame="frontloaderArm" referencePoint="tiltCylLeftRef">
-                <translatingPart node="tiltCylLeftRod"/>
-            </movingPart>
-            <movingPart node="loaderCylRightBody" referenceFrame="mbtrac900_main_component1" referencePoint="loaderCylRightRef">
-                <translatingPart node="loaderCylRightRod"/>
-            </movingPart>
-            <movingPart node="tiltCylRightBody" referenceFrame="frontloaderArm" referencePoint="tiltCylRightRef">
-                <translatingPart node="tiltCylRightRod"/>
-            </movingPart>
         </movingParts>
     </cylindered>
+
+    <!-- Shop-Auswahl Dachluke (designConfigurations + objectChange, Format wie FS25-Basisspiel) -->
+    <designConfigurations title="Dachluke">
+        <designConfiguration name="mit Dachluke" price="350" isDefault="true"/>
+        <designConfiguration name="ohne Dachluke" price="0">
+            <objectChange node="roofHatch" visibilityActive="false"/>
+            <objectChange node="roofHatchBase" visibilityActive="false"/>
+        </designConfiguration>
+    </designConfigurations>
 
     <fillUnit>
         <fillUnitConfigurations>
@@ -321,31 +383,34 @@
         <i3dMapping id="decalsVis" node="0>34"/>
         <i3dMapping id="roofHatch" node="0>35"/>
         <i3dMapping id="roofHatchVis" node="0>35|0"/>
-        <i3dMapping id="frontloaderArm" node="0>36"/>
-        <i3dMapping id="frontloaderArmVis" node="0>36|0"/>
-        <i3dMapping id="frontloaderTool" node="0>36|1"/>
-        <i3dMapping id="frontloaderToolVis" node="0>36|1|0"/>
-        <i3dMapping id="collisionPolterschild" node="0>36|1|1"/>
-        <i3dMapping id="collisionPolterschildLip" node="0>36|1|2"/>
-        <i3dMapping id="tiltCylLeftRef" node="0>36|1|3"/>
-        <i3dMapping id="tiltCylRightRef" node="0>36|1|4"/>
-        <i3dMapping id="loaderCylLeftRef" node="0>36|2"/>
-        <i3dMapping id="tiltCylLeftBody" node="0>36|3"/>
-        <i3dMapping id="tiltCylLeftBodyVis" node="0>36|3|0"/>
-        <i3dMapping id="tiltCylLeftRod" node="0>36|3|1"/>
-        <i3dMapping id="tiltCylLeftRodVis" node="0>36|3|1|0"/>
-        <i3dMapping id="loaderCylRightRef" node="0>36|4"/>
-        <i3dMapping id="tiltCylRightBody" node="0>36|5"/>
-        <i3dMapping id="tiltCylRightBodyVis" node="0>36|5|0"/>
-        <i3dMapping id="tiltCylRightRod" node="0>36|5|1"/>
-        <i3dMapping id="tiltCylRightRodVis" node="0>36|5|1|0"/>
-        <i3dMapping id="loaderCylLeftBody" node="0>37"/>
-        <i3dMapping id="loaderCylLeftBodyVis" node="0>37|0"/>
-        <i3dMapping id="loaderCylLeftRod" node="0>37|1"/>
-        <i3dMapping id="loaderCylLeftRodVis" node="0>37|1|0"/>
-        <i3dMapping id="loaderCylRightBody" node="0>38"/>
-        <i3dMapping id="loaderCylRightBodyVis" node="0>38|0"/>
-        <i3dMapping id="loaderCylRightRod" node="0>38|1"/>
-        <i3dMapping id="loaderCylRightRodVis" node="0>38|1|0"/>
+        <i3dMapping id="roofHatchBase" node="0>36"/>
+        <i3dMapping id="frontloaderArm" node="0>37"/>
+        <i3dMapping id="frontloaderArmVis" node="0>37|0"/>
+        <i3dMapping id="frontloaderTool" node="0>37|1"/>
+        <i3dMapping id="frontloaderToolVis" node="0>37|1|0"/>
+        <i3dMapping id="polterschildVis" node="0>37|1|1"/>
+        <i3dMapping id="collisionPolterschild" node="0>37|1|2"/>
+        <i3dMapping id="collisionPolterschildLip" node="0>37|1|3"/>
+        <i3dMapping id="tiltCylLeftRef" node="0>37|1|4"/>
+        <i3dMapping id="tiltCylRightRef" node="0>37|1|5"/>
+        <i3dMapping id="loaderCylLeftRef" node="0>37|2"/>
+        <i3dMapping id="tiltCylLeftBody" node="0>37|3"/>
+        <i3dMapping id="tiltCylLeftBodyVis" node="0>37|3|0"/>
+        <i3dMapping id="tiltCylLeftRod" node="0>37|3|1"/>
+        <i3dMapping id="tiltCylLeftRodVis" node="0>37|3|1|0"/>
+        <i3dMapping id="loaderCylRightRef" node="0>37|4"/>
+        <i3dMapping id="tiltCylRightBody" node="0>37|5"/>
+        <i3dMapping id="tiltCylRightBodyVis" node="0>37|5|0"/>
+        <i3dMapping id="tiltCylRightRod" node="0>37|5|1"/>
+        <i3dMapping id="tiltCylRightRodVis" node="0>37|5|1|0"/>
+        <i3dMapping id="loaderConsole" node="0>38"/>
+        <i3dMapping id="loaderCylLeftBody" node="0>39"/>
+        <i3dMapping id="loaderCylLeftBodyVis" node="0>39|0"/>
+        <i3dMapping id="loaderCylLeftRod" node="0>39|1"/>
+        <i3dMapping id="loaderCylLeftRodVis" node="0>39|1|0"/>
+        <i3dMapping id="loaderCylRightBody" node="0>40"/>
+        <i3dMapping id="loaderCylRightBodyVis" node="0>40|0"/>
+        <i3dMapping id="loaderCylRightRod" node="0>40|1"/>
+        <i3dMapping id="loaderCylRightRodVis" node="0>40|1|0"/>
     </i3dMappings>
 </vehicle>

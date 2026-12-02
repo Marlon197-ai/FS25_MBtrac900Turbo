@@ -94,3 +94,20 @@ und für jeden, der am Generator weiterbaut.
   und die Schrift ist nicht gespiegelt. Senkrechter Schriftzug: u = +y auf beiden Seiten.
 - **Neues Material ohne Neubacken:** Material aus dem Bake-Salt ausnehmen (sonst werden alle Texturen neu gebacken).
 - Haubengriff sitzt bei z 1,52–1,74 / y 1,70 → Haubenschriftzug weiter hinten (z ≈ 1,05–1,45) als auf dem Foto.
+
+## Nachtrag (2026-12-02): Shop-Konfigurationen
+
+- **Quellen (recherchiert):** FS25 Community LUADOC (github.com/umbraprior/FS25-Community-LUADOC): ObjectChangeUtil,
+  VehicleConfigurationDataObjectChange („adds object change functionality to all configurations“), Cylindered.onLoad
+  (lädt `vehicle.cylindered.movingTools` UND `cylinderedConfigurations.cylinderedConfiguration(n).movingTools`, ebenso
+  movingParts), VehicleConfigurationItem (`#isDefault`, `#price`, `#title`, `#isYesNoOption`).
+- **objectChange-Attribute:** visibility, translation, rotation, scale, mass, centerOfMass, compoundChild,
+  rigidBodyType ('Static'/'Dynamic'/'Kinematic'/'None'), parentNode, shaderParameter, delete (je Active/Inactive).
+  Je Konfiguration nur die „Active“-Werte setzen, die von der Standard-i3d abweichen (aktive Konfig wird zuletzt angewendet).
+- **Frontlader** = `cylinderedConfigurations` (3 Varianten), **Dachluke** = `designConfigurations`.
+- **Im Editor nicht prüfbar:** `setIsCompoundChild(false)` ändert dort `getIsCompoundChild` nicht; ob die Schild-Kollision
+  im Spiel wirklich weg ist, nur im Spiel testbar. `setRigidBodyType` will eine Zahl (im Spiel übersetzt ObjectChangeUtil 'None').
+- **Lack/Felgen (noch offen):** `baseColorConfigurations` / `rimColorConfigurations` mit `<material materialSlotName=…/>`;
+  das Spiel setzt Shader-Parameter `colorScale` → Material braucht `$data/shaders/vehicleShader.xml` (customShaderId).
+  Basisspiel: Texture = white_diffuse, Farbe aus colorScale, AO/Masken in Glossmap (vmask). Slot-Name steht am Subset
+  (`materialSlotName="…"`, Beispiel-i3d im Netz). Wie unsere gebackene Textur mit dem vehicleShader zusammenspielt: ungeprüft.

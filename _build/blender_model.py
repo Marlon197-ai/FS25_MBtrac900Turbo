@@ -374,9 +374,9 @@ rbox("body", "roofFrame", "yellow", (0, CAB_ROOF, 0), (1.72, 0.06, 1.46), bevel=
 # vorn (Welt y RH_Y + 0.03, z RH_Z + 0.32), klappt hinten hoch. MIT build_mbtrac.py ABGLEICHEN.
 RH_Y, RH_Z = CAB_ROOF + 0.12, -0.10
 HY, HZ = RH_Y + 0.03, RH_Z + 0.32           # Scharnierachse (Welt)
-rbox("body", "hatchSeal", "rubber", (0, RH_Y + 0.008, RH_Z), (0.74, 0.016, 0.66), bevel=0.006)
+rbox("roofHatchBase", "hatchSeal", "rubber", (0, RH_Y + 0.008, RH_Z), (0.74, 0.016, 0.66), bevel=0.006)
 for x in (-0.22, 0.22):
-    rbox("body", f"hatchHingeBase{x}", "black", (x, RH_Y + 0.015, HZ + 0.03), (0.10, 0.03, 0.06), bevel=0.004)
+    rbox("roofHatchBase", f"hatchHingeBase{x}", "black", (x, RH_Y + 0.015, HZ + 0.03), (0.10, 0.03, 0.06), bevel=0.004)
 rbox("roofHatch", "hatchLid", "yellow", (0, 0.0, RH_Z - HZ), (0.70, 0.03, 0.62), bevel=0.012)
 rbox("roofHatch", "hatchDome", "yellow", (0, 0.02, RH_Z - HZ), (0.58, 0.02, 0.50), bevel=0.008)
 for x in (-0.22, 0.22):
@@ -861,11 +861,11 @@ TILT_BASE, TILT_REF = (-0.08, 0.62), (0.30, -0.08)       # Kippzylinder: Basis i
 CON_X0, CON_X1 = 0.455, 0.475
 for s in (1, -1):
     # Konsole: Seitenblech an der Haube, oben bis zum Schwingenlager, unten auf dem Rahmen
-    plate("body", f"loaderConsole{s}", "black", [(0.95, 0.74), (0.95, 1.30), (1.20, 1.22), (1.97, 0.97), (1.97, 0.74)],
+    plate("loaderConsole", f"loaderConsole{s}", "black", [(0.95, 0.74), (0.95, 1.30), (1.20, 1.22), (1.97, 0.97), (1.97, 0.74)],
           s * CON_X0, s * CON_X1, bevel=0.006)
-    rbox("body", f"loaderConsoleFoot{s}", "black", (s * 0.40, 0.98, 1.00), (0.14, 0.08, 0.50), bevel=0.008)
-    gcyl("body", f"loaderPivotBoss{s}", "black", (s * CON_X0, *FL_PIV), (s * (CON_X1 + 0.02), *FL_PIV), 0.065, 20)
-    gcyl("body", f"loaderCylBoss{s}", "black", (s * CON_X0, *LOADER_BASE), (s * (CON_X1 + 0.01), *LOADER_BASE), 0.05, 16)
+    rbox("loaderConsole", f"loaderConsoleFoot{s}", "black", (s * 0.40, 0.98, 1.00), (0.14, 0.08, 0.50), bevel=0.008)
+    gcyl("loaderConsole", f"loaderPivotBoss{s}", "black", (s * CON_X0, *FL_PIV), (s * (CON_X1 + 0.02), *FL_PIV), 0.065, 20)
+    gcyl("loaderConsole", f"loaderCylBoss{s}", "black", (s * CON_X0, *LOADER_BASE), (s * (CON_X1 + 0.01), *LOADER_BASE), 0.05, 16)
     # Schwinge (Knoten frontloaderArm, Ursprung = Drehpunkt): Kastenprofil mit Knick, Laschen fuer die Zylinder
     path = [(0.0, 0.0), (-0.20, 0.55), (FL_TOOL[0], FL_TOOL[1])]
     sweep("frontloaderArm", f"arm{s}", "black", path, s * FL_X, 0.07, 0.17, taper=0.75, bevel=0.01)
@@ -888,7 +888,8 @@ for s in (1, -1):
     gcyl("frontloaderArm", f"crossTubeEnd{s}", "black", (s * (FL_X - 0.04), -0.86, 1.25), (s * (FL_X + 0.04), -0.86, 1.25),
          0.075, 20)
 
-# Polterschild (Knoten frontloaderTool, Ursprung = Werkzeug-Drehpunkt). Platte vorn, Seitenhoerner, Bodenlippe.
+# Polterschild (Teil polterschild = Kind von frontloaderTool ohne Versatz, Ursprung = Werkzeug-Drehpunkt;
+# eigenes Teil fuer die Shop-Variante "Frontlader ohne Schild"). Platte vorn, Seitenhoerner, Bodenlippe.
 PS_W, PS_Z, PS_Y0, PS_Y1 = 1.55, 0.22, -0.70, 0.0
 
 
@@ -912,18 +913,18 @@ def plate_xy(part, name, matname, outline_xy, z0, z1, bevel=0.0):
 
 
 hw_ = PS_W / 2
-plate_xy("frontloaderTool", "shieldPlate", "galv",
+plate_xy("polterschild", "shieldPlate", "galv",
          [(-hw_, PS_Y0), (hw_, PS_Y0), (hw_, PS_Y1 + 0.30), (hw_ - 0.10, PS_Y1 + 0.30), (hw_ - 0.22, PS_Y1),
           (-(hw_ - 0.22), PS_Y1), (-(hw_ - 0.10), PS_Y1 + 0.30), (-hw_, PS_Y1 + 0.30)], PS_Z, PS_Z + 0.025, bevel=0.004)
-rbox("frontloaderTool", "shieldTopEdge", "galv", (0, PS_Y1 - 0.015, PS_Z - 0.03), (2 * (hw_ - 0.22), 0.04, 0.08), bevel=0.006)
+rbox("polterschild", "shieldTopEdge", "galv", (0, PS_Y1 - 0.015, PS_Z - 0.03), (2 * (hw_ - 0.22), 0.04, 0.08), bevel=0.006)
 for s in (1, -1):        # Seitenhoerner mit Umkantung nach hinten
-    rbox("frontloaderTool", f"hornEdge{s}", "galv", (s * (hw_ - 0.012), (PS_Y0 + PS_Y1 + 0.30) / 2, PS_Z - 0.06),
+    rbox("polterschild", f"hornEdge{s}", "galv", (s * (hw_ - 0.012), (PS_Y0 + PS_Y1 + 0.30) / 2, PS_Z - 0.06),
          (0.025, PS_Y1 + 0.30 - PS_Y0, 0.14), bevel=0.004)
-rbox("frontloaderTool", "lip", "galv", (0, PS_Y0 + 0.012, PS_Z + 0.10), (PS_W, 0.025, 0.20), bevel=0.004)
-rbox("frontloaderTool", "lipEdge", "black", (0, PS_Y0 + 0.010, PS_Z + 0.22), (PS_W, 0.02, 0.05), bevel=0.003)
-rbox("frontloaderTool", "bottomTube", "galv", (0, PS_Y0 + 0.05, PS_Z - 0.04), (PS_W, 0.08, 0.08), bevel=0.006)
+rbox("polterschild", "lip", "galv", (0, PS_Y0 + 0.012, PS_Z + 0.10), (PS_W, 0.025, 0.20), bevel=0.004)
+rbox("polterschild", "lipEdge", "black", (0, PS_Y0 + 0.010, PS_Z + 0.22), (PS_W, 0.02, 0.05), bevel=0.003)
+rbox("polterschild", "bottomTube", "galv", (0, PS_Y0 + 0.05, PS_Z - 0.04), (PS_W, 0.08, 0.08), bevel=0.006)
 for x in (-0.45, 0.0, 0.45):
-    rbox("frontloaderTool", f"shieldRib{x}", "galv", (x, (PS_Y0 + PS_Y1) / 2, PS_Z - 0.06), (0.025, PS_Y1 - PS_Y0, 0.12),
+    rbox("polterschild", f"shieldRib{x}", "galv", (x, (PS_Y0 + PS_Y1) / 2, PS_Z - 0.06), (0.025, PS_Y1 - PS_Y0, 0.12),
          bevel=0.004)
 # Aufnahmerahmen hinten (schwarz): zwei Wangen mit Lagern fuer Schwinge und Kippzylinder, Quertraeger
 for s in (1, -1):
