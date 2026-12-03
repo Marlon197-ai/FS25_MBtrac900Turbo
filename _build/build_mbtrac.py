@@ -465,7 +465,9 @@ visual = root.add(Node("mbtrac900_vis", "Shape", mesh=body, attrs={"castsShadows
 # ---------------- Kollisionen (Compound-Kinder)
 root.add(collision_node("collisionCab", (0, 2.05, 0.0), (1.75, 1.70, 1.45)))
 root.add(collision_node("collisionHood", (0, 1.42, 1.31), (0.90, 0.86, 1.22)))   # Haube bis 1,85 m
-root.add(collision_node("collisionDeck", (0, DECK_Y - 0.15, -1.36), (2.04, 0.30, 1.28)))
+# Deck geteilt: unten nur zwischen den Hinterraedern (Innenkante x = 0,635), aussen erst ueber dem Reifen (Oberkante 1,32 m)
+root.add(collision_node("collisionDeck", (0, DECK_Y - 0.15, -1.36), (1.22, 0.30, 1.28)))
+root.add(collision_node("collisionDeckTop", (0, DECK_Y - 0.06, -1.36), (2.04, 0.12, 1.28)))
 root.add(collision_node("collisionCage", (0, 3.12, 0.0), (2.0, 0.10, 1.70)))
 root.add(collision_node("collisionWinch", (0, 1.60, -0.99), (0.90, 0.50, 0.48)))
 
@@ -578,6 +580,9 @@ blade.add(Node("rearBladeVis", "Shape", mesh=blade_m, attrs={"castsShadows": "tr
 blade.add(collision_node("collisionRearBlade", (0, -0.50, 0.02), (2.05, 0.80, 0.12)))
 
 # ---------------- Forstkran hinten (beweglich)
+# Grundstellung = Transportstellung (startRot in der XML) direkt in der i3d: auch ohne geladene movingTools
+# (z. B. alter Spielstand) haengt das Polterschild ~0,4 m ueber dem Boden und der Kran liegt eingeklappt.
+START_POSE = {"frontloaderArm": -12, "frontloaderTool": 12, "craneArm1": 40, "craneArm2": -130}
 crane_rot = root.add(Node("craneRotY", t=(0, DECK_Y + 0.30, -1.55)))
 def bl(name):
     m = Mesh()
@@ -587,9 +592,9 @@ def bl(name):
 
 SH = {"castsShadows": "true", "receiveShadows": "true"}
 crane_rot.add(Node("craneColumnVis", "Shape", mesh=bl("craneColumn"), attrs=SH))
-arm1 = crane_rot.add(Node("craneArm1", t=(0, 0.68, 0)))
+arm1 = crane_rot.add(Node("craneArm1", t=(0, 0.68, 0), r=(START_POSE["craneArm1"], 0, 0)))
 arm1.add(Node("craneArm1Vis", "Shape", mesh=bl("craneArm1"), attrs=SH))
-arm2 = arm1.add(Node("craneArm2", t=(0, 0, -2.22)))
+arm2 = arm1.add(Node("craneArm2", t=(0, 0, -2.22), r=(START_POSE["craneArm2"], 0, 0)))
 arm2.add(Node("craneArm2Vis", "Shape", mesh=bl("craneArm2"), attrs=SH))
 rotator = arm2.add(Node("craneRotator", t=(0, 0, -2.05)))
 rotator.add(Node("craneRotatorVis", "Shape", mesh=bl("craneRotator"), attrs=SH))
@@ -682,9 +687,6 @@ root.add(Node("roofHatchBase", "Shape", mesh=bl("roofHatchBase"), attrs=SH))
 FL_PIV, FL_X, FL_TOOL = (1.85, 0.85), 0.60, (-1.10, 1.50)
 LOADER_X, LOADER_BASE, LOADER_REF = 0.525, (1.15, 1.00), (-0.40, 0.75)
 TILT_BASE, TILT_REF = (-0.08, 0.62), (0.30, -0.08)
-# Grundstellung = Transportstellung (startRot in der XML) direkt in der i3d: auch ohne geladene movingTools
-# (z. B. alter Spielstand) haengt das Schild ~0,4 m ueber dem Boden statt den Trac vorn aufzubocken.
-START_POSE = {"frontloaderArm": -12, "frontloaderTool": 12}
 fl_arm = root.add(Node("frontloaderArm", t=(0, *FL_PIV), r=(START_POSE["frontloaderArm"], 0, 0)))
 fl_arm.add(Node("frontloaderArmVis", "Shape", mesh=bl("frontloaderArm"), attrs=SH))
 fl_tool = fl_arm.add(Node("frontloaderTool", t=(0, *FL_TOOL), r=(START_POSE["frontloaderTool"], 0, 0)))
@@ -729,7 +731,9 @@ BL_NAME = {"liftCylLeft": "liftCyl", "liftCylRight": "liftCyl", "knuckleCyl": "k
            "loaderCylLeft": "loaderCyl", "loaderCylRight": "loaderCyl", "tiltCylLeft": "tiltCyl", "tiltCylRight": "tiltCyl"}
 # Gehaeuse-/Stangenlaenge und Bewegungsbereich (Grad) je Arm, MIT blender_model.py / XML ABGLEICHEN
 CYL_LEN = {"liftCyl": (0.72, 0.55), "knuckleCyl": (1.18, 0.95), "loaderCyl": (0.64, 0.56), "tiltCyl": (1.05, 0.60)}
-ARM_RANGE = {"craneArm1": (-15, 75), "craneArm2": (-140, 0), "frontloaderArm": (-45, 3), "frontloaderTool": (-40, 60)}
+# Kran-Schwenkbereich: ab ca. 112 Grad trifft der eingeklappte Kran das Hinterrad, ab 132 Grad die Kabine
+CRANE_SLEW = 105
+ARM_RANGE = {"craneArm1": (10, 75), "craneArm2": (-140, 0), "frontloaderArm": (-45, 0), "frontloaderTool": (-40, 60)}
 add_cylinder(crane_rot, "liftCylLeft", LIFT_X, LIFT_BASE, LIFT_REF, ARM1_PIVOT, "craneArm1")
 add_cylinder(crane_rot, "liftCylRight", -LIFT_X, LIFT_BASE, LIFT_REF, ARM1_PIVOT, "craneArm1")
 arm1.add(Node("liftCylLeftRef", t=(LIFT_X, *LIFT_REF)))
@@ -755,7 +759,7 @@ nodes = []
 collect(root, "0>", nodes)
 
 # Startstellung der beweglichen Teile (= startRot in der XML), nur fuer das Shop-Bild
-PREVIEW_POSE = {"craneArm1": (40, 0, 0), "craneArm2": (-130, 0, 0)}   # Frontlader: Grundstellung steht schon in der i3d
+PREVIEW_POSE = {}   # Grundstellung aller Arme steht schon in der i3d (START_POSE)
 # Zylinder fuer das Vorschaubild auf die Startstellung ausrichten (im Spiel macht das cylindered selbst)
 PREVIEW_ABS = {}   # Rueckeschild: Transportstellung steht schon in der i3d
 for _name, (_b, _r, _base, _ref, _piv, _arm) in CYLINDERS.items():
@@ -1019,6 +1023,9 @@ for i, (name, x, z, left) in enumerate(WHEELS):
 # Frontlader-Bedienung (in beiden Lader-Varianten gleich). Parallelfuehrung: das Werkzeug dreht beim Heben/Senken
 # gegenlaeufig mit (speedScale = -Armgeschwindigkeit/Werkzeuggeschwindigkeit), das Schild bleibt dadurch waagerecht.
 # Beschleunigungen so gewaehlt, dass beide gleich schnell anlaufen (18/60 = 30/100 s).
+# Heckhydraulik: Hoehe des Koppelpunkts ueber Grund in unterer/oberer Stellung (log.txt verlangt distanceToGround)
+AJ_ROT = (-8, 25)
+AJ_DIST = tuple(0.78 + rot_yz((-0.12, -0.45), a)[0] for a in AJ_ROT)
 LOADER_TOOLS = f"""                <!-- ANNAHME: AXIS_FRONTLOADER_ARM/_TOOL und die Icon-Namen nicht gegen vehicle.xsd geprueft -->
                 <movingTools>
                     <movingTool node="frontloaderArm" isConsumingPower="true">
@@ -1178,7 +1185,8 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
 
     <attacherJoints comboDuration="2">
         <attacherJoint node="attacherJointBack" lowerRotationOffset="0" upperRotationOffset="0" moveTime="2.5" comboTime="1">
-            <rotationNode node="attacherJointBackRot" upperRotation="25 0 0" lowerRotation="-8 0 0"/>
+            <rotationNode node="attacherJointBackRot" upperRotation="{AJ_ROT[1]} 0 0" lowerRotation="{AJ_ROT[0]} 0 0"/>
+            <distanceToGround lower="{AJ_DIST[0]:.2f}" upper="{AJ_DIST[1]:.2f}"/>
             <schema position="1 0" rotation="0" invertX="false"/>
         </attacherJoint>
         <attacherJoint node="trailerAttacherJointBack" jointType="trailer" lowerRotLimit="25 52 50" allowsJointLimitMovement="false" comboTime="1">
@@ -1219,11 +1227,11 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
             <!-- Forstkran -->
             <movingTool node="craneRotY" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM" invertAxis="true" mouseSpeedFactor="0.6" iconName="CRANE_ARM1_ROTATE_Y"/>
-                <rotation rotSpeed="25" rotAcceleration="50" rotMin="-170" rotMax="170" rotationAxis="2" startRot="0"/>
+                <rotation rotSpeed="25" rotAcceleration="50" rotMin="{-CRANE_SLEW}" rotMax="{CRANE_SLEW}" rotationAxis="2" startRot="0"/>
             </movingTool>
             <movingTool node="craneArm1" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM2" invertAxis="false" mouseSpeedFactor="0.5" iconName="CRANE_ARM1_ROTATE_X"/>
-                <rotation rotSpeed="18" rotAcceleration="60" rotMin="-15" rotMax="75" rotationAxis="1" startRot="40"/>
+                <rotation rotSpeed="18" rotAcceleration="60" rotMin="{ARM_RANGE['craneArm1'][0]}" rotMax="{ARM_RANGE['craneArm1'][1]}" rotationAxis="1" startRot="{START_POSE['craneArm1']}"/>
                 <dependentPart node="liftCylLeftBody"/>
                 <dependentPart node="liftCylRightBody"/>
             </movingTool>

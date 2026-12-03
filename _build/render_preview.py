@@ -1,6 +1,6 @@
 """
 Blender-Skript: rendert preview_mesh.json (aus build_mbtrac.py) und schreibt
-Shop-Bild + Mod-Icon als unkomprimierte DDS-Dateien.
+Shop-Bild + Mod-Icon als PNG (Umwandlung in DDS: make_store_images.py).
 
 Aufruf:
   blender -b --factory-startup -P render_preview.py -- <preview_mesh.json> <ausgabeordner> [check]
@@ -116,7 +116,8 @@ if check_mode:
 else:
     store_png = os.path.join(out_dir, "store_mbtrac900turbo.png")
     render(store_png, 512, (9.5, -10.5, 4.2))
-    write_dds(store_png, os.path.join(out_dir, "store_mbtrac900turbo.dds"))
-    write_dds(store_png, os.path.join(out_dir, "icon_mbtrac900turbo.dds"))
-    os.remove(store_png)
+    # PNGs bleiben liegen: make_store_images.py wandelt sie mit dem GIANTS textureTool in komprimierte DDS
+    # (unkomprimierte DDS -> "Warning (performance): ... raw format" im log.txt)
+    import shutil
+    shutil.copy(store_png, os.path.join(out_dir, "icon_mbtrac900turbo.png"))
 print("RENDER_DONE")

@@ -768,7 +768,8 @@ for s in (1, -1):
 
 # Feste Fuehrungsrohre am Heck (Karosserie), unten offen; Halter an den Plattformkasten
 for s in (1, -1):
-    rbox("body", f"bladeGuide{s}", "galv", (s * BLADE_GUIDE_X, 0.51, BLADE_GUIDE_Z), (0.10, 0.58, 0.10), bevel=0.01)
+    # Unterkante 0,50 m = Plattenunterkante bei ganz gehobenem Schild: Rohre schauen nie unter dem Schild raus
+    rbox("body", f"bladeGuide{s}", "galv", (s * BLADE_GUIDE_X, 0.65, BLADE_GUIDE_Z), (0.10, 0.30, 0.10), bevel=0.01)
     rbox("body", f"bladeGuideCap{s}", "black", (s * BLADE_GUIDE_X, 0.805, BLADE_GUIDE_Z), (0.11, 0.01, 0.11))
 
 rbox("body", "bladeGuideBeam", "galv", (0, 0.80, -1.98), (1.20, 0.10, 0.12), bevel=0.008)
