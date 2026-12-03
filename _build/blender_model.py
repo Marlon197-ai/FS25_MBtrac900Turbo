@@ -757,6 +757,13 @@ rbox("rearBlade", "bottomTube", "galv", (0, BL_Y0 + 0.07, 0.05), (BL_W, 0.08, 0.
 for s in (1, -1):
     rbox("rearBlade", f"sideTube{s}", "galv", (s * (BL_W / 2 - 0.04), (BL_Y0 + BL_Y1) / 2, 0.05),
          (0.08, BL_Y1 - BL_Y0, 0.08), bevel=0.008)
+# Bodenplatte nach hinten (Referenzfoto Seitenansicht): setzt auf dem Boden auf und stuetzt den Traktor ab
+# (Bergstuetze), hinten mit leicht hochgezogener Schneide; Knotenbleche zwischen Wand und Bodenplatte.
+rbox("rearBlade", "shelf", "galv", (0, BL_Y0 + 0.015, -SHELF_D / 2), (BL_W, 0.03, SHELF_D), bevel=0.004)
+rbox("rearBlade", "cuttingEdge", "steel", (0, BL_Y0 + 0.025, -SHELF_D - 0.05), (BL_W, 0.025, 0.12), rot=(10, 0, 0),
+     bevel=0.003)
+for x in (-0.98, -0.65, 0.0, 0.65, 0.98):
+    rbox("rearBlade", f"gusset{x}", "galv", (x, BL_Y0 + 0.11, -0.11), (0.02, 0.06, 0.26), rot=(-45, 0, 0), bevel=0.003)
 for x in (-0.65, 0.0, 0.65):   # senkrechte Versteifungen (Flachstahl hochkant)
     rbox("rearBlade", f"rib{x}", "galv", (x, (BL_Y0 + BL_Y1) / 2, 0.07), (0.025, BL_Y1 - BL_Y0 - 0.08, 0.12),
          bevel=0.004)
@@ -809,7 +816,7 @@ rbox("body", "winchControl", "black", (-(WI_X + 0.09), WI_Y + 0.05, WI_Z), (0.10
 gcyl("body", "winchAntenna", "black", (-(WI_X + 0.09), WI_Y + 0.14, WI_Z), (-(WI_X + 0.09), WI_Y + 0.34, WI_Z), 0.006, 6)
 # Seilrollen (Nutzerfotos + Rueckfrage 2026-12-01): zwei rote runde Rollen OBEN AM RUECKESCHILD, fahren mit dem Schild.
 # Die Seile laufen von der Trommel ueber die Plattform zu roten Seileinlaeufen an der Plattform-Hinterkante und von dort
-# zu den Rollen. (Statisch/beweglich getrennt: das kurze Stueck Einlauf -> Rolle haengt am Schild.)
+# zu den Rollen. Das Stueck Einlauf -> Rolle ist ein eigener Knoten, der beim Heben/Senken mitgestreckt wird.
 PX0, GY, GZ_ = 0.58, DECK_Y - 0.02, -1.99
 for s in (1, -1):
     PX = s * PX0
@@ -829,7 +836,8 @@ for s in (1, -1):
     gcyl("rearBlade", f"pulleyRoll{s}", "black", (PX - 0.05, RLY, RLZ), (PX + 0.05, RLY, RLZ), 0.09, 24)
     gcyl("rearBlade", f"pulleyAxle{s}", "galv", (PX - 0.09, RLY, RLZ), (PX + 0.09, RLY, RLZ), 0.025, 12)
     # Seil: vom Einlauf (bei angehobenem Schild) ueber die Rolle, hinter der Platte herunter zum Haken
-    tube("rearBlade", f"ropeOverPulley{s}", "black", [(PX, RLY + 0.10, RLZ + 0.12), (PX, RLY + 0.10, RLZ - 0.01),
+    # beginnt oben vorn an der Rolle; das Stueck Einlauf -> Rolle ist ein eigener, mitgestreckter Knoten (build_mbtrac.py ropeSpan)
+    tube("rearBlade", f"ropeOverPulley{s}", "black", [(PX, RLY + 0.10, RLZ + 0.02), (PX, RLY + 0.10, RLZ - 0.01),
                                                      (PX, RLY + 0.02, RLZ - 0.12), (PX, RLY - 0.40, RLZ - 0.14)],
          0.009, 0.06)
     ry = RLY - 0.40

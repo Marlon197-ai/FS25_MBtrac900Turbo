@@ -276,6 +276,26 @@ for deg in [_slo + (_shi - _slo) * i / 40 for i in range(41)]:
         hits.append(round(deg))
 rep("WARN" if hits else "OK", f"Kran in Transportstellung schwenkt durch Kabine bei: {hits or 'keinem Winkel'}")
 
+# 8b) Windenseil Einlauf -> Rolle (movingPart scaleZ): Seilende = Rolle in Grundstellung, Streckung ueber den Hubbereich
+for side in ("Left", "Right"):
+    if "ropeSpan" + side not in nodes:
+        rep("WARN", f"ropeSpan{side} fehlt")
+        continue
+    _, o = world(nodes["ropeSpan" + side], {})
+    _, e = world(nodes["ropeSpan" + side + "End"], START)
+    _, r0 = world(nodes["ropeSpan" + side + "Ref"], START)
+    gap = math.dist(e, r0)
+    l0 = math.dist(o, e)
+    k, ax, lo, hi, st = tools["rearBlade"]
+    scales = []
+    for i in range(7):
+        pose = dict(START)
+        pose["rearBlade"] = (k, ax, lo + (hi - lo) * i / 6)
+        _, r = world(nodes["ropeSpan" + side + "Ref"], pose)
+        scales.append(math.dist(o, r) / l0)
+    rep("OK" if gap < 0.01 else "FEHLER", f"Seil {side}: Ende-Rolle {gap * 1000:.0f} mm in Grundstellung, "
+        f"Laenge {l0:.2f} m, Streckung {min(scales):.2f}..{max(scales):.2f}")
+
 # 9) Schwerpunkt / Masse plausibel
 comp = x.find("base/components/component")
 com = tuple(map(float, comp.get("centerOfMass").split()))

@@ -37,8 +37,10 @@ MATERIALS = {
     "glass":    ((0.10, 0.13, 0.15), (0.90, 0.0, 0.0)),
     # Innenraum: Farbton "Brasil" (DB 8316) laut de.wikipedia (MB-trac, Kap. Farb- und Formgebung),
     # RGB-Wert geschaetzt (Braunton), nicht offiziell
-    "brasil":   ((0.27, 0.17, 0.10), (0.30, 0.0, 0.0)),
-    "seat":     ((0.12, 0.08, 0.06), (0.20, 0.0, 0.0)),
+    # Fotos 2026-12-03 (Fahrerplatz MB-trac 900/1000): Armaturentafel und Konsolen dunkel schokobraun
+    "brasil":   ((0.15, 0.10, 0.08), (0.30, 0.0, 0.0)),
+    "seat":     ((0.08, 0.08, 0.085), (0.15, 0.0, 0.0)),      # Sitzbezug dunkelgrauer Stoff (Fotos)
+    "floorMat": ((0.22, 0.22, 0.21), (0.20, 0.0, 0.0)),      # graue Noppen-Gummimatte (Fotos)
     "headliner": ((0.55, 0.50, 0.42), (0.20, 0.0, 0.0)),
     "rubber":   ((0.04, 0.04, 0.04), (0.10, 0.0, 0.0)),
     "gauge":    ((0.85, 0.85, 0.82), (0.50, 0.0, 0.0)),
@@ -343,69 +345,118 @@ for x in (gx0, gx1):                                                     # Halte
 # NICHT belegt (geschaetzt): genaue Form des Armaturenbretts, Anzahl/Lage der Instrumente, Sitzform,
 # Pedalanordnung, Masse im Innenraum.
 FL = CAB_FLOOR + 0.02                      # Oberkante Bodenmatte
-body.box("rubber", (0, CAB_FLOOR + 0.01, cab_zc), (1.62, 0.02, 1.32))          # Bodenmatte
-# Innenverkleidung Brasil (Seiten, Rueckwand), Dachhimmel
+body.box("floorMat", (0, CAB_FLOOR + 0.01, cab_zc), (1.62, 0.02, 1.32))        # Bodenmatte grau
+for i in range(13):                                                             # Noppen als flache Rippen
+    body.box("floorMat", (0, FL + 0.003, cab_zc - 0.60 + i * 0.10), (1.56, 0.006, 0.02))
+# Waende innen in Wagenfarbe lackiert (Fotos: kein brauner Bezug), Rueckwand unten dunkel
 for s in (1, -1):
-    body.box("brasil", (s * 0.815, lower_yc + 0.01, cab_zc), (0.01, lower_h - 0.04, 1.30))
+    body.box("yellow", (s * 0.815, lower_yc + 0.01, cab_zc), (0.01, lower_h - 0.04, 1.30))
     body.box("galv", (s * 0.80, 1.70, -0.58), (0.02, 0.03, 0.12))               # Tuergriff innen (hinten)
     body.box("black", (s * 0.80, 1.55, 0.05), (0.03, 0.05, 0.05))               # Fensterkurbel-Nabe
     body.box("black", (s * 0.79, 1.53, 0.10), (0.02, 0.02, 0.10))               # Kurbelarm
-body.box("brasil", (0, lower_yc + 0.01, CAB_ZR + WALL + 0.01), (1.62, lower_h - 0.04, 0.01))
+body.box("rubber", (0, lower_yc + 0.01, CAB_ZR + WALL + 0.01), (1.62, lower_h - 0.04, 0.01))
 body.box("headliner", (0, ROOF_IN - 0.045, -0.20), (1.62, 0.01, 1.32))
 body.box("galv", (0, ROOF_IN - 0.05, -0.30), (0.70, 0.01, 0.62))                          # Rahmen Dachluke
 body.box("black", (0.45, ROOF_IN - 0.07, 0.30), (0.25, 0.04, 0.10))                       # Innenleuchte
+# Bruestung vorne unter der Frontscheibe (Wagenfarbe) mit schwarzem Haltegriff links (Foto MB-trac 1000)
+body.box("yellow", (0, CAB_BELT - 0.01, 0.44), (1.62, 0.04, 0.08))
+body.cyl("black", (0.62, CAB_BELT + 0.035, 0.40), (0.30, CAB_BELT + 0.035, 0.40), 0.014, 8)
+for x in (0.62, 0.30):
+    body.box("black", (x, CAB_BELT + 0.015, 0.40), (0.025, 0.04, 0.025))
 
-# --- Armaturenbrett (vor dem Fahrer, ueber die ganze Breite) -------------------------------
-DASH_Z = 0.375
-body.box("brasil", (0, (FL + 1.98) / 2, DASH_Z), (1.62, 1.98 - FL, 0.15))
-body.box("black", (0, 1.985, DASH_Z - 0.01), (1.62, 0.03, 0.17))                # Abdeckung oben
-for x in (0.55, 0.35, -0.35, -0.55):                                            # Lueftungsschlitze
-    body.box("rubber", (x, 2.002, DASH_Z), (0.14, 0.005, 0.06))
-# Instrumententraeger hinter dem Lenkrad, leicht zum Fahrer geneigt
-POD = (0, 2.05, 0.31)
-body.box("black", POD, (0.46, 0.17, 0.10), rot=(-20, 0, 0))
-pod_m = rot_matrix(-20, 0, 0)
-
-
-def on_pod(x, y, dz=0.0):
-    """Punkt auf der Fahrerseite des Instrumententraegers (lokal x/y, dz = Abstand davor)."""
-    return add(POD, apply(pod_m, (x, y, -0.05 - dz)))
+# --- Armaturentafel (Fotos 2026-12-03: Werksfoto Mercedes-Benz MB-trac, Fahrerplatz MB-trac 900 turbo und 1000):
+# schmale, schokobraune Tafel MITTIG auf der Lenksaeulen-Konsole, zum Fahrer geneigt (kein Brett ueber die ganze
+# Breite). Oben schwarzer Kontrollleuchten-Streifen, rechts grosser Drehzahlmesser mit Tacho-Skala, links daneben
+# Kombiinstrument (Tank/Temperatur), ganz links km/h-Tabelle, unten Wippschalter + rote Warnblinktaste,
+# rechts unten Zuendschloss, links aussen Handgas mit gruenem Knauf. Masse GESCHAETZT.
+DASH_Z = 0.375                                                                  # (Pedale, Lenksaeule)
+PANEL_C, PANEL_TILT, PANEL_W, PANEL_H = (0.0, 1.88, 0.29), 38, 0.74, 0.34
+panel_m = rot_matrix(PANEL_TILT, 0, 0)
 
 
-for gx in (0.13, -0.13):                                                        # Tacho + Drehzahl
-    body.cyl("galv", on_pod(gx, 0.0, 0.0), on_pod(gx, 0.0, 0.008), 0.075, 20)
-    body.cyl("gauge", on_pod(gx, 0.0, 0.008), on_pod(gx, 0.0, 0.010), 0.066, 20)
-    body.box("red", on_pod(gx + 0.02, 0.02, 0.012), (0.045, 0.006, 0.003), rot=(-20, 0, 35))  # Zeiger
-for i, gx in enumerate((0.04, -0.04)):                                          # kleine Anzeigen
-    body.cyl("galv", on_pod(gx, -0.04, 0.0), on_pod(gx, -0.04, 0.006), 0.028, 12)
-    body.cyl("gauge", on_pod(gx, -0.04, 0.006), on_pod(gx, -0.04, 0.008), 0.024, 12)
-for i, mat in enumerate(("lightRed", "lightOrange", "lightGreen", "lightGreen", "lightOrange", "lightRed")):
-    body.box(mat, on_pod(-0.125 + i * 0.05, 0.075, 0.004), (0.018, 0.012, 0.006), rot=(-20, 0, 0))  # Kontrollleuchten
-# Kippschalter rechts und links neben dem Instrumententraeger
-for i in range(5):
-    for x0 in (-0.36, 0.36):
-        x = x0 + (i - 2) * 0.045 * (1 if x0 > 0 else -1)
-        body.box("rubber", (x, 1.94, DASH_Z - 0.08), (0.03, 0.05, 0.01))
-        body.box("black", (x, 1.95, DASH_Z - 0.095), (0.012, 0.02, 0.025), rot=(20, 0, 0))
-# Zapfwellenventil im Armaturenbrett (Knopf), Zuendschloss, Handgas
-body.cyl("red", (0.25, 1.80, DASH_Z - 0.075), (0.25, 1.80, DASH_Z - 0.12), 0.022, 10)
-body.cyl("galv", (-0.22, 1.82, DASH_Z - 0.075), (-0.22, 1.82, DASH_Z - 0.09), 0.02, 10)
-body.cyl("black", (-0.30, 1.70, DASH_Z - 0.075), (-0.30, 1.70, DASH_Z - 0.16), 0.012, 8)
-body.box("black", (-0.30, 1.70, DASH_Z - 0.165), (0.05, 0.03, 0.02))
+def on_panel(x, y, dz=0.0):
+    """Punkt auf der Fahrerseite der Armaturentafel (lokal x links, y oben, dz = Abstand davor)."""
+    return add(PANEL_C, apply(panel_m, (x, y, -0.045 - dz)))
 
-# --- Lenksaeule (fest) mit Blinkerhebel; das Lenkrad selbst ist ein eigener Knoten -------------
+
+body.box("brasil", PANEL_C, (PANEL_W, PANEL_H, 0.09), rot=(PANEL_TILT, 0, 0))
+body.box("brasil", on_panel(0, PANEL_H / 2 - 0.01, 0.02), (PANEL_W + 0.02, 0.025, 0.05), rot=(PANEL_TILT, 0, 0))  # Wulst oben
+body.box("brasil", on_panel(0, -PANEL_H / 2 + 0.01, 0.025), (PANEL_W + 0.02, 0.03, 0.06), rot=(PANEL_TILT, 0, 0))  # Kante unten
+# Konsole unter der Tafel bis zum Boden (Lenksaeule, Pedallager), vorne schmaler
+body.box("brasil", (0, (FL + 1.76) / 2, 0.31), (0.36, 1.76 - FL, 0.24))
+body.box("brasil", (0, FL + 0.06, 0.25), (0.46, 0.12, 0.40))                    # Fuss der Konsole
+# Kontrollleuchten-Streifen
+body.box("black", on_panel(0.02, 0.13, 0.002), (0.64, 0.05, 0.006), rot=(PANEL_TILT, 0, 0))
+for i in range(13):
+    mat = {4: "lightGreen", 8: "lightOrange", 10: "lightRed"}.get(i, "rubber")
+    body.box(mat, on_panel(0.30 - i * 0.048, 0.13, 0.006), (0.022, 0.016, 0.004), rot=(PANEL_TILT, 0, 0))
+
+
+def gauge(x, y, r, ticks, needle_deg):
+    body.cyl("black", on_panel(x, y, 0.0), on_panel(x, y, 0.014), r + 0.012, 24)       # Ring
+    body.cyl("gauge", on_panel(x, y, 0.004), on_panel(x, y, 0.016), r, 24)             # Skala hell
+    body.cyl("black", on_panel(x, y, 0.010), on_panel(x, y, 0.018), r - 0.016, 24)     # Zifferblatt schwarz
+    for k in range(ticks):                                                             # Teilstriche
+        a = math.radians(225 - k * 270 / (ticks - 1))
+        p0 = on_panel(x + math.cos(a) * (r - 0.030), y + math.sin(a) * (r - 0.030), 0.019)
+        p1 = on_panel(x + math.cos(a) * (r - 0.019), y + math.sin(a) * (r - 0.019), 0.019)
+        body.cyl("gauge", p0, p1, 0.0022, 4, caps=False)
+    a = math.radians(needle_deg)
+    body.cyl("lightOrange", on_panel(x, y, 0.021), on_panel(x + math.cos(a) * (r - 0.02), y + math.sin(a) * (r - 0.02), 0.021),
+             0.0028, 4)
+    body.cyl("black", on_panel(x, y, 0.019), on_panel(x, y, 0.026), 0.008, 8)          # Zeigernabe
+
+
+gauge(-0.17, 0.005, 0.088, 11, 120)      # Drehzahlmesser mit Tacho-Skala (rechts)
+gauge(0.035, 0.005, 0.072, 9, 70)        # Kombiinstrument Tank/Temperatur
+# km/h-Tabelle (heller Aufkleber mit Linien) links
+body.box("gauge", on_panel(0.235, 0.0, 0.003), (0.15, 0.17, 0.004), rot=(PANEL_TILT, 0, 0))
+for k in range(6):
+    body.box("black", on_panel(0.235, -0.06 + k * 0.026, 0.0055), (0.13, 0.003, 0.002), rot=(PANEL_TILT, 0, 0))
+for dx in (-0.02, 0.025):
+    body.box("black", on_panel(0.235 + dx, -0.005, 0.0055), (0.003, 0.15, 0.002), rot=(PANEL_TILT, 0, 0))
+# Wippschalter unten links, rote Warnblinktaste
+for k in range(4):
+    x = 0.30 - k * 0.05
+    body.box("black", on_panel(x, -0.122, 0.004), (0.042, 0.058, 0.008), rot=(PANEL_TILT, 0, 0))
+    body.box("rubber", on_panel(x, -0.115, 0.012), (0.03, 0.03, 0.012), rot=(PANEL_TILT + 12, 0, 0))
+    body.box("lightGreen", on_panel(x, -0.138, 0.009), (0.012, 0.005, 0.003), rot=(PANEL_TILT, 0, 0))
+body.box("lightRed", on_panel(0.06, -0.12, 0.010), (0.04, 0.04, 0.02), rot=(PANEL_TILT, 0, 0))
+# Zuendschloss mit Schluessel rechts unten
+body.cyl("galv", on_panel(-0.29, -0.11, 0.0), on_panel(-0.29, -0.11, 0.012), 0.020, 12)
+body.cyl("black", on_panel(-0.29, -0.11, 0.012), on_panel(-0.29, -0.11, 0.045), 0.006, 6)
+body.box("black", on_panel(-0.29, -0.11, 0.05), (0.03, 0.012, 0.012), rot=(PANEL_TILT, 0, 0))
+# Handgas links aussen an der Tafel: Konsole mit Hebel und gruenem Knauf
+body.box("brasil", on_panel(0.42, -0.04, -0.02), (0.10, 0.22, 0.10), rot=(PANEL_TILT, 0, 0))
+hg = on_panel(0.42, -0.06, 0.03)
+body.cyl("black", hg, add(hg, (0.0, 0.10, -0.05)), 0.009, 6)
+body.cyl("lightGreen", add(hg, (0.0, 0.10, -0.05)), add(hg, (0.0, 0.14, -0.065)), 0.020, 10)
+# Zapfwellenventil (roter Knopf) und Wendeschalthebel rechts neben der Tafel
+body.cyl("red", on_panel(-0.42, 0.0, -0.03), on_panel(-0.42, 0.0, 0.03), 0.022, 10)
+wl = on_panel(-0.40, 0.08, 0.0)
+body.cyl("black", wl, add(wl, (-0.06, 0.16, -0.05)), 0.010, 6)
+body.cyl("black", add(wl, (-0.06, 0.16, -0.05)), add(wl, (-0.075, 0.22, -0.07)), 0.022, 10)
+
+# --- Lenksaeule (fest) mit Faltenbalg und Hebeln; das Lenkrad selbst ist ein eigener Knoten -------------
 STEER_C = (0, 1.92, 0.04)
 STEER_R = -32
 steer_axis = apply(rot_matrix(STEER_R, 0, 0), (0, 1, 0))
 body.cyl("black", add(STEER_C, scale(steer_axis, -0.55)), add(STEER_C, scale(steer_axis, -0.06)), 0.045, 12)
+body.cyl("rubber", add(STEER_C, scale(steer_axis, -0.30)), add(STEER_C, scale(steer_axis, -0.10)), 0.06, 12)  # Faltenbalg
 blinker_base = add(STEER_C, scale(steer_axis, -0.12))
 body.cyl("black", blinker_base, add(blinker_base, (0.17, 0.0, -0.02)), 0.008, 6)    # Blinkerhebel links
+body.cyl("black", add(blinker_base, (0.17, 0.0, -0.02)), add(blinker_base, (0.20, 0.0, -0.025)), 0.014, 8)
+body.cyl("black", blinker_base, add(blinker_base, (-0.15, 0.03, -0.02)), 0.008, 6)  # Lichthebel rechts
+body.cyl("black", add(blinker_base, (-0.15, 0.03, -0.02)), add(blinker_base, (-0.18, 0.035, -0.025)), 0.014, 8)
 
-# --- Pedale: Kupplung links, Einzelradbremsen + Gaspedal rechts (Anordnung geschaetzt) ---------
-for x, w, mat in ((0.20, 0.09, "rubber"), (-0.10, 0.08, "rubber"), (-0.20, 0.08, "rubber"), (-0.34, 0.06, "rubber")):
-    body.cyl("black", (x, FL + 0.38, DASH_Z - 0.08), (x, FL + 0.10, 0.18), 0.012, 6)
-    body.box(mat, (x, FL + 0.10, 0.17), (w, 0.02, 0.12), rot=(-55, 0, 0))
-
+# --- Pedale: Kupplung links, Bremse + Gaspedal rechts der Konsole (Fotos), Riffelblech-Auflagen ---------
+for x, w, mat in ((0.25, 0.10, "rubber"), (-0.24, 0.08, "rubber"), (-0.36, 0.07, "galv")):
+    body.cyl("black", (x, FL + 0.38, 0.27), (x, FL + 0.10, 0.16), 0.012, 6)
+    body.box(mat, (x, FL + 0.10, 0.15), (w, 0.02, 0.12), rot=(-55, 0, 0))
+    if mat == "rubber":
+        for k in range(4):
+            body.box("black", add((x, FL + 0.10, 0.15), apply(rot_matrix(-55, 0, 0), (0, 0.012, -0.045 + k * 0.03))),
+                     (w - 0.01, 0.006, 0.008), rot=(-55, 0, 0))
 # --- Fahrersitz (mittig) auf Schwingsitz-Unterbau ---------------------------------------------
 SEAT_Z = -0.40
 body.box("black", (0, FL + 0.17, SEAT_Z), (0.36, 0.34, 0.36))                   # Unterbau/Federung
@@ -413,6 +464,10 @@ body.box("galv", (0, FL + 0.17, SEAT_Z + 0.185), (0.30, 0.20, 0.01))            
 body.box("seat", (0, FL + 0.40, SEAT_Z), (0.50, 0.12, 0.48))                    # Sitzkissen
 body.box("seat", (0, FL + 0.74, SEAT_Z - 0.25), (0.48, 0.58, 0.10), rot=(-10, 0, 0))   # Lehne
 body.box("seat", (0, FL + 1.10, SEAT_Z - 0.30), (0.26, 0.14, 0.08), rot=(-10, 0, 0))   # Kopfstuetze
+for s_ in (1, -1):                                                              # Seitenwangen (Fotos)
+    body.box("seat", (s_ * 0.22, FL + 0.47, SEAT_Z + 0.02), (0.07, 0.06, 0.44))
+    body.box("seat", (s_ * 0.21, FL + 0.74, SEAT_Z - 0.21), (0.07, 0.50, 0.09), rot=(-10, 0, 0))
+body.box("black", (0, FL + 0.33, SEAT_Z), (0.46, 0.04, 0.44))                    # Sitzschale
 for s in (1, -1):
     body.box("seat", (s * 0.27, FL + 0.52, SEAT_Z - 0.10), (0.05, 0.05, 0.30))  # Armlehnen
 
@@ -525,16 +580,23 @@ for name, x, z, left in WHEELS:
 # Grosses Lenkrad (r 0.22): Kranz aus Segmenten, 3 Speichen, Nabe. Drehachse = lokale Y-Achse
 # (wie im ersten Stand; im Spiel pruefen, ob es sich um die richtige Achse dreht).
 sw = Mesh()
-RIM_R, RIM_T, NSEG = 0.22, 0.017, 24
+RIM_R, RIM_T, NSEG = 0.225, 0.019, 32
 for i in range(NSEG):
     a0, a1 = 2 * math.pi * i / NSEG, 2 * math.pi * (i + 1) / NSEG
     sw.cyl("black", (math.cos(a0) * RIM_R, 0, math.sin(a0) * RIM_R),
-           (math.cos(a1) * RIM_R, 0, math.sin(a1) * RIM_R), RIM_T, 8)
-for ang in (90, 210, 330):
+           (math.cos(a1) * RIM_R, 0, math.sin(a1) * RIM_R), RIM_T, 10)
+# 3 schwarze Speichen: zwei schraeg nach oben, eine nach unten (Fotos); Nabe mit Mercedes-Stern
+for ang in (28, 152, 270):
     a = math.radians(ang)
-    sw.cyl("galv", (0, 0.01, 0), (math.cos(a) * (RIM_R - 0.01), 0, math.sin(a) * (RIM_R - 0.01)), 0.011, 6)
-sw.cyl("black", (0, -0.02, 0), (0, 0.035, 0), 0.055, 16)
-sw.box("galv", (0.15, 0.02, 0.10), (0.025, 0.06, 0.025))                         # Lenkknauf
+    sw.cyl("black", (math.cos(a) * 0.05, 0.02, math.sin(a) * 0.05), (math.cos(a) * (RIM_R - 0.01), 0, math.sin(a) * (RIM_R - 0.01)),
+           0.014, 8)
+sw.cyl("black", (0, -0.03, 0), (0, 0.035, 0), 0.062, 20)
+sw.cyl("galv", (0, 0.035, 0), (0, 0.040, 0), 0.042, 20)
+sw.cyl("black", (0, 0.040, 0), (0, 0.043, 0), 0.036, 20)
+for ang in (90, 210, 330):                                                     # Stern
+    a = math.radians(ang)
+    sw.cyl("galv", (0, 0.044, 0), (math.cos(a) * 0.034, 0.044, math.sin(a) * 0.034), 0.004, 4)
+sw.cyl("black", (0.16, 0.0, 0.12), (0.16, 0.07, 0.12), 0.018, 10)                # Lenkknauf
 sw.fix_winding()
 steer_base = root.add(Node("steeringBase", t=add(STEER_C, CAB_SHIFT), r=(STEER_R, 0, 0)))
 steer_base.add(Node("steeringWheel", "Shape", mesh=sw, attrs={"castsShadows": "true", "receiveShadows": "true"}))
@@ -578,6 +640,25 @@ BLADE_Y0, BLADE_LIFT, BLADE_START = 0.95, 0.45, 0.40
 blade = root.add(Node("rearBlade", t=(0, BLADE_Y0 + BLADE_START, BLADE_Z)))   # Grundstellung = Transportstellung
 blade.add(Node("rearBladeVis", "Shape", mesh=blade_m, attrs={"castsShadows": "true", "receiveShadows": "true"}))
 blade.add(collision_node("collisionRearBlade", (0, -0.50, 0.02), (2.05, 0.80, 0.12)))
+blade.add(collision_node("collisionRearBladeShelf", (0, -0.88, -0.25), (2.05, 0.04, 0.50)))   # Bodenplatte (blender_model.py SHELF_D)
+
+# Windenseil Einlauf (fest, Plattform-Hinterkante) -> Seilrolle am Schild: eigenes Seilstueck, das per movingPart
+# (scaleZ) auf die Rolle ausgerichtet und in der Laenge gestreckt wird, damit das Seil beim Heben/Senken nicht abreisst.
+# MIT blender_model.py ABGLEICHEN: PX0, GY, GZ_ (Einlauf) und RLY/RLZ (Rolle, Seil beginnt oben vorn an der Rolle).
+ROPE_X, ROPE_IN = 0.58, (DECK_Y - 0.02, -1.99 - 0.04)          # Einlauf-Austritt (Welt y, z)
+ROPE_REF = (-0.12 + 0.16 + 0.10, 0.10 + 0.02)                    # Seilanfang an der Rolle (Schild y, z)
+ROPE_SPANS = []
+for _s, _side in ((1, "Left"), (-1, "Right")):
+    _dy = BLADE_Y0 + BLADE_START + ROPE_REF[0] - ROPE_IN[0]
+    _dz = BLADE_Z + ROPE_REF[1] - ROPE_IN[1]
+    _len = math.hypot(_dy, _dz)
+    _rm = Mesh()
+    _rm.cyl("black", (0, 0, 0), (0, 0, _len), 0.009, 8)
+    _span = root.add(Node(f"ropeSpan{_side}", t=(_s * ROPE_X, *ROPE_IN), r=(math.degrees(math.atan2(-_dy, _dz)), 0, 0)))
+    _span.add(Node(f"ropeSpan{_side}Vis", "Shape", mesh=_rm, attrs={"castsShadows": "true", "receiveShadows": "true"}))
+    _span.add(Node(f"ropeSpan{_side}End", t=(0, 0, _len)))
+    blade.add(Node(f"ropeSpan{_side}Ref", t=(_s * ROPE_X, *ROPE_REF)))
+    ROPE_SPANS.append(_side)
 
 # ---------------- Forstkran hinten (beweglich)
 # Grundstellung = Transportstellung (startRot in der XML) direkt in der i3d: auch ohne geladene movingTools
@@ -1262,10 +1343,17 @@ vehicle_xml = f"""<?xml version="1.0" encoding="utf-8" standalone="no" ?>
             <movingTool node="rearBlade" isConsumingPower="true">
                 <controls axis="AXIS_CRANE_ARM4" invertAxis="false" mouseSpeedFactor="0.4" iconName="CRANE_ARM2_ROTATE_X"/>
                 <translation transSpeed="0.25" transAcceleration="1" transMin="{BLADE_Y0:.2f}" transMax="{BLADE_Y0 + BLADE_LIFT:.2f}" translationAxis="2" startTrans="{BLADE_Y0 + BLADE_START:.2f}"/>
+                <dependentPart node="ropeSpanLeft"/>
+                <dependentPart node="ropeSpanRight"/>
             </movingTool>
         </movingTools>
         <!-- Hydraulikzylinder: Gehaeuse-Z zeigt auf referencePoint, Kolbenstange faehrt entlang Z -->
         <movingParts>
+            <!-- Windenseil Einlauf -> Rolle am Rueckeschild: Z zeigt auf die Rolle, Laenge per scaleZ
+                 (localReferencePoint = Seilende in Grundstellung). ANNAHME: scaleZ/localReferencePoint wie in der
+                 Cylindered-Spezialisierung, im Spiel beim Heben/Senken pruefen. -->
+            <movingPart node="ropeSpanLeft" referenceFrame="mbtrac900_main_component1" referencePoint="ropeSpanLeftRef" localReferencePoint="ropeSpanLeftEnd" scaleZ="true"/>
+            <movingPart node="ropeSpanRight" referenceFrame="mbtrac900_main_component1" referencePoint="ropeSpanRightRef" localReferencePoint="ropeSpanRightEnd" scaleZ="true"/>
             <movingPart node="liftCylLeftBody" referenceFrame="craneRotY" referencePoint="liftCylLeftRef">
                 <translatingPart node="liftCylLeftRod"/>
             </movingPart>
